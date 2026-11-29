@@ -1,4 +1,6 @@
-from app.domain.entities.destino import ActividadDestino, Destino
+from datetime import date
+
+from app.domain.entities.destino import ActividadDestino, AvisoDestino, Destino
 from app.domain.entities.departamento import Departamento
 from app.domain.entities.municipio import MunicipioTerritorial
 from app.domain.interfaces.destino import DestinoRepository
@@ -84,6 +86,42 @@ class CargarDestinosGeograficosUseCase:
                 imagen_principal_url=(
                     "https://almacenamiento.ejemplo.com/destinos/15.jpg"
                 ),
+                activo=True,
+                estado_destino="RESTRINGIDO",
+                # Avisos de demostración (HU-19): uno vencido, uno vigente y
+                # uno futuro; solo el vigente se muestra al cliente.
+                avisos=(
+                    AvisoDestino(
+                        id_aviso=6,
+                        tipo="ALERTA",
+                        mensaje="Cierre temporal del mirador norte por mantenimiento.",
+                        vigente_desde=date(2026, 1, 15),
+                        vigente_hasta=date(2026, 3, 31),
+                    ),
+                    AvisoDestino(
+                        id_aviso=7,
+                        tipo="RESTRICCION",
+                        mensaje="Acceso limitado a 50 personas por día en el sendero principal.",
+                        vigente_desde=date(2026, 10, 1),
+                        vigente_hasta=date(2027, 12, 31),
+                    ),
+                    AvisoDestino(
+                        id_aviso=8,
+                        tipo="ALERTA",
+                        mensaje="Temporada de lluvias: se recomienda calzado impermeable.",
+                        vigente_desde=date(2028, 4, 1),
+                        vigente_hasta=date(2028, 5, 31),
+                    ),
+                ),
+            )
+        )
+        self._destinos.crear_si_no_existe(
+            Destino(
+                id_destino=20,
+                nombre="Mirador Demo",
+                id_municipio=63690,
+                descripcion="Mirador con vista al valle; sin avisos vigentes.",
+                tipos_turismo=["ECOTURISMO"],
                 activo=True,
             )
         )
