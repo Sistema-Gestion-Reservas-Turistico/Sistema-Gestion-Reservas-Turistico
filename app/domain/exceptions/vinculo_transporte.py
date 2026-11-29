@@ -1,21 +1,17 @@
 """Errores de HU-47. La ruta inexistente reutiliza ``RutaNoEncontradaError``."""
 
+# Comunes a los componentes del paquete (HU-47, HU-48); se reexportan aquí.
+from app.domain.exceptions.paquete_turistico import (  # noqa: F401
+    IdentificadorPaqueteInvalidoError,
+    PaqueteNoEncontradoError,
+)
+
 
 class DatosVinculoInvalidosError(Exception):
     """Falta la ruta o el vehículo, o no son enteros positivos (400)."""
 
     def __init__(self, mensaje: str) -> None:
         super().__init__(mensaje)
-
-
-class IdentificadorPaqueteInvalidoError(Exception):
-    def __init__(self) -> None:
-        super().__init__("El identificador del paquete no es válido")
-
-
-class PaqueteNoEncontradoError(Exception):
-    def __init__(self) -> None:
-        super().__init__("No existe un paquete con el identificador indicado")
 
 
 class VehiculoNoEncontradoError(Exception):
