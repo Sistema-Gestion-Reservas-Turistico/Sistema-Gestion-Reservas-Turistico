@@ -29,6 +29,7 @@ _RUTAS_AUTH = {
 _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/geo/destinos/{id_destino}",
     "/api/v1/geo/destinos/{id_destino}/coordenadas",
+    "/api/v1/geo/destinos/{id_destino}/avisos",
     "/api/v1/geo/ubicaciones",
     "/api/v1/geo/ubicaciones/estructura",
     "/api/v1/geo/ubicaciones/autocompletar",

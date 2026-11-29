@@ -1,6 +1,5 @@
 from app.domain.exceptions.ficha_destino import (
     DestinoActivoNoEncontradoError,
-    IdentificadorDestinoInvalidoError,
     PersistenciaFichaDestinoError,
 )
 from app.domain.interfaces.destino import DestinoRepository
@@ -12,6 +11,7 @@ from app.domain.models.ficha_destino import (
     FichaDestinoResponse,
     UbicacionDestinoData,
 )
+from app.services.validators.destino import validar_id_destino
 
 
 class ConsultarFichaDestinoUseCase:
@@ -24,7 +24,7 @@ class ConsultarFichaDestinoUseCase:
         self._territorios = territorios
 
     def ejecutar(self, id_destino: int | str) -> FichaDestinoResponse:
-        id_validado = self._validar_id_destino(id_destino)
+        id_validado = validar_id_destino(id_destino)
         try:
             destino = self._destinos.obtener_por_id(id_validado)
         except Exception as error:
@@ -73,17 +73,3 @@ class ConsultarFichaDestinoUseCase:
             ),
             success=True,
         )
-
-    @staticmethod
-    def _validar_id_destino(id_destino: int | str) -> int:
-        if isinstance(id_destino, bool) or not isinstance(
-            id_destino, (int, str)
-        ):
-            raise IdentificadorDestinoInvalidoError()
-        try:
-            id_validado = int(id_destino)
-        except (TypeError, ValueError) as error:
-            raise IdentificadorDestinoInvalidoError() from error
-        if id_validado <= 0:
-            raise IdentificadorDestinoInvalidoError()
-        return id_validado

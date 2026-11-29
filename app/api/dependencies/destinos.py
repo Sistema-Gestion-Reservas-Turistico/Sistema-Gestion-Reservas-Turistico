@@ -1,5 +1,7 @@
 from functools import lru_cache
 
+from fastapi import Depends
+
 from app.repositories.adapters.in_memory_destino_repository import (
     InMemoryDestinoRepository,
 )
@@ -27,6 +29,10 @@ from app.services.use_cases.registrar_coordenadas_destino import (
 from app.services.use_cases.consultar_ficha_destino import (
     ConsultarFichaDestinoUseCase,
 )
+from app.services.use_cases.consultar_avisos_destino import (
+    ConsultarAvisosDestinoUseCase,
+)
+from app.domain.interfaces.destino import DestinoRepository
 
 
 @lru_cache
@@ -88,3 +94,9 @@ def obtener_caso_actualizar_disponibilidad_municipio() -> (
     return ActualizarDisponibilidadMunicipioUseCase(
         obtener_repositorio_territorios()
     )
+
+
+def obtener_caso_consultar_avisos_destino(
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+) -> ConsultarAvisosDestinoUseCase:
+    return ConsultarAvisosDestinoUseCase(destinos)
