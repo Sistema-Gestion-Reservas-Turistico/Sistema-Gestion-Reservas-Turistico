@@ -36,6 +36,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/paquetes/admin",
     "/api/v1/paquetes/admin/{id_paquete}/transporte",
     "/api/v1/paquetes/admin/{id_paquete}/alojamiento",
+    "/api/v1/paquetes/admin/{id_paquete}/publicar",
     "/api/v1/paquetes/catalogo",
     "/api/v1/transporte/rutas/{id_ruta}/mapa",
     "/api/v1/transporte/vehiculos",
@@ -45,8 +46,14 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/alojamiento/admin/{id_alojamiento}",
 }
 
-# Códigos de error de las respuestas 200 sin resultados que dejan data.
-_ERROR_CODES_CON_DATA = {"SESION_INACTIVA", "NO_RESULTS"}
+# Códigos de error cuyas respuestas conservan data (200 sin resultados, o
+# 409 de HU-50 que listan los componentes o tarifas que faltan).
+_ERROR_CODES_CON_DATA = {
+    "SESION_INACTIVA",
+    "NO_RESULTS",
+    "COMPONENTES_FALTANTES",
+    "TARIFAS_FALTANTES",
+}
 
 
 def configurar_openapi(app: FastAPI) -> None:

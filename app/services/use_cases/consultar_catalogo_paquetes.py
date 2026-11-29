@@ -49,7 +49,7 @@ class ConsultarCatalogoPaquetesUseCase:
                     destino=self._nombre_destino(paquete.id_destino),
                     duracion_dias=paquete.duracion_dias,
                     fecha_inicio=paquete.fecha_inicio.isoformat(),
-                    precio=paquete.precio,
+                    precio=_precio_json(paquete.precio),
                 )
                 for paquete in publicados
             ]
@@ -79,3 +79,10 @@ class ConsultarCatalogoPaquetesUseCase:
     def _nombre_destino(self, id_destino: int) -> str:
         destino = self._destinos.obtener_por_id(id_destino)
         return destino.nombre if destino is not None else ""
+
+
+def _precio_json(precio) -> int | float | None:
+    """23205000 se muestra como entero; 23205000.50 conserva los centavos."""
+    if precio is None:
+        return None
+    return int(precio) if precio == int(precio) else float(precio)

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 
 
 ESTADO_BORRADOR = "BORRADOR"
@@ -27,9 +28,9 @@ class PaqueteTuristico:
     cupo_maximo: int
     condiciones: str
     estado: str = ESTADO_BORRADOR
-    # Lo calcula la publicación (HU-50). Pendiente confirmar si es el total
-    # del paquete o el precio por persona.
-    precio: int | None = None
+    # Total con impuestos que fija la publicación (HU-50). Pendiente confirmar
+    # si es el total del paquete o el precio por persona.
+    precio: Decimal | int | None = None
 
     @property
     def duracion_dias(self) -> int:

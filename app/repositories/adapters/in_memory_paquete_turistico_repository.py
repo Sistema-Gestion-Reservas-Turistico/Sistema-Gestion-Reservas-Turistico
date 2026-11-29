@@ -1,8 +1,17 @@
 from dataclasses import replace
+from decimal import Decimal
 from threading import Lock
 
-from app.domain.entities.paquete_turistico import PaqueteTuristico
-from app.domain.exceptions.paquete_turistico import PaqueteDuplicadoError
+from app.domain.entities.paquete_turistico import (
+    ESTADO_BORRADOR,
+    ESTADO_PUBLICADO,
+    PaqueteTuristico,
+)
+from app.domain.exceptions.paquete_turistico import (
+    PaqueteDuplicadoError,
+    PaqueteNoEncontradoError,
+)
+from app.domain.exceptions.publicacion_paquete import PaqueteYaPublicadoError
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
 
 
@@ -31,6 +40,17 @@ class InMemoryPaqueteTuristicoRepository(PaqueteTuristicoRepository):
     def obtener_por_id(self, id_paquete: int) -> PaqueteTuristico | None:
         with self._lock:
             return self._paquetes.get(id_paquete)
+
+    def publicar(self, id_paquete: int, precio: Decimal) -> PaqueteTuristico:
+        with self._lock:
+            paquete = self._paquetes.get(id_paquete)
+            if paquete is None:
+                raise PaqueteNoEncontradoError()
+            if paquete.estado != ESTADO_BORRADOR:
+                raise PaqueteYaPublicadoError()
+            publicado = replace(paquete, estado=ESTADO_PUBLICADO, precio=precio)
+            self._paquetes[id_paquete] = publicado
+            return publicado
 
     def listar(self) -> list[PaqueteTuristico]:
         with self._lock:
