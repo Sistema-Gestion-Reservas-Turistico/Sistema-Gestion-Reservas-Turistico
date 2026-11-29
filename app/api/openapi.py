@@ -35,6 +35,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/geo/municipios/{id_municipio}/disponibilidad",
     "/api/v1/paquetes/admin",
     "/api/v1/transporte/rutas/{id_ruta}/mapa",
+    "/api/v1/transporte/vehiculos",
 }
 
 # Códigos de error de las respuestas 200 sin resultados que dejan data.

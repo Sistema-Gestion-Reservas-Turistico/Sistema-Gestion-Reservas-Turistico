@@ -185,17 +185,33 @@ _MENSAJES_TIPO_PAQUETE = {
 }
 
 
-def _validacion_paquetes(_: Request, errores: Errores) -> JSONResponse:
-    # Los campos faltantes los valida el caso de uso; aquí solo llegan los
-    # errores de tipo (p. ej. cupo_maximo="treinta") o un cuerpo inválido.
-    mensaje = "El cuerpo de la solicitud no es un JSON válido"
-    for item in errores:
-        loc = item.get("loc", ())
-        campo = str(loc[-1]) if len(loc) > 1 else ""
-        if campo in _MENSAJES_TIPO_PAQUETE:
-            mensaje = _MENSAJES_TIPO_PAQUETE[campo]
-            break
-    return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+_MENSAJES_TIPO_VEHICULO = {
+    "placa": "La placa debe ser texto con el formato AAA123",
+    "marca": "La marca debe ser texto",
+    "modelo_anio": "El año del modelo debe ser un número entero",
+    "capacidad": "La capacidad debe ser un número entero mayor a 0",
+    "tipo_vehiculo": "El tipo de vehículo debe ser texto",
+}
+
+
+def _validacion_por_campo(mensajes: dict[str, str]) -> ConstructorRespuesta:
+    """400 en español con el mensaje del primer campo con tipo inválido.
+
+    Los campos faltantes los valida el caso de uso; aquí solo llegan los
+    errores de tipo (p. ej. capacidad="treinta") o un cuerpo que no es JSON.
+    """
+
+    def construir(_: Request, errores: Errores) -> JSONResponse:
+        mensaje = "El cuerpo de la solicitud no es un JSON válido"
+        for item in errores:
+            loc = item.get("loc", ())
+            campo = str(loc[-1]) if len(loc) > 1 else ""
+            if campo in mensajes:
+                mensaje = mensajes[campo]
+                break
+        return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+
+    return construir
 
 
 def _validacion_generica(_: Request, __: Errores) -> JSONResponse:
@@ -212,7 +228,14 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         lambda ruta: ruta.startswith("/api/v1/parametros/categorias"),
         _validacion_categorias,
     ),
-    (lambda ruta: ruta.startswith("/api/v1/paquetes/admin"), _validacion_paquetes),
+    (
+        lambda ruta: ruta.startswith("/api/v1/paquetes/admin"),
+        _validacion_por_campo(_MENSAJES_TIPO_PAQUETE),
+    ),
+    (
+        lambda ruta: ruta == "/api/v1/transporte/vehiculos",
+        _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
 ]
 
 

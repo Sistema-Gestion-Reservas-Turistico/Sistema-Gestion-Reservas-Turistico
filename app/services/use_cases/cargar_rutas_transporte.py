@@ -41,10 +41,26 @@ class CargarRutasTransporte:
         conductor_otro = self._conductor(CORREO_CONDUCTOR_OTRO, "PRUEBA102", "Otro")
 
         self._vehiculos.crear_si_no_existe(
-            Vehiculo(id_vehiculo=1, placa="TUR123", id_conductor=conductor_demo.id)
+            Vehiculo(
+                id_vehiculo=1,
+                placa="TUR123",
+                id_conductor=conductor_demo.id,
+                marca="Mercedes-Benz",
+                modelo_anio=2022,
+                capacidad=19,
+                tipo_vehiculo="MINIBUS",
+            )
         )
         self._vehiculos.crear_si_no_existe(
-            Vehiculo(id_vehiculo=2, placa="TUR456", id_conductor=conductor_otro.id)
+            Vehiculo(
+                id_vehiculo=2,
+                placa="TUR456",
+                id_conductor=conductor_otro.id,
+                marca="Toyota",
+                modelo_anio=2021,
+                capacidad=7,
+                tipo_vehiculo="CAMIONETA",
+            )
         )
 
         self._rutas.crear_si_no_existe(

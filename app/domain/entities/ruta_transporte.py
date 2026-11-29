@@ -1,4 +1,14 @@
+import re
 from dataclasses import dataclass
+
+
+ESTADO_VEHICULO_ACTIVO = "ACTIVO"
+FORMATO_PLACA = re.compile(r"^[A-Z]{3}[0-9]{3}$")
+
+
+def normalizar_placa(placa: str) -> str:
+    """Placa sin espacios y en mayúsculas: " abc123 " -> "ABC123"."""
+    return placa.strip().upper()
 
 
 @dataclass(frozen=True)
@@ -18,6 +28,14 @@ class Vehiculo:
     id_vehiculo: int
     placa: str
     id_conductor: int | None = None
+    marca: str = ""
+    modelo_anio: int = 0
+    capacidad: int = 0
+    tipo_vehiculo: str = ""
+    estado: str = ESTADO_VEHICULO_ACTIVO
+
+    def tiene_misma_placa(self, otro: "Vehiculo") -> bool:
+        return normalizar_placa(self.placa) == normalizar_placa(otro.placa)
 
 
 @dataclass(frozen=True)

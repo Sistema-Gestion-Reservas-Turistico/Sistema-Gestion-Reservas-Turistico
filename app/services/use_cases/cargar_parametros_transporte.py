@@ -25,6 +25,7 @@ _PARAMETROS_INICIALES = (
             ("CAMIONETA", "Camioneta"),
             ("MINIBUS", "Minibus"),
             ("AUTOBUS", "Autobus"),
+            ("BUS", "Bus"),
         ),
     ),
     (

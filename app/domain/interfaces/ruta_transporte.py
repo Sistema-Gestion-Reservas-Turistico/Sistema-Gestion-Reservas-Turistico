@@ -24,6 +24,11 @@ class VehiculoRepository(ABC):
     def crear_si_no_existe(self, vehiculo: Vehiculo) -> Vehiculo:
         raise NotImplementedError
 
+    @abstractmethod
+    def registrar(self, vehiculo: Vehiculo) -> Vehiculo:
+        """Asigna el id y guarda. Lanza ``PlacaDuplicadaError`` si la placa existe."""
+        raise NotImplementedError
+
 
 class ProveedorMapas(ABC):
     """Puerto hacia API_GoogleMaps (TEC-05).
