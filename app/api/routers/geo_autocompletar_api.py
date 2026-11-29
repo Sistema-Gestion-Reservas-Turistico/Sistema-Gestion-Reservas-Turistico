@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query, status
-from fastapi.responses import JSONResponse
 
+from app.api.responses import JSONResponse, api_error_response
 from app.api.dependencies.autorizacion import autenticar_jwt
 from app.api.dependencies.destinos import obtener_caso_autocompletar_ubicaciones
 from app.api.schemas.autocompletar_ubicaciones import (
@@ -136,7 +136,7 @@ def autocompletar_ubicaciones(
         return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
 
     return AutocompletarUbicacionesResponseSchema(
-        mensaje=respuesta.mensaje,
+        message=respuesta.mensaje,
         data=AutocompletarUbicacionesDataSchema(
             consulta=respuesta.data.consulta,
             total=respuesta.data.total,
@@ -151,11 +151,9 @@ def autocompletar_ubicaciones(
             ],
         ),
         success=respuesta.success,
+        errorCode=None if respuesta.success else "NO_RESULTS",
     )
 
 
 def _error(status_code: int, mensaje: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status_code,
-        content={"mensaje": mensaje, "data": None, "success": False},
-    )
+    return api_error_response(status_code, mensaje, traducir=False)

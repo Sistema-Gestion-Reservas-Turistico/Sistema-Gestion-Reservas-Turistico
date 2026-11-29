@@ -14,6 +14,9 @@ JWT_SECRET_KEY = os.getenv(
     "JWT_SECRET_KEY", "local-development-secret-change-before-deploy"
 )
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+# API_GoogleMaps (TEC-05). Sin llave se usa un estimador local de rutas.
+GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
+SEGUNDOS_TIMEOUT_GOOGLE_MAPS = float(os.getenv("SEGUNDOS_TIMEOUT_GOOGLE_MAPS", "5"))
 MINUTOS_EXPIRACION_TOKEN = int(
     os.getenv(
         "MINUTOS_EXPIRACION_TOKEN",
@@ -36,6 +39,8 @@ if MINUTOS_INACTIVIDAD_SESION < 1:
     raise ValueError("MINUTOS_INACTIVIDAD_SESION debe ser mayor que cero")
 if MINUTOS_EXPIRACION_TOKEN < 1:
     raise ValueError("MINUTOS_EXPIRACION_TOKEN debe ser mayor que cero")
+if SEGUNDOS_TIMEOUT_GOOGLE_MAPS <= 0:
+    raise ValueError("SEGUNDOS_TIMEOUT_GOOGLE_MAPS debe ser mayor que cero")
 if len(JWT_SECRET_KEY) < 32:
     raise ValueError("JWT_SECRET_KEY debe tener al menos 32 caracteres")
 if MINUTOS_EXPIRACION_JWT < 1:

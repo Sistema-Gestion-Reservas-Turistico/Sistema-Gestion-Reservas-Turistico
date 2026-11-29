@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+from app.api.responses import ApiErrorResponse, ApiResponse
+
 
 class UbicacionDestinoDataSchema(BaseModel):
     municipio: str
@@ -28,13 +30,9 @@ class FichaDestinoDataSchema(BaseModel):
     imagen_principal_url: str | None
 
 
-class FichaDestinoResponseSchema(BaseModel):
-    mensaje: str
-    data: FichaDestinoDataSchema
-    success: bool
+class FichaDestinoResponseSchema(ApiResponse[FichaDestinoDataSchema]):
+    pass
 
 
-class ErrorFichaDestinoResponseSchema(BaseModel):
-    mensaje: str
-    data: None = None
-    success: bool = False
+class ErrorFichaDestinoResponseSchema(ApiErrorResponse):
+    pass

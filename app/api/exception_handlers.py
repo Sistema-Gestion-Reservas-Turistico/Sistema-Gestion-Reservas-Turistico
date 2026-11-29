@@ -1,0 +1,227 @@
+"""Traducción de excepciones a respuestas HTTP.
+
+El dominio define qué salió mal (``app/domain/exceptions``); este módulo
+decide cómo se responde por HTTP.
+"""
+
+from collections.abc import Callable
+
+from fastapi import FastAPI
+from fastapi.exceptions import HTTPException, RequestValidationError
+from fastapi.requests import Request
+
+from app.api.dependencies.autorizacion import AccesoDenegadoError
+from app.api.responses import JSONResponse, api_error_response
+from app.domain.exceptions.sesion import (
+    PersistenciaSesionError,
+    SesionCerradaPorInactividadError,
+    SesionInvalidaOCerradaError,
+)
+
+
+_MENSAJES_HTTP = {
+    400: "The request is invalid",
+    401: "Authentication is required",
+    403: "Administrator access is required",
+    404: "The requested resource was not found",
+    409: "The request conflicts with the current resource state",
+    410: "The requested resource has expired",
+    422: "Request validation failed",
+    423: "The account is temporarily locked",
+    429: "Too many requests. Try again later",
+    503: "The service is temporarily unavailable",
+}
+
+
+def registrar_manejadores_errores(app: FastAPI) -> None:
+    """Registra en la app todos los manejadores de excepciones."""
+    app.add_exception_handler(HTTPException, manejar_error_http)
+    app.add_exception_handler(
+        SesionCerradaPorInactividadError, manejar_sesion_inactiva
+    )
+    app.add_exception_handler(SesionInvalidaOCerradaError, manejar_sesion_invalida)
+    app.add_exception_handler(PersistenciaSesionError, manejar_persistencia_sesion)
+    app.add_exception_handler(RequestValidationError, manejar_error_validacion)
+    app.add_exception_handler(Exception, manejar_error_interno)
+
+
+async def manejar_error_http(_: Request, error: HTTPException) -> JSONResponse:
+    if isinstance(error, AccesoDenegadoError):
+        return api_error_response(403, str(error.detail), traducir=False)
+    mensaje = _MENSAJES_HTTP.get(error.status_code, "The request failed")
+    return api_error_response(error.status_code, mensaje)
+
+
+async def manejar_sesion_inactiva(
+    _: Request, error: SesionCerradaPorInactividadError
+) -> JSONResponse:
+    return api_error_response(401, str(error), error.codigo, {"code": error.codigo})
+
+
+async def manejar_sesion_invalida(
+    _: Request, error: SesionInvalidaOCerradaError
+) -> JSONResponse:
+    return api_error_response(401, str(error), "UNAUTHORIZED")
+
+
+async def manejar_persistencia_sesion(
+    _: Request, error: PersistenciaSesionError
+) -> JSONResponse:
+    return api_error_response(503, str(error), "SERVICE_UNAVAILABLE")
+
+
+async def manejar_error_interno(_: Request, __: Exception) -> JSONResponse:
+    return api_error_response(
+        500, "An unexpected server error occurred", "INTERNAL_SERVER_ERROR"
+    )
+
+
+# ── Errores de validación (RequestValidationError) ─────────────────────────
+#
+# Cada módulo tiene mensajes de validación propios. En lugar de una cadena de
+# ``if`` en un solo manejador, cada módulo tiene su función y se elige con
+# ``_VALIDADORES_POR_RUTA``. Para agregar un módulo nuevo basta con escribir
+# su función y añadir una entrada a la lista.
+
+Errores = list[dict]
+ConstructorRespuesta = Callable[[Request, Errores], JSONResponse]
+
+
+def _validacion_login(_: Request, errores: Errores) -> JSONResponse:
+    campos = {str(item.get("loc", ("",))[-1]) for item in errores}
+    if "email" in campos or "correo" in campos:
+        mensaje = "The email field is required"
+    elif "password" in campos:
+        mensaje = "The password field is required"
+    else:
+        mensaje = "The login data is invalid"
+    return api_error_response(400, mensaje, "VALIDATION_ERROR")
+
+
+def _validacion_municipios(_: Request, __: Errores) -> JSONResponse:
+    return api_error_response(
+        400,
+        "El campo habilitado es obligatorio y debe ser verdadero o falso",
+        "VALIDATION_ERROR",
+        traducir=False,
+    )
+
+
+def _validacion_destinos(_: Request, errores: Errores) -> JSONResponse:
+    campo = next(
+        (
+            str(item["loc"][-1])
+            for item in errores
+            if item.get("loc") and item["loc"][-1] in {"latitud", "longitud"}
+        ),
+        "latitud",
+    )
+    mensaje = (
+        "La latitud debe estar entre -90 y 90"
+        if campo == "latitud"
+        else "La longitud debe estar entre -180 y 180"
+    )
+    return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+
+
+def _validacion_registro(_: Request, __: Errores) -> JSONResponse:
+    return api_error_response(400, "Registration data is invalid", "VALIDATION_ERROR")
+
+
+def _hay_error(errores: Errores, campo: str, tipo: str | None = None) -> bool:
+    return any(
+        campo in item.get("loc", ()) and (tipo is None or item.get("type") == tipo)
+        for item in errores
+    )
+
+
+def _validacion_valores_categoria(request: Request, errores: Errores) -> JSONResponse:
+    if request.method == "PATCH":
+        mensaje = "The active field must be a boolean"
+    elif request.method == "PUT" and _hay_error(errores, "codigo", "extra_forbidden"):
+        mensaje = "A value code cannot be changed"
+    elif _hay_error(errores, "codigo", "missing"):
+        mensaje = "The code field is required"
+    elif _hay_error(errores, "nombre", "missing"):
+        mensaje = "The name field is required"
+    elif _hay_error(errores, "nombre"):
+        mensaje = "The name is required and must not exceed 100 characters"
+    elif _hay_error(errores, "orden"):
+        mensaje = "The order must be an integer"
+    else:
+        mensaje = "The value data is invalid"
+    return api_error_response(400, mensaje, "VALIDATION_ERROR")
+
+
+def _validacion_categorias(request: Request, errores: Errores) -> JSONResponse:
+    if "/valores" in request.url.path:
+        return _validacion_valores_categoria(request, errores)
+
+    if request.method == "PUT" and _hay_error(errores, "clave", "extra_forbidden"):
+        mensaje = "A category key cannot be changed"
+    elif _hay_error(errores, "clave", "missing"):
+        mensaje = "The key field is required"
+    elif _hay_error(errores, "clave", "string_too_long"):
+        mensaje = "The key must not exceed 50 characters"
+    elif _hay_error(errores, "clave"):
+        mensaje = "The key can contain only uppercase letters, numbers, and underscores"
+    elif _hay_error(errores, "nombre"):
+        mensaje = "The name is required and must not exceed 100 characters"
+    else:
+        mensaje = "The key and name fields are required"
+    return api_error_response(400, mensaje, "VALIDATION_ERROR")
+
+
+_MENSAJES_TIPO_PAQUETE = {
+    "id_destino": "El identificador del destino debe ser un entero positivo",
+    "cupo_maximo": "El cupo máximo debe ser un entero mayor a 0",
+    "fecha_inicio": "La fecha de inicio debe tener el formato YYYY-MM-DD",
+    "fecha_fin": "La fecha de fin debe tener el formato YYYY-MM-DD",
+    "nombre": "El nombre del paquete debe ser texto",
+    "descripcion": "La descripción debe ser texto",
+    "categoria": "La categoría debe ser texto",
+    "nivel_exigencia": "El nivel de exigencia debe ser texto",
+    "condiciones": "Las condiciones deben ser texto",
+}
+
+
+def _validacion_paquetes(_: Request, errores: Errores) -> JSONResponse:
+    # Los campos faltantes los valida el caso de uso; aquí solo llegan los
+    # errores de tipo (p. ej. cupo_maximo="treinta") o un cuerpo inválido.
+    mensaje = "El cuerpo de la solicitud no es un JSON válido"
+    for item in errores:
+        loc = item.get("loc", ())
+        campo = str(loc[-1]) if len(loc) > 1 else ""
+        if campo in _MENSAJES_TIPO_PAQUETE:
+            mensaje = _MENSAJES_TIPO_PAQUETE[campo]
+            break
+    return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+
+
+def _validacion_generica(_: Request, __: Errores) -> JSONResponse:
+    return api_error_response(422, "Request validation failed", "VALIDATION_ERROR")
+
+
+# (condición sobre la ruta, constructor). Gana la primera que coincida.
+_VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] = [
+    (lambda ruta: ruta == "/api/v1/auth/login", _validacion_login),
+    (lambda ruta: ruta.startswith("/api/v1/geo/municipios/"), _validacion_municipios),
+    (lambda ruta: ruta.startswith("/api/v1/geo/destinos/"), _validacion_destinos),
+    (lambda ruta: ruta == "/api/v1/usuarios/registro", _validacion_registro),
+    (
+        lambda ruta: ruta.startswith("/api/v1/parametros/categorias"),
+        _validacion_categorias,
+    ),
+    (lambda ruta: ruta.startswith("/api/v1/paquetes/admin"), _validacion_paquetes),
+]
+
+
+async def manejar_error_validacion(
+    request: Request, error: RequestValidationError
+) -> JSONResponse:
+    ruta = request.url.path
+    errores = list(error.errors())
+    for coincide, construir in _VALIDADORES_POR_RUTA:
+        if coincide(ruta):
+            return construir(request, errores)
+    return _validacion_generica(request, errores)

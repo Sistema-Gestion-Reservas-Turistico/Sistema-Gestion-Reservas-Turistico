@@ -10,6 +10,12 @@ from app.main import app
 from app.services.security.jwt_tokens import crear_token_jwt
 
 
+def sin_timestamp(cuerpo: dict) -> dict:
+    """Valida que exista el timestamp TECH-01 y lo quita para comparar."""
+    assert isinstance(cuerpo.pop("timestamp"), str)
+    return cuerpo
+
+
 @pytest.fixture
 def cliente():
     app.dependency_overrides.clear()
@@ -39,8 +45,8 @@ def test_admin_registra_coordenadas_del_destino_seed(cliente: TestClient) -> Non
         json={"latitud": 4.6372, "longitud": -75.5712},
     )
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "Coordenadas del destino registradas exitosamente",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "Coordenadas del destino registradas exitosamente",
         "data": {
             "id_destino": 15,
             "nombre": "Reserva Natural Demo",
@@ -50,6 +56,7 @@ def test_admin_registra_coordenadas_del_destino_seed(cliente: TestClient) -> Non
             "estado_coordenadas": "REGISTRADAS",
         },
         "success": True,
+        "errorCode": None,
     }
 
 
@@ -93,7 +100,12 @@ def test_rango_o_tipo_invalido_responde_400(cliente, payload, mensaje) -> None:
         json=payload,
     )
     assert respuesta.status_code == 400
-    assert respuesta.json() == {"mensaje": mensaje, "data": None, "success": False}
+    assert sin_timestamp(respuesta.json()) == {
+        "message": mensaje,
+        "data": None,
+        "success": False,
+        "errorCode": "VALIDATION_ERROR",
+    }
 
 
 def test_sin_token_o_token_invalido_responde_401(cliente: TestClient) -> None:
@@ -124,10 +136,11 @@ def test_destino_inexistente_responde_404(cliente: TestClient) -> None:
         json={"latitud": 4.6372, "longitud": -75.5712},
     )
     assert respuesta.status_code == 404
-    assert respuesta.json() == {
-        "mensaje": "No existe un destino con el identificador indicado",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No existe un destino con el identificador indicado",
         "data": None,
         "success": False,
+        "errorCode": "NOT_FOUND",
     }
 
 
@@ -156,10 +169,11 @@ def test_fallo_de_persistencia_responde_503(cliente: TestClient) -> None:
         json={"latitud": 4.6372, "longitud": -75.5712},
     )
     assert respuesta.status_code == 503
-    assert respuesta.json() == {
-        "mensaje": "No fue posible registrar las coordenadas del destino",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No fue posible registrar las coordenadas del destino",
         "data": None,
         "success": False,
+        "errorCode": "SERVICE_UNAVAILABLE",
     }
 
 
@@ -183,4 +197,4 @@ def test_openapi_documenta_todos_los_codigos_geo(cliente: TestClient) -> None:
         ]
     assert operacion["responses"]["400"]["content"]["application/json"][
         "example"
-    ]["mensaje"] == "La latitud debe estar entre -90 y 90"
+    ]["message"] == "La latitud debe estar entre -90 y 90"

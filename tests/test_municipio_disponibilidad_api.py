@@ -11,6 +11,12 @@ from app.main import app
 from app.services.security.jwt_tokens import crear_token_jwt
 
 
+def sin_timestamp(cuerpo: dict) -> dict:
+    """Valida que exista el timestamp TECH-01 y lo quita para comparar."""
+    assert isinstance(cuerpo.pop("timestamp"), str)
+    return cuerpo
+
+
 @pytest.fixture
 def cliente():
     app.dependency_overrides.clear()
@@ -36,7 +42,7 @@ def test_estado_se_refleja_en_hu11_hu13_y_preserva_destino(
 ) -> None:
     activado = actualizar(cliente, True)
     assert activado.status_code == 200
-    assert activado.json()["mensaje"] == (
+    assert activado.json()["message"] == (
         "Disponibilidad del municipio actualizada exitosamente"
     )
     assert activado.json()["data"]["habilitado"] is True
@@ -78,7 +84,7 @@ def test_mismo_estado_no_actualiza_fecha(cliente: TestClient) -> None:
     fecha = repositorio.obtener_municipio(63130).fecha_actualizacion
     respuesta = actualizar(cliente, False)
     assert respuesta.status_code == 200
-    assert respuesta.json()["mensaje"] == (
+    assert respuesta.json()["message"] == (
         "El municipio ya se encontraba en el estado solicitado (sin cambios)"
     )
     assert repositorio.obtener_municipio(63130).fecha_actualizacion == fecha
@@ -93,10 +99,11 @@ def test_body_ausente_o_no_booleano_responde_400(cliente: TestClient, body) -> N
         json=body,
     )
     assert respuesta.status_code == 400
-    assert respuesta.json() == {
-        "mensaje": "El campo habilitado es obligatorio y debe ser verdadero o falso",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "El campo habilitado es obligatorio y debe ser verdadero o falso",
         "data": None,
         "success": False,
+        "errorCode": "VALIDATION_ERROR",
     }
 
 
@@ -123,10 +130,11 @@ def test_municipio_inexistente_responde_404(cliente: TestClient) -> None:
         json={"habilitado": True},
     )
     assert respuesta.status_code == 404
-    assert respuesta.json() == {
-        "mensaje": "No existe un municipio con el identificador indicado",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No existe un municipio con el identificador indicado",
         "data": None,
         "success": False,
+        "errorCode": "NOT_FOUND",
     }
 
 
@@ -140,10 +148,11 @@ def test_error_de_persistencia_responde_503(cliente: TestClient) -> None:
     ] = CasoConFallo
     respuesta = actualizar(cliente, True)
     assert respuesta.status_code == 503
-    assert respuesta.json() == {
-        "mensaje": "No fue posible actualizar la disponibilidad del municipio",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No fue posible actualizar la disponibilidad del municipio",
         "data": None,
         "success": False,
+        "errorCode": "SERVICE_UNAVAILABLE",
     }
 
 

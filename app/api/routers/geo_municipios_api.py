@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
-from fastapi.responses import JSONResponse
 
+from app.api.responses import JSONResponse, api_error_response
 from app.api.dependencies.autorizacion import autorizar_administrador_jwt
 from app.api.dependencies.destinos import (
     obtener_caso_actualizar_disponibilidad_municipio,
@@ -158,7 +158,7 @@ def actualizar_disponibilidad_municipio(
         return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
 
     return DisponibilidadMunicipioResponseSchema(
-        mensaje=respuesta.mensaje,
+        message=respuesta.mensaje,
         data=DisponibilidadMunicipioDataSchema(
             id_municipio=respuesta.data.id_municipio,
             nombre=respuesta.data.nombre,
@@ -171,7 +171,4 @@ def actualizar_disponibilidad_municipio(
 
 
 def _error(status_code: int, mensaje: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status_code,
-        content={"mensaje": mensaje, "data": None, "success": False},
-    )
+    return api_error_response(status_code, mensaje, traducir=False)
