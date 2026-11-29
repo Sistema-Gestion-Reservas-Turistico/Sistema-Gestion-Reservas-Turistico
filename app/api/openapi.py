@@ -24,15 +24,16 @@ _RUTAS_AUTH = {
     "/api/v1/auth/logout",
 }
 
-# Rutas geo: documentan sus propias respuestas (sin 422 ni 500 genéricos) y
-# conservan sus mensajes en español, sin traducirlos.
-_RUTAS_GEO = {
+# Rutas que documentan sus propias respuestas (sin 422 ni 500 genéricos) y
+# conservan los mensajes del dominio en español, sin traducirlos.
+_RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/geo/destinos/{id_destino}",
     "/api/v1/geo/destinos/{id_destino}/coordenadas",
     "/api/v1/geo/ubicaciones",
     "/api/v1/geo/ubicaciones/estructura",
     "/api/v1/geo/ubicaciones/autocompletar",
     "/api/v1/geo/municipios/{id_municipio}/disponibilidad",
+    "/api/v1/paquetes/admin",
 }
 
 # Códigos de error de las respuestas 200 sin resultados que dejan data.
@@ -113,7 +114,7 @@ def _ejemplo_error(mensaje: str, error_code: str) -> dict:
 def _ajustar_operacion(ruta: str, operacion: dict) -> None:
     respuestas = operacion["responses"]
     es_auth = ruta in _RUTAS_AUTH
-    es_geo = ruta in _RUTAS_GEO
+    es_dominio = ruta in _RUTAS_MENSAJES_DOMINIO
 
     if es_auth:
         validacion = _respuesta_error(
@@ -134,7 +135,7 @@ def _ajustar_operacion(ruta: str, operacion: dict) -> None:
             ),
         )
 
-    if es_geo:
+    if es_dominio:
         respuestas.pop("422", None)
     elif ruta == "/api/v1/auth/login":
         respuestas.pop("422", None)
@@ -155,12 +156,12 @@ def _ajustar_operacion(ruta: str, operacion: dict) -> None:
                 media_type.pop("examples", None)
             if isinstance(media_type.get("example"), dict):
                 media_type["example"] = _envolver_ejemplo(
-                    media_type["example"], status_code, traducir=not es_geo
+                    media_type["example"], status_code, traducir=not es_dominio
                 )
             for ejemplo in media_type.get("examples", {}).values():
                 if isinstance(ejemplo.get("value"), dict):
                     ejemplo["value"] = _envolver_ejemplo(
-                        ejemplo["value"], status_code, traducir=not es_geo
+                        ejemplo["value"], status_code, traducir=not es_dominio
                     )
 
 

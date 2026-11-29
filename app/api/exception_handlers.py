@@ -169,6 +169,32 @@ def _validacion_categorias(request: Request, errores: Errores) -> JSONResponse:
     return api_error_response(400, mensaje, "VALIDATION_ERROR")
 
 
+_MENSAJES_TIPO_PAQUETE = {
+    "id_destino": "El identificador del destino debe ser un entero positivo",
+    "cupo_maximo": "El cupo máximo debe ser un entero mayor a 0",
+    "fecha_inicio": "La fecha de inicio debe tener el formato YYYY-MM-DD",
+    "fecha_fin": "La fecha de fin debe tener el formato YYYY-MM-DD",
+    "nombre": "El nombre del paquete debe ser texto",
+    "descripcion": "La descripción debe ser texto",
+    "categoria": "La categoría debe ser texto",
+    "nivel_exigencia": "El nivel de exigencia debe ser texto",
+    "condiciones": "Las condiciones deben ser texto",
+}
+
+
+def _validacion_paquetes(_: Request, errores: Errores) -> JSONResponse:
+    # Los campos faltantes los valida el caso de uso; aquí solo llegan los
+    # errores de tipo (p. ej. cupo_maximo="treinta") o un cuerpo inválido.
+    mensaje = "El cuerpo de la solicitud no es un JSON válido"
+    for item in errores:
+        loc = item.get("loc", ())
+        campo = str(loc[-1]) if len(loc) > 1 else ""
+        if campo in _MENSAJES_TIPO_PAQUETE:
+            mensaje = _MENSAJES_TIPO_PAQUETE[campo]
+            break
+    return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+
+
 def _validacion_generica(_: Request, __: Errores) -> JSONResponse:
     return api_error_response(422, "Request validation failed", "VALIDATION_ERROR")
 
@@ -183,6 +209,7 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         lambda ruta: ruta.startswith("/api/v1/parametros/categorias"),
         _validacion_categorias,
     ),
+    (lambda ruta: ruta.startswith("/api/v1/paquetes/admin"), _validacion_paquetes),
 ]
 
 
