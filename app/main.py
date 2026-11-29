@@ -39,6 +39,7 @@ from app.api.routers.parametros_alojamiento_alimentacion_api import (
 )
 from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
 from app.api.routers.paquetes_catalogo_api import router as paquetes_catalogo_router
+from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
 from app.api.routers.sistema_api import router as sistema_router
@@ -86,6 +87,7 @@ app.include_router(geo_estructura_territorial_router)
 # Paquetes turísticos
 app.include_router(paquetes_admin_router)
 app.include_router(paquetes_catalogo_router)
+app.include_router(paquetes_transporte_router)
 # Alojamientos
 app.include_router(alojamientos_admin_router)
 # Transporte

@@ -182,6 +182,9 @@ _MENSAJES_TIPO_PAQUETE = {
     "categoria": "La categoría debe ser texto",
     "nivel_exigencia": "El nivel de exigencia debe ser texto",
     "condiciones": "Las condiciones deben ser texto",
+    # Vínculo de transporte (HU-47).
+    "id_ruta": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
+    "id_vehiculo": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
 }
 
 
