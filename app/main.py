@@ -6,7 +6,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.dependencies.destinos import obtener_caso_cargar_destinos_geograficos
-from app.api.dependencies.paquetes import obtener_caso_cargar_parametros_paquetes
+from app.api.dependencies.paquetes import (
+    obtener_caso_cargar_paquetes_demostracion,
+    obtener_caso_cargar_parametros_paquetes,
+    obtener_caso_cargar_tarifas_demostracion,
+)
 from app.api.dependencies.parametros_alojamiento_alimentacion import (
     obtener_caso_cargar_parametros_alojamiento_alimentacion,
 )
@@ -18,6 +22,7 @@ from app.api.dependencies.transporte_rutas import obtener_caso_cargar_rutas_tran
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
+from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.auth_api import router as auth_router
 from app.api.routers.categorias_parametros_api import (
     router as categorias_parametros_router,
@@ -34,10 +39,20 @@ from app.api.routers.parametros_alojamiento_alimentacion_api import (
     router as alojamiento_alimentacion_router,
 )
 from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
+from app.api.routers.paquetes_alojamiento_api import router as paquetes_alojamiento_router
+from app.api.routers.paquetes_catalogo_api import router as paquetes_catalogo_router
+from app.api.routers.paquetes_publicacion_api import router as paquetes_publicacion_router
+from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
 from app.api.routers.sistema_api import router as sistema_router
+from app.api.routers.transporte_rutas_admin_api import (
+    router as transporte_rutas_admin_router,
+)
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
+from app.api.routers.transporte_vehiculos_api import (
+    router as transporte_vehiculos_router,
+)
 from app.api.routers.usuarios_api import router as usuarios_router
 
 
@@ -50,7 +65,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_parametros_usuarios().ejecutar()
     obtener_caso_cargar_destinos_geograficos().ejecutar()
     obtener_caso_cargar_parametros_paquetes().ejecutar()
+    obtener_caso_cargar_paquetes_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
+    obtener_caso_cargar_tarifas_demostracion().ejecutar()
     yield
 
 
@@ -73,7 +90,15 @@ app.include_router(geo_municipios_router)
 app.include_router(geo_estructura_territorial_router)
 # Paquetes turísticos
 app.include_router(paquetes_admin_router)
+app.include_router(paquetes_catalogo_router)
+app.include_router(paquetes_transporte_router)
+app.include_router(paquetes_alojamiento_router)
+app.include_router(paquetes_publicacion_router)
+# Alojamientos
+app.include_router(alojamientos_admin_router)
 # Transporte
+app.include_router(transporte_vehiculos_router)
+app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
 # Sistema
 app.include_router(sistema_router)

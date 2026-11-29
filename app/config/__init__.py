@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal, InvalidOperation
 
 
 MAX_INTENTOS_FALLIDOS_LOGIN = int(os.getenv("MAX_INTENTOS_FALLIDOS_LOGIN", "5"))
@@ -14,6 +15,11 @@ JWT_SECRET_KEY = os.getenv(
     "JWT_SECRET_KEY", "local-development-secret-change-before-deploy"
 )
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+# Impuesto sobre el subtotal de los paquetes (IVA). HU-50 / API_INT_CosteoTotal.
+try:
+    TASA_IMPUESTO_PAQUETES = Decimal(os.getenv("TASA_IMPUESTO_PAQUETES", "0.19"))
+except InvalidOperation as error:
+    raise ValueError("TASA_IMPUESTO_PAQUETES debe ser un número decimal") from error
 # API_GoogleMaps (TEC-05). Sin llave se usa un estimador local de rutas.
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
 SEGUNDOS_TIMEOUT_GOOGLE_MAPS = float(os.getenv("SEGUNDOS_TIMEOUT_GOOGLE_MAPS", "5"))
@@ -39,6 +45,8 @@ if MINUTOS_INACTIVIDAD_SESION < 1:
     raise ValueError("MINUTOS_INACTIVIDAD_SESION debe ser mayor que cero")
 if MINUTOS_EXPIRACION_TOKEN < 1:
     raise ValueError("MINUTOS_EXPIRACION_TOKEN debe ser mayor que cero")
+if not Decimal("0") <= TASA_IMPUESTO_PAQUETES < Decimal("1"):
+    raise ValueError("TASA_IMPUESTO_PAQUETES debe estar entre 0 y 1 (0.19 = 19 %)")
 if SEGUNDOS_TIMEOUT_GOOGLE_MAPS <= 0:
     raise ValueError("SEGUNDOS_TIMEOUT_GOOGLE_MAPS debe ser mayor que cero")
 if len(JWT_SECRET_KEY) < 32:

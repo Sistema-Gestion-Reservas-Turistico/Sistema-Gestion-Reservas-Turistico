@@ -182,20 +182,83 @@ _MENSAJES_TIPO_PAQUETE = {
     "categoria": "La categoría debe ser texto",
     "nivel_exigencia": "El nivel de exigencia debe ser texto",
     "condiciones": "Las condiciones deben ser texto",
+    # Vínculo de transporte (HU-47).
+    "id_ruta": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
+    "id_vehiculo": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
+    # Asignación de alojamiento (HU-48).
+    "id_alojamiento": "El identificador del alojamiento debe ser un entero positivo",
+    "tipo_habitacion": "El tipo de habitación debe ser texto",
+    "cantidad_habitaciones": "La cantidad de habitaciones debe ser un entero mayor a 0",
+    "fecha_ingreso": "La fecha de ingreso debe tener el formato YYYY-MM-DD",
+    "fecha_salida": "La fecha de salida debe tener el formato YYYY-MM-DD",
 }
 
 
-def _validacion_paquetes(_: Request, errores: Errores) -> JSONResponse:
-    # Los campos faltantes los valida el caso de uso; aquí solo llegan los
-    # errores de tipo (p. ej. cupo_maximo="treinta") o un cuerpo inválido.
-    mensaje = "El cuerpo de la solicitud no es un JSON válido"
-    for item in errores:
-        loc = item.get("loc", ())
-        campo = str(loc[-1]) if len(loc) > 1 else ""
-        if campo in _MENSAJES_TIPO_PAQUETE:
-            mensaje = _MENSAJES_TIPO_PAQUETE[campo]
-            break
-    return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+_MENSAJES_TIPO_VEHICULO = {
+    "placa": "La placa debe ser texto con el formato AAA123",
+    "marca": "La marca debe ser texto",
+    "modelo_anio": "El año del modelo debe ser un número entero",
+    "capacidad": "La capacidad debe ser un número entero mayor a 0",
+    "tipo_vehiculo": "El tipo de vehículo debe ser texto",
+}
+
+
+_MENSAJES_TIPO_ALOJAMIENTO = {
+    "nombre": "El nombre del alojamiento debe ser texto",
+    "descripcion": "La descripción debe ser texto",
+    "direccion": "La dirección debe ser texto",
+    "id_municipio": "El identificador del municipio debe ser un entero positivo",
+    "latitud": "La latitud debe ser un número entre -90 y 90",
+    "longitud": "La longitud debe ser un número entre -180 y 180",
+    "servicios": "Los servicios deben ser una lista de códigos de texto",
+    "imagenes": "Las imágenes deben ser una lista de URLs",
+    "habitaciones": (
+        "Las habitaciones deben ser una lista de objetos con tipo_habitacion, "
+        "cantidad, capacidad_personas y precio_noche"
+    ),
+    "tipo_habitacion": "El tipo de habitación debe ser texto",
+    "cantidad": "La cantidad de habitaciones debe ser un entero mayor a 0",
+    "capacidad_personas": "La capacidad de personas debe ser un entero mayor a 0",
+    "precio_noche": "El precio por noche debe ser un número mayor a 0",
+}
+
+
+_MENSAJES_TIPO_RUTA = {
+    "nombre": "El nombre debe ser texto",
+    "id_destino": "El identificador del destino debe ser un entero positivo",
+    "paradas": (
+        "Las paradas deben ser una lista de objetos con orden, nombre, "
+        "tipo_parada, latitud, longitud, hora_programada y es_punto_abordaje"
+    ),
+    "orden": "El orden de las paradas debe ser consecutivo empezando en 1",
+    "tipo_parada": "El tipo de parada debe ser texto",
+    "latitud": "La latitud de cada parada debe estar entre -90 y 90",
+    "longitud": "La longitud de cada parada debe estar entre -180 y 180",
+    "hora_programada": "La hora programada debe tener el formato HH:MM (24 horas)",
+    "es_punto_abordaje": "El campo es_punto_abordaje debe ser verdadero o falso",
+}
+
+
+def _validacion_por_campo(mensajes: dict[str, str]) -> ConstructorRespuesta:
+    """400 en español con el mensaje del primer campo con tipo inválido.
+
+    Los campos faltantes los valida el caso de uso; aquí solo llegan los
+    errores de tipo (p. ej. capacidad="treinta") o un cuerpo que no es JSON.
+    """
+
+    def construir(_: Request, errores: Errores) -> JSONResponse:
+        mensaje = "El cuerpo de la solicitud no es un JSON válido"
+        for item in errores:
+            # loc = ("body", "habitaciones", 0, "cantidad"): gana el campo
+            # conocido más interno (aquí "cantidad").
+            loc = item.get("loc", ())[1:]
+            campo = next((str(p) for p in reversed(loc) if str(p) in mensajes), None)
+            if campo is not None:
+                mensaje = mensajes[campo]
+                break
+        return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
+
+    return construir
 
 
 def _validacion_generica(_: Request, __: Errores) -> JSONResponse:
@@ -212,7 +275,22 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         lambda ruta: ruta.startswith("/api/v1/parametros/categorias"),
         _validacion_categorias,
     ),
-    (lambda ruta: ruta.startswith("/api/v1/paquetes/admin"), _validacion_paquetes),
+    (
+        lambda ruta: ruta.startswith("/api/v1/paquetes/admin"),
+        _validacion_por_campo(_MENSAJES_TIPO_PAQUETE),
+    ),
+    (
+        lambda ruta: ruta == "/api/v1/transporte/vehiculos",
+        _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/transporte/rutas"),
+        _validacion_por_campo(_MENSAJES_TIPO_RUTA),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alojamiento/admin"),
+        _validacion_por_campo(_MENSAJES_TIPO_ALOJAMIENTO),
+    ),
 ]
 
 

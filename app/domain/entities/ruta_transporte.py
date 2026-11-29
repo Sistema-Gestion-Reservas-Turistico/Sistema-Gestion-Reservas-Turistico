@@ -1,4 +1,15 @@
+import re
 from dataclasses import dataclass
+
+
+ESTADO_VEHICULO_ACTIVO = "ACTIVO"
+ESTADO_RUTA_ACTIVA = "ACTIVA"
+FORMATO_PLACA = re.compile(r"^[A-Z]{3}[0-9]{3}$")
+
+
+def normalizar_placa(placa: str) -> str:
+    """Placa sin espacios y en mayúsculas: " abc123 " -> "ABC123"."""
+    return placa.strip().upper()
 
 
 @dataclass(frozen=True)
@@ -7,6 +18,9 @@ class ParadaRuta:
     nombre: str
     latitud: float | None = None
     longitud: float | None = None
+    tipo_parada: str = ""
+    hora_programada: str | None = None  # "HH:MM"
+    es_punto_abordaje: bool = False
 
     @property
     def tiene_coordenadas(self) -> bool:
@@ -18,6 +32,14 @@ class Vehiculo:
     id_vehiculo: int
     placa: str
     id_conductor: int | None = None
+    marca: str = ""
+    modelo_anio: int = 0
+    capacidad: int = 0
+    tipo_vehiculo: str = ""
+    estado: str = ESTADO_VEHICULO_ACTIVO
+
+    def tiene_misma_placa(self, otro: "Vehiculo") -> bool:
+        return normalizar_placa(self.placa) == normalizar_placa(otro.placa)
 
 
 @dataclass(frozen=True)
@@ -26,6 +48,23 @@ class RutaTransporte:
     nombre: str
     id_vehiculo: int | None = None
     paradas: tuple[ParadaRuta, ...] = ()
+    id_destino: int | None = None
+    estado: str = ESTADO_RUTA_ACTIVA
+
+    @property
+    def total_paradas(self) -> int:
+        return len(self.paradas)
+
+    @property
+    def puntos_abordaje(self) -> int:
+        return sum(1 for parada in self.paradas if parada.es_punto_abordaje)
+
+    def tiene_mismo_nombre_y_destino(self, otra: "RutaTransporte") -> bool:
+        return (
+            self.id_destino is not None
+            and self.id_destino == otra.id_destino
+            and _normalizar_nombre(self.nombre) == _normalizar_nombre(otra.nombre)
+        )
 
     def paradas_para_mapa(self) -> list[ParadaRuta]:
         """Paradas con coordenadas registradas, ordenadas por su orden."""
@@ -41,3 +80,7 @@ class RutaTransporte:
             and self.id_vehiculo == vehiculo.id_vehiculo
             and vehiculo.id_conductor == id_conductor
         )
+
+
+def _normalizar_nombre(nombre: str) -> str:
+    return " ".join(nombre.split()).casefold()

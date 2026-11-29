@@ -10,6 +10,7 @@ from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepo
 
 TIPO_VEHICULO = "TIPO_VEHICULO"
 ESTADO_VEHICULO = "ESTADO_VEHICULO"
+TIPO_PARADA = "TIPO_PARADA"
 
 
 class ListarParametrosTransporte:

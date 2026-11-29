@@ -1,5 +1,8 @@
 """Datos de demostración para HU-26 mientras no exista la asignación (HU-25).
 
+Las rutas se crean sin destino (id_destino=None) para no ocupar nombres que
+el administrador registra con NEW-03 (p. ej. "Armenia - Salento" en el 15).
+
 Crea dos conductores que pueden iniciar sesión, un vehículo para cada uno y
 una ruta asignada a cada vehículo. Es idempotente.
 """
@@ -22,7 +25,15 @@ CORREO_CONDUCTOR_OTRO = "conductor.otro@correo.com"
 _PASSWORD_DEMO = "Viaje2026"
 _ZONA_HORARIA = timezone(timedelta(hours=-5), name="COT")
 
-_TERMINAL_ARMENIA = ParadaRuta(1, "Terminal de Armenia", 4.5339, -75.6811)
+_TERMINAL_ARMENIA = ParadaRuta(
+    1,
+    "Terminal de Armenia",
+    4.5339,
+    -75.6811,
+    tipo_parada="ORIGEN",
+    hora_programada="07:00",
+    es_punto_abordaje=True,
+)
 
 
 class CargarRutasTransporte:
@@ -41,10 +52,26 @@ class CargarRutasTransporte:
         conductor_otro = self._conductor(CORREO_CONDUCTOR_OTRO, "PRUEBA102", "Otro")
 
         self._vehiculos.crear_si_no_existe(
-            Vehiculo(id_vehiculo=1, placa="TUR123", id_conductor=conductor_demo.id)
+            Vehiculo(
+                id_vehiculo=1,
+                placa="TUR123",
+                id_conductor=conductor_demo.id,
+                marca="Mercedes-Benz",
+                modelo_anio=2022,
+                capacidad=19,
+                tipo_vehiculo="MINIBUS",
+            )
         )
         self._vehiculos.crear_si_no_existe(
-            Vehiculo(id_vehiculo=2, placa="TUR456", id_conductor=conductor_otro.id)
+            Vehiculo(
+                id_vehiculo=2,
+                placa="TUR456",
+                id_conductor=conductor_otro.id,
+                marca="Toyota",
+                modelo_anio=2021,
+                capacidad=7,
+                tipo_vehiculo="CAMIONETA",
+            )
         )
 
         self._rutas.crear_si_no_existe(
@@ -54,8 +81,15 @@ class CargarRutasTransporte:
                 id_vehiculo=1,
                 paradas=(
                     # La parada sin coordenadas no se dibuja en el mapa.
-                    ParadaRuta(3, "Parque principal de Salento"),
-                    ParadaRuta(2, "Reserva Natural Demo", 4.6372, -75.5712),
+                    ParadaRuta(3, "Parque principal de Salento", tipo_parada="DESTINO"),
+                    ParadaRuta(
+                        2,
+                        "Reserva Natural Demo",
+                        4.6372,
+                        -75.5712,
+                        tipo_parada="ATRACTIVO",
+                        hora_programada="07:45",
+                    ),
                     _TERMINAL_ARMENIA,
                 ),
             )
@@ -67,7 +101,14 @@ class CargarRutasTransporte:
                 id_vehiculo=2,
                 paradas=(
                     _TERMINAL_ARMENIA,
-                    ParadaRuta(2, "Parque principal de Filandia", 4.6747, -75.6583),
+                    ParadaRuta(
+                        2,
+                        "Parque principal de Filandia",
+                        4.6747,
+                        -75.6583,
+                        tipo_parada="DESTINO",
+                        hora_programada="07:50",
+                    ),
                 ),
             )
         )
