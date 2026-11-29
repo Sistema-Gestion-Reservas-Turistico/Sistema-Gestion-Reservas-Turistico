@@ -2,13 +2,19 @@ from functools import lru_cache
 
 from fastapi import Depends
 
+from app.api.dependencies.destinos import obtener_repositorio_destinos
 from app.api.dependencies.usuarios import obtener_repositorio_usuarios
+from app.api.dependencies.valores_categorias_api import (
+    obtener_repositorio_valores_categoria,
+)
 from app.config import GOOGLE_MAPS_API_KEY, SEGUNDOS_TIMEOUT_GOOGLE_MAPS
+from app.domain.interfaces.destino import DestinoRepository
 from app.domain.interfaces.ruta_transporte import (
     ProveedorMapas,
     RutaTransporteRepository,
     VehiculoRepository,
 )
+from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepository
 from app.repositories.adapters.estimador_local_proveedor_mapas import (
     EstimadorLocalProveedorMapas,
 )
@@ -21,6 +27,10 @@ from app.repositories.adapters.in_memory_ruta_transporte_repository import (
 )
 from app.services.use_cases.cargar_rutas_transporte import CargarRutasTransporte
 from app.services.use_cases.consultar_mapa_ruta import ConsultarMapaRutaUseCase
+from app.services.use_cases.gestionar_ruta_transporte import (
+    ActualizarRutaUseCase,
+    RegistrarRutaUseCase,
+)
 
 
 @lru_cache
@@ -54,3 +64,19 @@ def obtener_caso_cargar_rutas_transporte() -> CargarRutasTransporte:
         obtener_repositorio_vehiculos(),
         obtener_repositorio_rutas(),
     )
+
+
+def obtener_caso_registrar_ruta(
+    rutas: RutaTransporteRepository = Depends(obtener_repositorio_rutas),
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> RegistrarRutaUseCase:
+    return RegistrarRutaUseCase(rutas, destinos, valores)
+
+
+def obtener_caso_actualizar_ruta(
+    rutas: RutaTransporteRepository = Depends(obtener_repositorio_rutas),
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ActualizarRutaUseCase:
+    return ActualizarRutaUseCase(rutas, destinos, valores)

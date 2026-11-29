@@ -214,6 +214,22 @@ _MENSAJES_TIPO_ALOJAMIENTO = {
 }
 
 
+_MENSAJES_TIPO_RUTA = {
+    "nombre": "El nombre debe ser texto",
+    "id_destino": "El identificador del destino debe ser un entero positivo",
+    "paradas": (
+        "Las paradas deben ser una lista de objetos con orden, nombre, "
+        "tipo_parada, latitud, longitud, hora_programada y es_punto_abordaje"
+    ),
+    "orden": "El orden de las paradas debe ser consecutivo empezando en 1",
+    "tipo_parada": "El tipo de parada debe ser texto",
+    "latitud": "La latitud de cada parada debe estar entre -90 y 90",
+    "longitud": "La longitud de cada parada debe estar entre -180 y 180",
+    "hora_programada": "La hora programada debe tener el formato HH:MM (24 horas)",
+    "es_punto_abordaje": "El campo es_punto_abordaje debe ser verdadero o falso",
+}
+
+
 def _validacion_por_campo(mensajes: dict[str, str]) -> ConstructorRespuesta:
     """400 en español con el mensaje del primer campo con tipo inválido.
 
@@ -257,6 +273,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta == "/api/v1/transporte/vehiculos",
         _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/transporte/rutas"),
+        _validacion_por_campo(_MENSAJES_TIPO_RUTA),
     ),
     (
         lambda ruta: ruta.startswith("/api/v1/alojamiento/admin"),

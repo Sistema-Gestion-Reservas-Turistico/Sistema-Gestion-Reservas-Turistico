@@ -38,6 +38,9 @@ from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
 from app.api.routers.sistema_api import router as sistema_router
+from app.api.routers.transporte_rutas_admin_api import (
+    router as transporte_rutas_admin_router,
+)
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
 from app.api.routers.transporte_vehiculos_api import (
     router as transporte_vehiculos_router,
@@ -81,6 +84,7 @@ app.include_router(paquetes_admin_router)
 app.include_router(alojamientos_admin_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
+app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
 # Sistema
 app.include_router(sistema_router)
