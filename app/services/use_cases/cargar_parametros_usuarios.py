@@ -23,6 +23,9 @@ _TIPOS_DOCUMENTO = (
     ("PASAPORTE", "Pasaporte"),
 )
 _ZONA_HORARIA = timezone(timedelta(hours=-5), name="COT")
+CORREO_CLIENTE_PRUEBA = "cliente.activo@correo.com"
+CORREO_ADMIN_PRUEBA = "admin.demo@correo.com"
+PASSWORD_PRUEBA = "Viaje2026"
 
 
 class CargarParametrosUsuarios:
@@ -90,10 +93,17 @@ class CargarParametrosUsuarios:
                 )
             except ValorCategoriaDuplicadoError:
                 continue
-        self._crear_usuario_prueba()
+        # Usuarios de prueba para iniciar sesión en Swagger. El registro
+        # público siempre crea Clientes, así que el administrador solo
+        # puede existir sembrado aquí.
+        self._crear_usuario_prueba(CORREO_CLIENTE_PRUEBA, "PRUEBA001", "Cliente", "Cliente")
+        self._crear_usuario_prueba(
+            CORREO_ADMIN_PRUEBA, "PRUEBA000", "Administrador", "Administrador"
+        )
 
-    def _crear_usuario_prueba(self) -> None:
-        correo = "cliente.activo@correo.com"
+    def _crear_usuario_prueba(
+        self, correo: str, documento: str, nombres: str, rol: str
+    ) -> None:
         if self._usuarios.buscar_por_correo(correo) is not None:
             return
         ahora = datetime.now(_ZONA_HORARIA)
@@ -101,13 +111,13 @@ class CargarParametrosUsuarios:
             Usuario(
                 id=0,
                 tipo_documento="CC",
-                numero_documento="PRUEBA001",
-                nombres="Cliente",
+                numero_documento=documento,
+                nombres=nombres,
                 apellidos="Prueba",
                 correo=correo,
                 telefono=None,
-                password_hash=hash_password("Viaje2026"),
-                rol="Cliente",
+                password_hash=hash_password(PASSWORD_PRUEBA),
+                rol=rol,
                 estado="ACTIVO",
                 acepta_tratamiento_datos=True,
                 fecha_aceptacion_datos=ahora,
