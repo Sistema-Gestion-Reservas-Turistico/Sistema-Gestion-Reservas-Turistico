@@ -185,6 +185,12 @@ _MENSAJES_TIPO_PAQUETE = {
     # Vínculo de transporte (HU-47).
     "id_ruta": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
     "id_vehiculo": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
+    # Asignación de alojamiento (HU-48).
+    "id_alojamiento": "El identificador del alojamiento debe ser un entero positivo",
+    "tipo_habitacion": "El tipo de habitación debe ser texto",
+    "cantidad_habitaciones": "La cantidad de habitaciones debe ser un entero mayor a 0",
+    "fecha_ingreso": "La fecha de ingreso debe tener el formato YYYY-MM-DD",
+    "fecha_salida": "La fecha de salida debe tener el formato YYYY-MM-DD",
 }
 
 

@@ -18,3 +18,13 @@ class PaqueteDuplicadoError(Exception):
 class PersistenciaPaqueteError(Exception):
     def __init__(self) -> None:
         super().__init__("No fue posible estructurar el paquete turístico")
+
+
+class IdentificadorPaqueteInvalidoError(Exception):
+    def __init__(self) -> None:
+        super().__init__("El identificador del paquete no es válido")
+
+
+class PaqueteNoEncontradoError(Exception):
+    def __init__(self) -> None:
+        super().__init__("No existe un paquete con el identificador indicado")

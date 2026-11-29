@@ -2,6 +2,7 @@ from functools import lru_cache
 
 from fastapi import Depends
 
+from app.api.dependencies.alojamientos import obtener_repositorio_alojamientos
 from app.api.dependencies.categorias_parametros import (
     obtener_repositorio_categoria_parametro,
 )
@@ -12,6 +13,11 @@ from app.api.dependencies.transporte_rutas import (
 )
 from app.api.dependencies.valores_categorias_api import (
     obtener_repositorio_valores_categoria,
+)
+from app.domain.interfaces.alojamiento import AlojamientoRepository
+from app.domain.interfaces.asignacion_alojamiento import (
+    AsignacionAlojamientoRepository,
+    DisponibilidadHotelService,
 )
 from app.domain.interfaces.destino import DestinoRepository
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
@@ -24,14 +30,23 @@ from app.domain.interfaces.vinculo_transporte import (
     DisponibilidadVehiculoService,
     VinculoTransporteRepository,
 )
+from app.repositories.adapters.disponibilidad_hotel_interna import (
+    DisponibilidadHotelInterna,
+)
 from app.repositories.adapters.disponibilidad_vehiculo_interna import (
     DisponibilidadVehiculoInterna,
+)
+from app.repositories.adapters.in_memory_asignacion_alojamiento_repository import (
+    InMemoryAsignacionAlojamientoRepository,
 )
 from app.repositories.adapters.in_memory_paquete_turistico_repository import (
     InMemoryPaqueteTuristicoRepository,
 )
 from app.repositories.adapters.in_memory_vinculo_transporte_repository import (
     InMemoryVinculoTransporteRepository,
+)
+from app.services.use_cases.asignar_alojamiento_paquete import (
+    AsignarAlojamientoPaqueteUseCase,
 )
 from app.services.use_cases.cargar_paquetes_demostracion import (
     CargarPaquetesDemostracion,
@@ -113,4 +128,37 @@ def obtener_caso_vincular_transporte(
 ) -> VincularTransportePaqueteUseCase:
     return VincularTransportePaqueteUseCase(
         paquetes, rutas, vehiculos, vinculos, disponibilidad
+    )
+
+
+@lru_cache
+def obtener_repositorio_asignaciones_alojamiento() -> (
+    InMemoryAsignacionAlojamientoRepository
+):
+    return InMemoryAsignacionAlojamientoRepository()
+
+
+def obtener_disponibilidad_hotel(
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    asignaciones: AsignacionAlojamientoRepository = Depends(
+        obtener_repositorio_asignaciones_alojamiento
+    ),
+) -> DisponibilidadHotelService:
+    """API_INT_DispoHotel (se reemplaza en las pruebas)."""
+    return DisponibilidadHotelInterna(alojamientos, asignaciones)
+
+
+def obtener_caso_asignar_alojamiento(
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    asignaciones: AsignacionAlojamientoRepository = Depends(
+        obtener_repositorio_asignaciones_alojamiento
+    ),
+    valores: ValoresCategoriaRepository = Depends(
+        obtener_repositorio_valores_categoria
+    ),
+    disponibilidad: DisponibilidadHotelService = Depends(obtener_disponibilidad_hotel),
+) -> AsignarAlojamientoPaqueteUseCase:
+    return AsignarAlojamientoPaqueteUseCase(
+        paquetes, alojamientos, asignaciones, valores, disponibilidad
     )

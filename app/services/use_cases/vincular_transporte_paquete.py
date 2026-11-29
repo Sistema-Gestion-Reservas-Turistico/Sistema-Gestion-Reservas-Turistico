@@ -10,7 +10,6 @@ from app.domain.exceptions.mapa_ruta import RutaNoEncontradaError
 from app.domain.exceptions.vinculo_transporte import (
     CapacidadInsuficienteError,
     DatosVinculoInvalidosError,
-    IdentificadorPaqueteInvalidoError,
     PaqueteNoEditableError,
     PaqueteNoEncontradoError,
     PersistenciaVinculoError,
@@ -34,6 +33,7 @@ from app.domain.models.vinculo_transporte import (
     VinculoTransporteData,
     VinculoTransporteResponse,
 )
+from app.services.validators.paquete import validar_id_paquete
 
 
 class VincularTransportePaqueteUseCase:
@@ -55,7 +55,7 @@ class VincularTransportePaqueteUseCase:
         self, id_paquete: int | str, datos: VincularTransporteCreate
     ) -> VinculoTransporteResponse:
         # 1. Datos de la solicitud (400).
-        id_paquete = _validar_id_paquete(id_paquete)
+        id_paquete = validar_id_paquete(id_paquete)
         id_ruta, id_vehiculo = _validar_cuerpo(datos)
 
         # 2. Paquete, ruta y vehículo registrados (404 / 409).
@@ -126,19 +126,6 @@ class VincularTransportePaqueteUseCase:
                 estado_vinculo=vinculo.estado_vinculo,
             ),
         )
-
-
-def _validar_id_paquete(id_paquete: int | str) -> int:
-    if isinstance(id_paquete, bool):
-        raise IdentificadorPaqueteInvalidoError()
-    if isinstance(id_paquete, str):
-        texto = id_paquete.strip()
-        if not texto.isascii() or not texto.isdigit():
-            raise IdentificadorPaqueteInvalidoError()
-        id_paquete = int(texto)
-    if not isinstance(id_paquete, int) or id_paquete <= 0:
-        raise IdentificadorPaqueteInvalidoError()
-    return id_paquete
 
 
 def _validar_cuerpo(datos: VincularTransporteCreate) -> tuple[int, int]:
