@@ -18,6 +18,7 @@ from app.api.dependencies.transporte_rutas import obtener_caso_cargar_rutas_tran
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
+from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.auth_api import router as auth_router
 from app.api.routers.categorias_parametros_api import (
     router as categorias_parametros_router,
@@ -76,6 +77,8 @@ app.include_router(geo_municipios_router)
 app.include_router(geo_estructura_territorial_router)
 # Paquetes turísticos
 app.include_router(paquetes_admin_router)
+# Alojamientos
+app.include_router(alojamientos_admin_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
 app.include_router(transporte_rutas_router)

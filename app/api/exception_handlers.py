@@ -194,6 +194,26 @@ _MENSAJES_TIPO_VEHICULO = {
 }
 
 
+_MENSAJES_TIPO_ALOJAMIENTO = {
+    "nombre": "El nombre del alojamiento debe ser texto",
+    "descripcion": "La descripción debe ser texto",
+    "direccion": "La dirección debe ser texto",
+    "id_municipio": "El identificador del municipio debe ser un entero positivo",
+    "latitud": "La latitud debe ser un número entre -90 y 90",
+    "longitud": "La longitud debe ser un número entre -180 y 180",
+    "servicios": "Los servicios deben ser una lista de códigos de texto",
+    "imagenes": "Las imágenes deben ser una lista de URLs",
+    "habitaciones": (
+        "Las habitaciones deben ser una lista de objetos con tipo_habitacion, "
+        "cantidad, capacidad_personas y precio_noche"
+    ),
+    "tipo_habitacion": "El tipo de habitación debe ser texto",
+    "cantidad": "La cantidad de habitaciones debe ser un entero mayor a 0",
+    "capacidad_personas": "La capacidad de personas debe ser un entero mayor a 0",
+    "precio_noche": "El precio por noche debe ser un número mayor a 0",
+}
+
+
 def _validacion_por_campo(mensajes: dict[str, str]) -> ConstructorRespuesta:
     """400 en español con el mensaje del primer campo con tipo inválido.
 
@@ -204,9 +224,11 @@ def _validacion_por_campo(mensajes: dict[str, str]) -> ConstructorRespuesta:
     def construir(_: Request, errores: Errores) -> JSONResponse:
         mensaje = "El cuerpo de la solicitud no es un JSON válido"
         for item in errores:
-            loc = item.get("loc", ())
-            campo = str(loc[-1]) if len(loc) > 1 else ""
-            if campo in mensajes:
+            # loc = ("body", "habitaciones", 0, "cantidad"): gana el campo
+            # conocido más interno (aquí "cantidad").
+            loc = item.get("loc", ())[1:]
+            campo = next((str(p) for p in reversed(loc) if str(p) in mensajes), None)
+            if campo is not None:
                 mensaje = mensajes[campo]
                 break
         return api_error_response(400, mensaje, "VALIDATION_ERROR", traducir=False)
@@ -235,6 +257,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta == "/api/v1/transporte/vehiculos",
         _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alojamiento/admin"),
+        _validacion_por_campo(_MENSAJES_TIPO_ALOJAMIENTO),
     ),
 ]
 

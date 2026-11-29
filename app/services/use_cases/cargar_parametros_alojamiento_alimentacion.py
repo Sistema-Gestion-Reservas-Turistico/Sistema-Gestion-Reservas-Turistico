@@ -38,6 +38,18 @@ _PARAMETROS_INICIALES = (
                 descripcion="Habitación familiar",
                 orden=2,
             ),
+            ValorAlojamientoAlimentacionCreate(
+                codigo="DOBLE",
+                nombre="Doble",
+                descripcion="Habitación doble",
+                orden=3,
+            ),
+            ValorAlojamientoAlimentacionCreate(
+                codigo="TRIPLE",
+                nombre="Triple",
+                descripcion="Habitación triple",
+                orden=4,
+            ),
         ),
     ),
     (
