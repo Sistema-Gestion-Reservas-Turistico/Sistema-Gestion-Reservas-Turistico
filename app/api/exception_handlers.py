@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import HTTPException, RequestValidationError
 from fastapi.requests import Request
 
+from app.api.dependencies.autorizacion import AccesoDenegadoError
 from app.api.responses import JSONResponse, api_error_response
 from app.domain.exceptions.sesion import (
     PersistenciaSesionError,
@@ -45,6 +46,8 @@ def registrar_manejadores_errores(app: FastAPI) -> None:
 
 
 async def manejar_error_http(_: Request, error: HTTPException) -> JSONResponse:
+    if isinstance(error, AccesoDenegadoError):
+        return api_error_response(403, str(error.detail), traducir=False)
     mensaje = _MENSAJES_HTTP.get(error.status_code, "The request failed")
     return api_error_response(error.status_code, mensaje)
 
