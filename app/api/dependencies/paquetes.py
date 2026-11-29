@@ -19,8 +19,10 @@ from app.domain.interfaces.asignacion_alojamiento import (
     AsignacionAlojamientoRepository,
     DisponibilidadHotelService,
 )
+from app.config import TASA_IMPUESTO_PAQUETES
 from app.domain.interfaces.destino import DestinoRepository
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
+from app.domain.interfaces.tarifas import TarifaTransporteRepository
 from app.domain.interfaces.ruta_transporte import (
     RutaTransporteRepository,
     VehiculoRepository,
@@ -42,6 +44,9 @@ from app.repositories.adapters.in_memory_asignacion_alojamiento_repository impor
 from app.repositories.adapters.in_memory_paquete_turistico_repository import (
     InMemoryPaqueteTuristicoRepository,
 )
+from app.repositories.adapters.in_memory_tarifa_transporte_repository import (
+    InMemoryTarifaTransporteRepository,
+)
 from app.repositories.adapters.in_memory_vinculo_transporte_repository import (
     InMemoryVinculoTransporteRepository,
 )
@@ -52,12 +57,16 @@ from app.services.use_cases.cargar_paquetes_demostracion import (
     CargarPaquetesDemostracion,
 )
 from app.services.use_cases.cargar_parametros_paquetes import CargarParametrosPaquetes
+from app.services.use_cases.cargar_tarifas_demostracion import (
+    CargarTarifasDemostracion,
+)
 from app.services.use_cases.consultar_catalogo_paquetes import (
     ConsultarCatalogoPaquetesUseCase,
 )
 from app.services.use_cases.estructurar_paquete_turistico import (
     EstructurarPaqueteTuristicoUseCase,
 )
+from app.services.use_cases.publicar_paquete import PublicarPaqueteUseCase
 from app.services.use_cases.vincular_transporte_paquete import (
     VincularTransportePaqueteUseCase,
 )
@@ -162,3 +171,34 @@ def obtener_caso_asignar_alojamiento(
     return AsignarAlojamientoPaqueteUseCase(
         paquetes, alojamientos, asignaciones, valores, disponibilidad
     )
+
+
+@lru_cache
+def obtener_repositorio_tarifas_transporte() -> InMemoryTarifaTransporteRepository:
+    return InMemoryTarifaTransporteRepository()
+
+
+def obtener_tasa_impuesto_paquetes():
+    """Tasa de impuestos de API_INT_CosteoTotal (se reemplaza en las pruebas)."""
+    return TASA_IMPUESTO_PAQUETES
+
+
+def obtener_caso_publicar_paquete(
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
+    vinculos: VinculoTransporteRepository = Depends(
+        obtener_repositorio_vinculos_transporte
+    ),
+    asignaciones: AsignacionAlojamientoRepository = Depends(
+        obtener_repositorio_asignaciones_alojamiento
+    ),
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    tarifas: TarifaTransporteRepository = Depends(obtener_repositorio_tarifas_transporte),
+    tasa=Depends(obtener_tasa_impuesto_paquetes),
+) -> PublicarPaqueteUseCase:
+    return PublicarPaqueteUseCase(
+        paquetes, vinculos, asignaciones, alojamientos, tarifas, tasa
+    )
+
+
+def obtener_caso_cargar_tarifas_demostracion() -> CargarTarifasDemostracion:
+    return CargarTarifasDemostracion(obtener_repositorio_tarifas_transporte())

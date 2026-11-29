@@ -15,7 +15,7 @@ class PaqueteCatalogoItem:
     destino: str
     duracion_dias: int
     fecha_inicio: str  # YYYY-MM-DD
-    precio: int | None
+    precio: int | float | None
 
 
 @dataclass(frozen=True)

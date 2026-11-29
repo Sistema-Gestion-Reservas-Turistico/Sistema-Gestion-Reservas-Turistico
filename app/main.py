@@ -9,6 +9,7 @@ from app.api.dependencies.destinos import obtener_caso_cargar_destinos_geografic
 from app.api.dependencies.paquetes import (
     obtener_caso_cargar_paquetes_demostracion,
     obtener_caso_cargar_parametros_paquetes,
+    obtener_caso_cargar_tarifas_demostracion,
 )
 from app.api.dependencies.parametros_alojamiento_alimentacion import (
     obtener_caso_cargar_parametros_alojamiento_alimentacion,
@@ -40,6 +41,7 @@ from app.api.routers.parametros_alojamiento_alimentacion_api import (
 from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
 from app.api.routers.paquetes_alojamiento_api import router as paquetes_alojamiento_router
 from app.api.routers.paquetes_catalogo_api import router as paquetes_catalogo_router
+from app.api.routers.paquetes_publicacion_api import router as paquetes_publicacion_router
 from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
@@ -65,6 +67,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_parametros_paquetes().ejecutar()
     obtener_caso_cargar_paquetes_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
+    obtener_caso_cargar_tarifas_demostracion().ejecutar()
     yield
 
 
@@ -90,6 +93,7 @@ app.include_router(paquetes_admin_router)
 app.include_router(paquetes_catalogo_router)
 app.include_router(paquetes_transporte_router)
 app.include_router(paquetes_alojamiento_router)
+app.include_router(paquetes_publicacion_router)
 # Alojamientos
 app.include_router(alojamientos_admin_router)
 # Transporte

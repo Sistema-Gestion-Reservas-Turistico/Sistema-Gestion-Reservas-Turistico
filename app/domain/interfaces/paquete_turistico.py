@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from decimal import Decimal
 
 from app.domain.entities.paquete_turistico import PaqueteTuristico
 
@@ -15,6 +16,15 @@ class PaqueteTuristicoRepository(ABC):
 
     @abstractmethod
     def obtener_por_id(self, id_paquete: int) -> PaqueteTuristico | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def publicar(self, id_paquete: int, precio: Decimal) -> PaqueteTuristico:
+        """Pasa el paquete de BORRADOR a PUBLICADO con su precio, de forma atómica.
+
+        Lanza ``PaqueteNoEncontradoError`` o ``PaqueteYaPublicadoError`` (si
+        otra solicitud lo publicó primero).
+        """
         raise NotImplementedError
 
     @abstractmethod

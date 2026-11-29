@@ -11,7 +11,7 @@ class PaqueteCatalogoItemSchema(BaseModel):
     destino: str
     duracion_dias: int
     fecha_inicio: str
-    precio: int | None
+    precio: int | float | None
 
 
 class CatalogoPaquetesDataSchema(BaseModel):
