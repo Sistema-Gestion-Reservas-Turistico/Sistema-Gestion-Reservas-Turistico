@@ -53,3 +53,24 @@ def autorizar_administrador_jwt(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tiene permisos para realizar esta acción",
         )
+
+
+class AccesoDenegadoError(HTTPException):
+    """403 cuyo mensaje propio (en español) se devuelve sin traducir."""
+
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=mensaje)
+
+
+def autorizar_conductor_jwt(
+    request: Request,
+    claims: dict = Depends(autenticar_jwt),
+) -> int:
+    """API_INT_ValidarRol para conductores. Devuelve el id del conductor."""
+    rol = claims["rol"]
+    request.state.rol = rol
+    if rol != "Conductor":
+        raise AccesoDenegadoError(
+            "Solo un usuario con rol Conductor puede consultar el mapa de la ruta"
+        )
+    return int(claims["sub"])
