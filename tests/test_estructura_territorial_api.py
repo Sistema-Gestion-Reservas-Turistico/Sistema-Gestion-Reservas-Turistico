@@ -11,6 +11,12 @@ from app.main import app
 from app.services.security.jwt_tokens import crear_token_jwt
 
 
+def sin_timestamp(cuerpo: dict) -> dict:
+    """Valida que exista el timestamp TECH-01 y lo quita para comparar."""
+    assert isinstance(cuerpo.pop("timestamp"), str)
+    return cuerpo
+
+
 @pytest.fixture
 def cliente():
     app.dependency_overrides.clear()
@@ -32,8 +38,8 @@ def test_consulta_filtrada_retorna_habilitados_e_inhabilitados(
     )
 
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "Consulta de estructura territorial exitosa",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "Consulta de estructura territorial exitosa",
         "data": {
             "id_pais": 1,
             "nombre": "Colombia",
@@ -52,6 +58,7 @@ def test_consulta_filtrada_retorna_habilitados_e_inhabilitados(
             ],
         },
         "success": True,
+        "errorCode": None,
     }
 
 
@@ -62,8 +69,8 @@ def test_pais_sin_estructura_omite_nombre_nulo(cliente: TestClient) -> None:
     )
 
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "No existe estructura territorial para el país indicado",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No existe estructura territorial para el país indicado",
         "data": {
             "id_pais": 9999,
             "total_departamentos": 0,
@@ -71,6 +78,7 @@ def test_pais_sin_estructura_omite_nombre_nulo(cliente: TestClient) -> None:
             "departamentos": [],
         },
         "success": False,
+        "errorCode": "NO_RESULTS",
     }
 
 
@@ -91,10 +99,11 @@ def test_parametros_invalidos_responden_400(
         if "id_departamento=abc" in query
         else "El identificador del país es obligatorio y debe ser numérico"
     )
-    assert respuesta.json() == {
-        "mensaje": esperado,
+    assert sin_timestamp(respuesta.json()) == {
+        "message": esperado,
         "data": None,
         "success": False,
+        "errorCode": "BAD_REQUEST",
     }
 
 
@@ -127,10 +136,11 @@ def test_fallo_de_persistencia_responde_503(cliente: TestClient) -> None:
     )
 
     assert respuesta.status_code == 503
-    assert respuesta.json() == {
-        "mensaje": "No fue posible consultar la estructura territorial",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No fue posible consultar la estructura territorial",
         "data": None,
         "success": False,
+        "errorCode": "SERVICE_UNAVAILABLE",
     }
 
 

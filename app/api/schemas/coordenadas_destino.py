@@ -1,6 +1,6 @@
-from typing import Literal
-
 from pydantic import BaseModel, Field
+
+from app.api.responses import ApiErrorResponse, ApiResponse
 
 
 class RegistrarCoordenadasRequest(BaseModel):
@@ -17,13 +17,9 @@ class CoordenadasDestinoResponseData(BaseModel):
     estado_coordenadas: str
 
 
-class RegistrarCoordenadasResponse(BaseModel):
-    mensaje: str
-    data: CoordenadasDestinoResponseData
-    success: Literal[True] = True
+class RegistrarCoordenadasResponse(ApiResponse[CoordenadasDestinoResponseData]):
+    pass
 
 
-class ErrorCoordenadasResponse(BaseModel):
-    mensaje: str
-    data: None = None
-    success: Literal[False] = False
+class ErrorCoordenadasResponse(ApiErrorResponse):
+    pass

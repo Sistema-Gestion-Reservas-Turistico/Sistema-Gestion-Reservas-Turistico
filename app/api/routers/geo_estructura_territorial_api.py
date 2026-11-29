@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query, status
-from fastapi.responses import JSONResponse
 
+from app.api.responses import JSONResponse, api_error_response
 from app.api.dependencies.autorizacion import autorizar_administrador_jwt
 from app.api.dependencies.destinos import (
     obtener_caso_consultar_estructura_territorial,
@@ -31,7 +31,6 @@ def _ejemplo_error(mensaje: str) -> dict:
 @router.get(
     "/estructura",
     response_model=EstructuraTerritorialResponseSchema,
-    response_model_exclude_none=True,
     responses={
         status.HTTP_200_OK: {
             "model": EstructuraTerritorialResponseSchema,
@@ -175,7 +174,7 @@ def consultar_estructura_territorial(
         return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
 
     return EstructuraTerritorialResponseSchema(
-        mensaje=respuesta.mensaje,
+        message=respuesta.mensaje,
         data=EstructuraTerritorialDataSchema(
             id_pais=respuesta.data.id_pais,
             nombre=respuesta.data.nombre,
@@ -198,11 +197,9 @@ def consultar_estructura_territorial(
             ],
         ),
         success=respuesta.success,
+        errorCode=None if respuesta.success else "NO_RESULTS",
     )
 
 
 def _error(status_code: int, mensaje: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status_code,
-        content={"mensaje": mensaje, "data": None, "success": False},
-    )
+    return api_error_response(status_code, mensaje, traducir=False)

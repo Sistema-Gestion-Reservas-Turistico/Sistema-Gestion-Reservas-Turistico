@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
+from app.api.responses import ApiErrorResponse, ApiResponse
+
 
 class ActualizarDisponibilidadMunicipioRequest(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -15,13 +17,9 @@ class DisponibilidadMunicipioDataSchema(BaseModel):
     fecha_actualizacion: str
 
 
-class DisponibilidadMunicipioResponseSchema(BaseModel):
-    mensaje: str
-    data: DisponibilidadMunicipioDataSchema
-    success: bool
+class DisponibilidadMunicipioResponseSchema(ApiResponse[DisponibilidadMunicipioDataSchema]):
+    pass
 
 
-class ErrorDisponibilidadMunicipioResponseSchema(BaseModel):
-    mensaje: str
-    data: None = None
-    success: bool = False
+class ErrorDisponibilidadMunicipioResponseSchema(ApiErrorResponse):
+    pass

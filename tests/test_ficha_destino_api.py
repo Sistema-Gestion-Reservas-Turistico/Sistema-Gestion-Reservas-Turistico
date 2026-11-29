@@ -9,6 +9,12 @@ from app.main import app
 from app.services.security.jwt_tokens import crear_token_jwt
 
 
+def sin_timestamp(cuerpo: dict) -> dict:
+    """Valida que exista el timestamp TECH-01 y lo quita para comparar."""
+    assert isinstance(cuerpo.pop("timestamp"), str)
+    return cuerpo
+
+
 @pytest.fixture
 def cliente():
     app.dependency_overrides.clear()
@@ -30,8 +36,8 @@ def test_consulta_ficha_destino_activo_sin_coordenadas(
     )
 
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "Consulta de ficha de destino exitosa",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "Consulta de ficha de destino exitosa",
         "data": {
             "id_destino": 15,
             "nombre": "Reserva Natural Demo",
@@ -54,6 +60,7 @@ def test_consulta_ficha_destino_activo_sin_coordenadas(
             ),
         },
         "success": True,
+        "errorCode": None,
     }
 
 
@@ -89,10 +96,11 @@ def test_identificador_invalido_responde_400(
     )
 
     assert respuesta.status_code == 400
-    assert respuesta.json() == {
-        "mensaje": "El identificador del destino no es válido",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "El identificador del destino no es válido",
         "data": None,
         "success": False,
+        "errorCode": "BAD_REQUEST",
     }
 
 
@@ -106,10 +114,11 @@ def test_destino_inexistente_o_inactivo_responde_404(
     )
 
     assert respuesta.status_code == 404
-    assert respuesta.json() == {
-        "mensaje": "No existe un destino activo con el identificador indicado",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No existe un destino activo con el identificador indicado",
         "data": None,
         "success": False,
+        "errorCode": "NOT_FOUND",
     }
 
 
@@ -148,10 +157,11 @@ def test_fallo_de_persistencia_responde_503(cliente: TestClient) -> None:
     )
 
     assert respuesta.status_code == 503
-    assert respuesta.json() == {
-        "mensaje": "No fue posible consultar la ficha del destino",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No fue posible consultar la ficha del destino",
         "data": None,
         "success": False,
+        "errorCode": "SERVICE_UNAVAILABLE",
     }
 
 

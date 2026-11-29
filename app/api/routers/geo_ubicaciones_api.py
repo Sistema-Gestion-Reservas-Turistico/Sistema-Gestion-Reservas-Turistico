@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query, status
-from fastapi.responses import JSONResponse
 
+from app.api.responses import JSONResponse, api_error_response
 from app.api.dependencies.autorizacion import autenticar_jwt
 from app.api.dependencies.destinos import (
     obtener_caso_consultar_ubicaciones_dinamicas,
@@ -142,7 +142,7 @@ def consultar_ubicaciones(
         return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
 
     return ConsultaUbicacionesResponseSchema(
-        mensaje=respuesta.mensaje,
+        message=respuesta.mensaje,
         data=ConsultaUbicacionesDataSchema(
             nivel=respuesta.data.nivel,
             id_padre=respuesta.data.id_padre,
@@ -153,6 +153,7 @@ def consultar_ubicaciones(
             ],
         ),
         success=respuesta.success,
+        errorCode=None if respuesta.success else "NO_RESULTS",
     )
 
 
@@ -168,7 +169,4 @@ def _convertir_identificador(valor: str | None) -> int | None:
 
 
 def _error(status_code: int, mensaje: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status_code,
-        content={"mensaje": mensaje, "data": None, "success": False},
-    )
+    return api_error_response(status_code, mensaje, traducir=False)

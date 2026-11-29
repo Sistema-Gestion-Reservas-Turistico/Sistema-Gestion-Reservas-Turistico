@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, model_serializer
+
+from app.api.responses import ApiErrorResponse, ApiResponse
 
 
 class MunicipioEstructuraItemSchema(BaseModel):
@@ -20,14 +22,19 @@ class EstructuraTerritorialDataSchema(BaseModel):
     total_municipios: int
     departamentos: list[DepartamentoEstructuraItemSchema]
 
+    @model_serializer(mode="wrap")
+    def _omitir_nombre_nulo(self, handler):
+        # Si el país no tiene nombre registrado, el campo se omite en la
+        # respuesta en lugar de enviarse como null.
+        datos = handler(self)
+        if datos.get("nombre") is None:
+            datos.pop("nombre", None)
+        return datos
 
-class EstructuraTerritorialResponseSchema(BaseModel):
-    mensaje: str
-    data: EstructuraTerritorialDataSchema
-    success: bool
+
+class EstructuraTerritorialResponseSchema(ApiResponse[EstructuraTerritorialDataSchema]):
+    pass
 
 
-class ErrorEstructuraTerritorialResponseSchema(BaseModel):
-    mensaje: str
-    data: None = None
-    success: bool = False
+class ErrorEstructuraTerritorialResponseSchema(ApiErrorResponse):
+    pass

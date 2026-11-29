@@ -183,15 +183,24 @@ def api_error_response(
     message: str,
     error_code: str | None = None,
     data: object | None = None,
+    traducir: bool = True,
 ) -> "JSONResponse":
+    """Construye una respuesta de error con el sobre TECH-01.
+
+    Con ``traducir=False`` el mensaje se conserva tal como lo define el
+    dominio (los módulos geo usan mensajes propios en español).
+    """
+    mensaje = english_error_message(message, status_code) if traducir else message
     body = ApiErrorResponse(
         success=False,
-        message=english_error_message(message, status_code),
-        errorCode=error_code or error_code_for_message(
-            english_error_message(message, status_code), status_code
-        ),
+        message=mensaje,
+        errorCode=error_code or error_code_for_message(mensaje, status_code),
         data=data,
     )
+    if not traducir:
+        # El cuerpo ya está en formato TECH-01; se evita que JSONResponse
+        # (abajo) lo vuelva a procesar y traduzca el mensaje.
+        return FastAPIJSONResponse(status_code=status_code, content=body.model_dump())
     return JSONResponse(status_code=status_code, content=body.model_dump())
 
 
