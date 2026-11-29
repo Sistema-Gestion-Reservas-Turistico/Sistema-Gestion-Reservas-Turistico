@@ -16,3 +16,12 @@ class PaqueteTuristicoRepository(ABC):
     @abstractmethod
     def obtener_por_id(self, id_paquete: int) -> PaqueteTuristico | None:
         raise NotImplementedError
+
+    @abstractmethod
+    def listar(self) -> list[PaqueteTuristico]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def crear_si_no_existe(self, paquete: PaqueteTuristico) -> PaqueteTuristico:
+        """Guarda el paquete con su propio id si ese id está libre."""
+        raise NotImplementedError

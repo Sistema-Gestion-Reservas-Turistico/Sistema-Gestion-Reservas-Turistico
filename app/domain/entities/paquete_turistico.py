@@ -3,6 +3,7 @@ from datetime import date
 
 
 ESTADO_BORRADOR = "BORRADOR"
+ESTADO_PUBLICADO = "PUBLICADO"  # lo asigna la publicación (HU-50)
 
 
 def calcular_duracion_dias(fecha_inicio: date, fecha_fin: date) -> int:
@@ -26,6 +27,9 @@ class PaqueteTuristico:
     cupo_maximo: int
     condiciones: str
     estado: str = ESTADO_BORRADOR
+    # Lo calcula la publicación (HU-50). Pendiente confirmar si es el total
+    # del paquete o el precio por persona.
+    precio: int | None = None
 
     @property
     def duracion_dias(self) -> int:
@@ -34,7 +38,7 @@ class PaqueteTuristico:
     @property
     def visible_para_clientes(self) -> bool:
         # Solo los paquetes publicados (HU-50) aparecen en el catálogo.
-        return self.estado != ESTADO_BORRADOR
+        return self.estado == ESTADO_PUBLICADO
 
     def tiene_mismo_nombre_y_fechas(self, otro: "PaqueteTuristico") -> bool:
         return (

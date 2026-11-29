@@ -21,6 +21,8 @@ class InMemoryPaqueteTuristicoRepository(PaqueteTuristicoRepository):
                 for existente in self._paquetes.values()
             ):
                 raise PaqueteDuplicadoError()
+            while self._siguiente_id in self._paquetes:  # ids de demostración
+                self._siguiente_id += 1
             creado = replace(paquete, id_paquete=self._siguiente_id)
             self._paquetes[creado.id_paquete] = creado
             self._siguiente_id += 1
@@ -29,3 +31,11 @@ class InMemoryPaqueteTuristicoRepository(PaqueteTuristicoRepository):
     def obtener_por_id(self, id_paquete: int) -> PaqueteTuristico | None:
         with self._lock:
             return self._paquetes.get(id_paquete)
+
+    def listar(self) -> list[PaqueteTuristico]:
+        with self._lock:
+            return list(self._paquetes.values())
+
+    def crear_si_no_existe(self, paquete: PaqueteTuristico) -> PaqueteTuristico:
+        with self._lock:
+            return self._paquetes.setdefault(paquete.id_paquete, paquete)
