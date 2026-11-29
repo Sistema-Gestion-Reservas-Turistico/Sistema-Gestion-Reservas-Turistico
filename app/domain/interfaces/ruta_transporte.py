@@ -14,6 +14,23 @@ class RutaTransporteRepository(ABC):
     def crear_si_no_existe(self, ruta: RutaTransporte) -> RutaTransporte:
         raise NotImplementedError
 
+    @abstractmethod
+    def crear(self, ruta: RutaTransporte) -> RutaTransporte:
+        """Asigna el id y guarda.
+
+        Lanza ``RutaDuplicadaError`` si ya hay una ruta con el mismo nombre
+        para el destino.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def actualizar(self, ruta: RutaTransporte) -> RutaTransporte:
+        """Reemplaza los datos conservando el id.
+
+        Lanza ``RutaNoEncontradaError`` o ``RutaDuplicadaError``.
+        """
+        raise NotImplementedError
+
 
 class VehiculoRepository(ABC):
     @abstractmethod

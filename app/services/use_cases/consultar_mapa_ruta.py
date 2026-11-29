@@ -1,5 +1,4 @@
 from app.domain.exceptions.mapa_ruta import (
-    IdentificadorRutaInvalidoError,
     PersistenciaMapaRutaError,
     ProveedorMapasNoDisponibleError,
     RutaNoAsignadaAlConductorError,
@@ -17,6 +16,7 @@ from app.domain.models.mapa_ruta import (
     MapaRutaResponse,
     PuntoMapaRuta,
 )
+from app.services.validators.ruta_transporte import validar_id_ruta
 
 
 class ConsultarMapaRutaUseCase:
@@ -31,7 +31,7 @@ class ConsultarMapaRutaUseCase:
         self._mapas = mapas
 
     def ejecutar(self, id_ruta: int | str, id_conductor: int) -> MapaRutaResponse:
-        id_validado = self._validar_id_ruta(id_ruta)
+        id_validado = validar_id_ruta(id_ruta)
 
         try:
             ruta = self._rutas.obtener_por_id(id_validado)
@@ -70,16 +70,3 @@ class ConsultarMapaRutaUseCase:
                 url_mapa=trazado.url_mapa,
             ),
         )
-
-    @staticmethod
-    def _validar_id_ruta(id_ruta: int | str) -> int:
-        if isinstance(id_ruta, bool):
-            raise IdentificadorRutaInvalidoError()
-        if isinstance(id_ruta, str):
-            texto = id_ruta.strip()
-            if not texto.isascii() or not texto.isdigit():
-                raise IdentificadorRutaInvalidoError()
-            id_ruta = int(texto)
-        if not isinstance(id_ruta, int) or id_ruta <= 0:
-            raise IdentificadorRutaInvalidoError()
-        return id_ruta

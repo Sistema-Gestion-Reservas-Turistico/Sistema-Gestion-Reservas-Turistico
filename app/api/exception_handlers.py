@@ -182,6 +182,9 @@ _MENSAJES_TIPO_PAQUETE = {
     "categoria": "La categoría debe ser texto",
     "nivel_exigencia": "El nivel de exigencia debe ser texto",
     "condiciones": "Las condiciones deben ser texto",
+    # Vínculo de transporte (HU-47).
+    "id_ruta": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
+    "id_vehiculo": "Los identificadores de la ruta y del vehículo deben ser enteros positivos",
 }
 
 
@@ -211,6 +214,22 @@ _MENSAJES_TIPO_ALOJAMIENTO = {
     "cantidad": "La cantidad de habitaciones debe ser un entero mayor a 0",
     "capacidad_personas": "La capacidad de personas debe ser un entero mayor a 0",
     "precio_noche": "El precio por noche debe ser un número mayor a 0",
+}
+
+
+_MENSAJES_TIPO_RUTA = {
+    "nombre": "El nombre debe ser texto",
+    "id_destino": "El identificador del destino debe ser un entero positivo",
+    "paradas": (
+        "Las paradas deben ser una lista de objetos con orden, nombre, "
+        "tipo_parada, latitud, longitud, hora_programada y es_punto_abordaje"
+    ),
+    "orden": "El orden de las paradas debe ser consecutivo empezando en 1",
+    "tipo_parada": "El tipo de parada debe ser texto",
+    "latitud": "La latitud de cada parada debe estar entre -90 y 90",
+    "longitud": "La longitud de cada parada debe estar entre -180 y 180",
+    "hora_programada": "La hora programada debe tener el formato HH:MM (24 horas)",
+    "es_punto_abordaje": "El campo es_punto_abordaje debe ser verdadero o falso",
 }
 
 
@@ -257,6 +276,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta == "/api/v1/transporte/vehiculos",
         _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/transporte/rutas"),
+        _validacion_por_campo(_MENSAJES_TIPO_RUTA),
     ),
     (
         lambda ruta: ruta.startswith("/api/v1/alojamiento/admin"),

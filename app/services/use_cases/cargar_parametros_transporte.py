@@ -11,6 +11,7 @@ from app.domain.interfaces.categorias_parametros_domain import (
 from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepository
 from app.services.use_cases.listar_parametros_transporte import (
     ESTADO_VEHICULO,
+    TIPO_PARADA,
     TIPO_VEHICULO,
 )
 
@@ -36,6 +37,17 @@ _PARAMETROS_INICIALES = (
             ("DISPONIBLE", "Disponible"),
             ("EN_MANTENIMIENTO", "En mantenimiento"),
             ("FUERA_DE_SERVICIO", "Fuera de servicio"),
+        ),
+    ),
+    (
+        TIPO_PARADA,
+        "Tipo de parada",
+        "Tipos de parada de las rutas de transporte",
+        (
+            ("ORIGEN", "Origen"),
+            ("INTERMEDIA", "Intermedia"),
+            ("ATRACTIVO", "Atractivo turístico"),
+            ("DESTINO", "Destino"),
         ),
     ),
 )
