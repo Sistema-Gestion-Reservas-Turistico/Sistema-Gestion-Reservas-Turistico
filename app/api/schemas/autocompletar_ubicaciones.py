@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.api.responses import ApiErrorResponse, ApiResponse
+
 
 class SugerenciaUbicacionItemSchema(BaseModel):
     id: int
@@ -16,13 +18,9 @@ class AutocompletarUbicacionesDataSchema(BaseModel):
     sugerencias: list[SugerenciaUbicacionItemSchema]
 
 
-class AutocompletarUbicacionesResponseSchema(BaseModel):
-    mensaje: str
-    data: AutocompletarUbicacionesDataSchema
-    success: bool
+class AutocompletarUbicacionesResponseSchema(ApiResponse[AutocompletarUbicacionesDataSchema]):
+    pass
 
 
-class ErrorAutocompletarResponseSchema(BaseModel):
-    mensaje: str
-    data: None = None
-    success: bool = False
+class ErrorAutocompletarResponseSchema(ApiErrorResponse):
+    pass

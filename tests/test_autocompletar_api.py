@@ -9,6 +9,12 @@ from app.main import app
 from app.services.security.jwt_tokens import crear_token_jwt
 
 
+def sin_timestamp(cuerpo: dict) -> dict:
+    """Valida que exista el timestamp TECH-01 y lo quita para comparar."""
+    assert isinstance(cuerpo.pop("timestamp"), str)
+    return cuerpo
+
+
 @pytest.fixture
 def cliente():
     app.dependency_overrides.clear()
@@ -27,8 +33,8 @@ def test_sal_retorna_salaminay_salento_con_departamento(cliente: TestClient) -> 
         headers=encabezados(),
     )
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "Sugerencias de ubicación encontradas",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "Sugerencias de ubicación encontradas",
         "data": {
             "consulta": "sal",
             "total": 2,
@@ -48,6 +54,7 @@ def test_sal_retorna_salaminay_salento_con_departamento(cliente: TestClient) -> 
             ],
         },
         "success": True,
+        "errorCode": None,
     }
 
 
@@ -96,10 +103,11 @@ def test_consulta_ausente_o_corta_responde_400(
         headers=encabezados(),
     )
     assert respuesta.status_code == 400
-    assert respuesta.json() == {
-        "mensaje": "El texto de búsqueda debe tener al menos 3 caracteres",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "El texto de búsqueda debe tener al menos 3 caracteres",
         "data": None,
         "success": False,
+        "errorCode": "BAD_REQUEST",
     }
 
 
@@ -110,10 +118,11 @@ def test_limite_invalido_responde_400(cliente: TestClient, limite: str) -> None:
         headers=encabezados(),
     )
     assert respuesta.status_code == 400
-    assert respuesta.json() == {
-        "mensaje": "El límite debe ser un entero positivo",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "El límite debe ser un entero positivo",
         "data": None,
         "success": False,
+        "errorCode": "BAD_REQUEST",
     }
 
 
@@ -123,10 +132,11 @@ def test_sin_coincidencias_responde_200_false(cliente: TestClient) -> None:
         headers=encabezados(),
     )
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "No se encontraron ubicaciones que coincidan con el texto ingresado",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No se encontraron ubicaciones que coincidan con el texto ingresado",
         "data": {"consulta": "xyz", "total": 0, "sugerencias": []},
         "success": False,
+        "errorCode": "NO_RESULTS",
     }
 
 
@@ -153,10 +163,11 @@ def test_error_de_persistencia_responde_503(cliente: TestClient) -> None:
         headers=encabezados(),
     )
     assert respuesta.status_code == 503
-    assert respuesta.json() == {
-        "mensaje": "No fue posible consultar las sugerencias de ubicación",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No fue posible consultar las sugerencias de ubicación",
         "data": None,
         "success": False,
+        "errorCode": "SERVICE_UNAVAILABLE",
     }
 
 

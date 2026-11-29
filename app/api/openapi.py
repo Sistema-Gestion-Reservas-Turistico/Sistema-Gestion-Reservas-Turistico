@@ -1,0 +1,195 @@
+"""Personalización del esquema OpenAPI (/docs) para el sobre TECH-01.
+
+Ajusta las respuestas documentadas de cada ruta para que los ejemplos usen el
+mismo formato JSON que devuelve la API (success, message, timestamp,
+errorCode, data).
+"""
+
+from fastapi import FastAPI
+from fastapi.openapi.utils import get_openapi
+
+from app.api.responses import (
+    ApiErrorResponse,
+    ApiResponse,
+    english_error_message,
+    error_code_for_message,
+    utc_timestamp,
+)
+
+
+_RUTAS_AUTH = {
+    "/api/v1/auth/login",
+    "/api/v1/auth/me",
+    "/api/v1/auth/sesion/mantener",
+    "/api/v1/auth/logout",
+}
+
+# Rutas geo: documentan sus propias respuestas (sin 422 ni 500 genéricos) y
+# conservan sus mensajes en español, sin traducirlos.
+_RUTAS_GEO = {
+    "/api/v1/geo/destinos/{id_destino}",
+    "/api/v1/geo/destinos/{id_destino}/coordenadas",
+    "/api/v1/geo/ubicaciones",
+    "/api/v1/geo/ubicaciones/estructura",
+    "/api/v1/geo/ubicaciones/autocompletar",
+    "/api/v1/geo/municipios/{id_municipio}/disponibilidad",
+}
+
+# Códigos de error de las respuestas 200 sin resultados que dejan data.
+_ERROR_CODES_CON_DATA = {"SESION_INACTIVA", "NO_RESULTS"}
+
+
+def configurar_openapi(app: FastAPI) -> None:
+    """Reemplaza el generador OpenAPI por defecto de la app."""
+
+    def generar() -> dict:
+        if app.openapi_schema is None:
+            app.openapi_schema = _construir_esquema(app)
+        return app.openapi_schema
+
+    app.openapi = generar
+
+
+def _construir_esquema(app: FastAPI) -> dict:
+    esquema = get_openapi(
+        title=app.title,
+        version=app.version,
+        openapi_version=app.openapi_version,
+        description=app.description,
+        routes=app.routes,
+    )
+    _limpiar_data_en_errores_alojamiento(esquema)
+
+    esquema["components"]["schemas"]["ApiResponse"] = (
+        ApiResponse[object].model_json_schema()
+    )
+    esquema["components"]["schemas"]["ApiErrorResponse"] = (
+        ApiErrorResponse.model_json_schema()
+    )
+
+    for ruta, path_item in esquema["paths"].items():
+        for operacion in path_item.values():
+            if isinstance(operacion, dict) and "responses" in operacion:
+                _ajustar_operacion(ruta, operacion)
+    return esquema
+
+
+def _limpiar_data_en_errores_alojamiento(esquema: dict) -> None:
+    """Los ejemplos 403/503 de alojamiento-alimentación deben tener data=None."""
+    respuestas = (
+        esquema["paths"]
+        .get("/api/v1/parametros/alojamiento-alimentacion", {})
+        .get("get", {})
+        .get("responses", {})
+    )
+    for codigo in ("403", "503"):
+        ejemplos = (
+            respuestas.get(codigo, {})
+            .get("content", {})
+            .get("application/json", {})
+            .get("examples", {})
+        )
+        for ejemplo in ejemplos.values():
+            ejemplo["value"]["data"] = None
+
+
+def _respuesta_error(descripcion: str, referencia: str, ejemplo: dict | None) -> dict:
+    contenido: dict = {"schema": {"$ref": f"#/components/schemas/{referencia}"}}
+    if ejemplo is not None:
+        contenido["example"] = ejemplo
+    return {"description": descripcion, "content": {"application/json": contenido}}
+
+
+def _ejemplo_error(mensaje: str, error_code: str) -> dict:
+    return {
+        "success": False,
+        "message": mensaje,
+        "timestamp": utc_timestamp(),
+        "errorCode": error_code,
+        "data": None,
+    }
+
+
+def _ajustar_operacion(ruta: str, operacion: dict) -> None:
+    respuestas = operacion["responses"]
+    es_auth = ruta in _RUTAS_AUTH
+    es_geo = ruta in _RUTAS_GEO
+
+    if es_auth:
+        validacion = _respuesta_error(
+            "Request validation failed", "SesionErrorResponse", None
+        )
+        interna = _respuesta_error("Internal server error", "SesionErrorResponse", None)
+    else:
+        validacion = _respuesta_error(
+            "Request validation failed",
+            "ApiErrorResponse",
+            _ejemplo_error("Request validation failed", "VALIDATION_ERROR"),
+        )
+        interna = _respuesta_error(
+            "Internal server error",
+            "ApiErrorResponse",
+            _ejemplo_error(
+                "An unexpected server error occurred", "INTERNAL_SERVER_ERROR"
+            ),
+        )
+
+    if es_geo:
+        respuestas.pop("422", None)
+    elif ruta == "/api/v1/auth/login":
+        respuestas.pop("422", None)
+        respuestas["400"] = {
+            **validacion,
+            "description": "Email or password field is missing or invalid",
+        }
+        respuestas.setdefault("500", interna)
+    else:
+        respuestas["422"] = validacion
+        respuestas.setdefault("500", interna)
+
+    for codigo, respuesta in respuestas.items():
+        status_code = int(codigo) if str(codigo).isdigit() else 500
+        for media_type in respuesta.get("content", {}).values():
+            if es_auth:
+                media_type.pop("example", None)
+                media_type.pop("examples", None)
+            if isinstance(media_type.get("example"), dict):
+                media_type["example"] = _envolver_ejemplo(
+                    media_type["example"], status_code, traducir=not es_geo
+                )
+            for ejemplo in media_type.get("examples", {}).values():
+                if isinstance(ejemplo.get("value"), dict):
+                    ejemplo["value"] = _envolver_ejemplo(
+                        ejemplo["value"], status_code, traducir=not es_geo
+                    )
+
+
+def _envolver_ejemplo(ejemplo: dict, status_code: int, traducir: bool = True) -> dict:
+    """Convierte un ejemplo escrito en cualquier formato al sobre TECH-01."""
+    success = bool(ejemplo.get("success", status_code < 400))
+    mensaje = ejemplo.get("message", ejemplo.get("mensaje"))
+    if not isinstance(mensaje, str):
+        mensaje = "Request completed successfully" if success else "The request failed"
+    if traducir:
+        mensaje = english_error_message(mensaje, status_code)
+
+    if success:
+        error_code = None
+    elif status_code < 400:
+        error_code = ejemplo.get("errorCode") or "NO_RESULTS"
+    else:
+        error_code = ejemplo.get("errorCode") or error_code_for_message(
+            mensaje, status_code
+        )
+
+    return {
+        "success": success,
+        "message": mensaje,
+        "timestamp": utc_timestamp(),
+        "errorCode": error_code,
+        "data": (
+            ejemplo.get("data")
+            if success or error_code in _ERROR_CODES_CON_DATA
+            else None
+        ),
+    }

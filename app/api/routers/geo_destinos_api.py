@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Path, status
-from fastapi.responses import JSONResponse
 
+from app.api.responses import JSONResponse, api_error_response
 from app.api.dependencies.autorizacion import (
     autenticar_jwt,
     autorizar_administrador_jwt,
@@ -164,7 +164,7 @@ def consultar_ficha_destino(
         return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
 
     return FichaDestinoResponseSchema(
-        mensaje=respuesta.mensaje,
+        message=respuesta.mensaje,
         data=FichaDestinoDataSchema(
             id_destino=respuesta.data.id_destino,
             nombre=respuesta.data.nombre,
@@ -190,6 +190,7 @@ def consultar_ficha_destino(
             imagen_principal_url=respuesta.data.imagen_principal_url,
         ),
         success=respuesta.success,
+        errorCode=None if respuesta.success else "NO_RESULTS",
     )
 
 
@@ -313,14 +314,11 @@ def registrar_coordenadas_destino(
         return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
 
     return RegistrarCoordenadasResponse(
-        mensaje=resultado.mensaje,
+        message=resultado.mensaje,
         data=CoordenadasDestinoResponseData(**vars(resultado.data)),
         success=True,
     )
 
 
 def _error(status_code: int, mensaje: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status_code,
-        content={"mensaje": mensaje, "data": None, "success": False},
-    )
+    return api_error_response(status_code, mensaje, traducir=False)

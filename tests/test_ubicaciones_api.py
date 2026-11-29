@@ -9,6 +9,12 @@ from app.main import app
 from app.services.security.jwt_tokens import crear_token_jwt
 
 
+def sin_timestamp(cuerpo: dict) -> dict:
+    """Valida que exista el timestamp TECH-01 y lo quita para comparar."""
+    assert isinstance(cuerpo.pop("timestamp"), str)
+    return cuerpo
+
+
 @pytest.fixture
 def cliente():
     app.dependency_overrides.clear()
@@ -24,8 +30,8 @@ def encabezados(rol: str = "Cliente") -> dict[str, str]:
 def test_sin_parametros_lista_paises(cliente: TestClient) -> None:
     respuesta = cliente.get("/api/v1/geo/ubicaciones", headers=encabezados())
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "Consulta de ubicaciones exitosa",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "Consulta de ubicaciones exitosa",
         "data": {
             "nivel": "PAIS",
             "id_padre": None,
@@ -33,6 +39,7 @@ def test_sin_parametros_lista_paises(cliente: TestClient) -> None:
             "ubicaciones": [{"id": 1, "nombre": "Colombia"}],
         },
         "success": True,
+        "errorCode": None,
     }
 
 
@@ -65,8 +72,8 @@ def test_padre_sin_registros_responde_200_y_success_false(
         headers=encabezados(),
     )
     assert respuesta.status_code == 200
-    assert respuesta.json() == {
-        "mensaje": "No existen ubicaciones para el identificador indicado",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No existen ubicaciones para el identificador indicado",
         "data": {
             "nivel": "MUNICIPIO",
             "id_padre": 9999,
@@ -74,6 +81,7 @@ def test_padre_sin_registros_responde_200_y_success_false(
             "ubicaciones": [],
         },
         "success": False,
+        "errorCode": "NO_RESULTS",
     }
 
 
@@ -91,10 +99,11 @@ def test_identificador_invalido_responde_400(cliente: TestClient, query: str) ->
         f"/api/v1/geo/ubicaciones?{query}", headers=encabezados()
     )
     assert respuesta.status_code == 400
-    assert respuesta.json() == {
-        "mensaje": "El identificador de ubicación debe ser numérico",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "El identificador de ubicación debe ser numérico",
         "data": None,
         "success": False,
+        "errorCode": "BAD_REQUEST",
     }
 
 
@@ -104,12 +113,13 @@ def test_parametros_simultaneos_responden_400(cliente: TestClient) -> None:
         headers=encabezados(),
     )
     assert respuesta.status_code == 400
-    assert respuesta.json() == {
-        "mensaje": (
+    assert sin_timestamp(respuesta.json()) == {
+        "message": (
             "No se permite enviar id_pais e id_departamento en la misma solicitud"
         ),
         "data": None,
         "success": False,
+        "errorCode": "BAD_REQUEST",
     }
 
 
@@ -130,10 +140,11 @@ def test_fallo_de_persistencia_responde_503(cliente: TestClient) -> None:
     ] = CasoConFallo
     respuesta = cliente.get("/api/v1/geo/ubicaciones", headers=encabezados())
     assert respuesta.status_code == 503
-    assert respuesta.json() == {
-        "mensaje": "No fue posible consultar las ubicaciones",
+    assert sin_timestamp(respuesta.json()) == {
+        "message": "No fue posible consultar las ubicaciones",
         "data": None,
         "success": False,
+        "errorCode": "SERVICE_UNAVAILABLE",
     }
 
 

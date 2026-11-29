@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+from app.api.responses import ApiErrorResponse, ApiResponse
+
 
 class UbicacionItemSchema(BaseModel):
     id: int
@@ -13,13 +15,9 @@ class ConsultaUbicacionesDataSchema(BaseModel):
     ubicaciones: list[UbicacionItemSchema]
 
 
-class ConsultaUbicacionesResponseSchema(BaseModel):
-    mensaje: str
-    data: ConsultaUbicacionesDataSchema
-    success: bool
+class ConsultaUbicacionesResponseSchema(ApiResponse[ConsultaUbicacionesDataSchema]):
+    pass
 
 
-class ErrorUbicacionesResponseSchema(BaseModel):
-    mensaje: str
-    data: None = None
-    success: bool = False
+class ErrorUbicacionesResponseSchema(ApiErrorResponse):
+    pass
