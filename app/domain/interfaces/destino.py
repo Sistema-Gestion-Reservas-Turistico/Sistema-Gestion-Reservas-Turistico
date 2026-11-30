@@ -20,3 +20,21 @@ class DestinoRepository(ABC):
     @abstractmethod
     def crear_si_no_existe(self, destino: Destino) -> Destino:
         raise NotImplementedError
+
+    @abstractmethod
+    def crear(self, destino: Destino) -> Destino:
+        """Asigna id_destino (y los id de los avisos) y guarda el destino.
+
+        Lanza DestinoDuplicadoError si ya hay otro con el mismo nombre en el
+        mismo municipio.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def actualizar(self, destino: Destino) -> Destino:
+        """Reemplaza el destino con el mismo id_destino.
+
+        Lanza DestinoNoEncontradoError si no existe y DestinoDuplicadoError
+        si el nombre choca con otro destino del municipio.
+        """
+        raise NotImplementedError

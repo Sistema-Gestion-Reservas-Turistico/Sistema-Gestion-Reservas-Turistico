@@ -27,6 +27,7 @@ _RUTAS_AUTH = {
 # Rutas que documentan sus propias respuestas (sin 422 ni 500 genéricos) y
 # conservan los mensajes del dominio en español, sin traducirlos.
 _RUTAS_MENSAJES_DOMINIO = {
+    "/api/v1/geo/destinos",
     "/api/v1/geo/destinos/{id_destino}",
     "/api/v1/geo/destinos/{id_destino}/coordenadas",
     "/api/v1/geo/destinos/{id_destino}/avisos",

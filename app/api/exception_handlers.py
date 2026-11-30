@@ -239,6 +239,31 @@ _MENSAJES_TIPO_RUTA = {
 }
 
 
+_MENSAJES_TIPO_DESTINO = {
+    "nombre": "El nombre del destino debe ser texto",
+    "descripcion": "La descripción debe ser texto",
+    "id_municipio": "El identificador del municipio debe ser un entero positivo",
+    "tipos_turismo": "Los tipos de turismo deben ser una lista de códigos de texto",
+    "actividades": "Las actividades deben ser una lista de nombres de texto",
+    "imagen_principal_url": "La imagen principal debe ser una URL de texto",
+    "estado_destino": "El estado del destino debe ser ABIERTO, RESTRINGIDO o CERRADO",
+    "avisos": (
+        "Los avisos deben ser una lista de objetos con tipo, mensaje, "
+        "vigente_desde y vigente_hasta"
+    ),
+    "tipo": "El tipo del aviso debe ser texto",
+    "mensaje": "El mensaje del aviso debe ser texto",
+    "vigente_desde": "La fecha vigente_desde del aviso debe tener el formato YYYY-MM-DD",
+    "vigente_hasta": "La fecha vigente_hasta del aviso debe tener el formato YYYY-MM-DD",
+}
+
+
+def _es_ruta_gestion_destino(ruta: str) -> bool:
+    """POST /api/v1/geo/destinos y PUT /api/v1/geo/destinos/{id_destino} (NEW-01)."""
+    partes = ruta.rstrip("/").split("/")
+    return partes[:5] == ["", "api", "v1", "geo", "destinos"] and len(partes) <= 6
+
+
 def _validacion_por_campo(mensajes: dict[str, str]) -> ConstructorRespuesta:
     """400 en español con el mensaje del primer campo con tipo inválido.
 
@@ -269,6 +294,8 @@ def _validacion_generica(_: Request, __: Errores) -> JSONResponse:
 _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] = [
     (lambda ruta: ruta == "/api/v1/auth/login", _validacion_login),
     (lambda ruta: ruta.startswith("/api/v1/geo/municipios/"), _validacion_municipios),
+    # Antes que la regla de coordenadas: misma raíz, otras rutas.
+    (_es_ruta_gestion_destino, _validacion_por_campo(_MENSAJES_TIPO_DESTINO)),
     (lambda ruta: ruta.startswith("/api/v1/geo/destinos/"), _validacion_destinos),
     (lambda ruta: ruta == "/api/v1/usuarios/registro", _validacion_registro),
     (

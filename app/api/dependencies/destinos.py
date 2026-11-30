@@ -32,7 +32,16 @@ from app.services.use_cases.consultar_ficha_destino import (
 from app.services.use_cases.consultar_avisos_destino import (
     ConsultarAvisosDestinoUseCase,
 )
+from app.services.use_cases.gestionar_destino import (
+    ActualizarDestinoUseCase,
+    RegistrarDestinoUseCase,
+)
+from app.api.dependencies.valores_categorias_api import (
+    obtener_repositorio_valores_categoria,
+)
 from app.domain.interfaces.destino import DestinoRepository
+from app.domain.interfaces.territorio import TerritorioRepository
+from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepository
 
 
 @lru_cache
@@ -100,3 +109,19 @@ def obtener_caso_consultar_avisos_destino(
     destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
 ) -> ConsultarAvisosDestinoUseCase:
     return ConsultarAvisosDestinoUseCase(destinos)
+
+
+def obtener_caso_registrar_destino(
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> RegistrarDestinoUseCase:
+    return RegistrarDestinoUseCase(destinos, territorios, valores)
+
+
+def obtener_caso_actualizar_destino(
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ActualizarDestinoUseCase:
+    return ActualizarDestinoUseCase(destinos, territorios, valores)
