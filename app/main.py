@@ -29,6 +29,7 @@ from app.api.routers.categorias_parametros_api import (
 )
 from app.api.routers.consulta_parametros_api import router as consulta_parametros_router
 from app.api.routers.geo_autocompletar_api import router as geo_autocompletar_router
+from app.api.routers.geo_destinos_admin_api import router as geo_destinos_admin_router
 from app.api.routers.geo_destinos_api import router as geo_destinos_router
 from app.api.routers.geo_destinos_avisos_api import router as geo_destinos_avisos_router
 from app.api.routers.geo_estructura_territorial_api import (
@@ -84,6 +85,7 @@ app.include_router(alojamiento_alimentacion_router)
 app.include_router(usuarios_router)
 app.include_router(auth_router)
 # Geografía
+app.include_router(geo_destinos_admin_router)
 app.include_router(geo_destinos_router)
 app.include_router(geo_destinos_avisos_router)
 app.include_router(geo_ubicaciones_router)
