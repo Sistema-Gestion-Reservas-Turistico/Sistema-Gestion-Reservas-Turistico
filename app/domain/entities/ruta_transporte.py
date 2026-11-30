@@ -1,8 +1,11 @@
 import re
 from dataclasses import dataclass
+from datetime import datetime
 
 
 ESTADO_VEHICULO_ACTIVO = "ACTIVO"
+ESTADO_VEHICULO_INACTIVO = "INACTIVO"
+ESTADOS_OPERATIVOS_VEHICULO = (ESTADO_VEHICULO_ACTIVO, ESTADO_VEHICULO_INACTIVO)
 ESTADO_RUTA_ACTIVA = "ACTIVA"
 FORMATO_PLACA = re.compile(r"^[A-Z]{3}[0-9]{3}$")
 
@@ -37,6 +40,13 @@ class Vehiculo:
     capacidad: int = 0
     tipo_vehiculo: str = ""
     estado: str = ESTADO_VEHICULO_ACTIVO
+    # Último cambio de estado hecho por el conductor (HU-23).
+    motivo_estado: str | None = None
+    fecha_actualizacion_estado: datetime | None = None
+
+    def pertenece_a(self, id_conductor: int) -> bool:
+        """True si el vehículo está asignado a ese conductor (HU-22)."""
+        return self.id_conductor is not None and self.id_conductor == id_conductor
 
     def tiene_misma_placa(self, otro: "Vehiculo") -> bool:
         return normalizar_placa(self.placa) == normalizar_placa(otro.placa)

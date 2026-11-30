@@ -104,7 +104,7 @@ def vinculos():
 def caso_con(paquetes, rutas, vehiculos, vinculos, disponibilidad=None):
     return VincularTransportePaqueteUseCase(
         paquetes, rutas, vehiculos, vinculos,
-        disponibilidad or DisponibilidadVehiculoInterna(vinculos),
+        disponibilidad or DisponibilidadVehiculoInterna(vinculos, vehiculos),
     )
 
 

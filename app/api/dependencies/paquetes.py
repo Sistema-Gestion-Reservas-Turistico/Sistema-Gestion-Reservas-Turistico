@@ -122,9 +122,10 @@ def obtener_disponibilidad_vehiculo(
     vinculos: VinculoTransporteRepository = Depends(
         obtener_repositorio_vinculos_transporte
     ),
+    vehiculos: VehiculoRepository = Depends(obtener_repositorio_vehiculos),
 ) -> DisponibilidadVehiculoService:
     """API_INT_DispoVehiculo (se reemplaza en las pruebas)."""
-    return DisponibilidadVehiculoInterna(vinculos)
+    return DisponibilidadVehiculoInterna(vinculos, vehiculos)
 
 
 def obtener_caso_vincular_transporte(

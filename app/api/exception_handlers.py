@@ -223,6 +223,17 @@ _MENSAJES_TIPO_ALOJAMIENTO = {
 }
 
 
+_MENSAJES_TIPO_ESTADO_VEHICULO = {
+    "estado": "El estado debe ser ACTIVO o INACTIVO",
+    "motivo": "El motivo debe ser texto",
+}
+
+
+def _es_ruta_estado_vehiculo(ruta: str) -> bool:
+    """PATCH /api/v1/transporte/vehiculos/{id_vehiculo}/estado (HU-23)."""
+    return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/estado")
+
+
 _MENSAJES_TIPO_ASIGNACION = {
     campo: (
         "Los identificadores del vehículo, el paquete y la ruta deben ser "
@@ -319,6 +330,7 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         lambda ruta: ruta == "/api/v1/transporte/vehiculos",
         _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
     ),
+    (_es_ruta_estado_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_ESTADO_VEHICULO)),
     (
         lambda ruta: ruta == "/api/v1/transporte/asignaciones",
         _validacion_por_campo(_MENSAJES_TIPO_ASIGNACION),

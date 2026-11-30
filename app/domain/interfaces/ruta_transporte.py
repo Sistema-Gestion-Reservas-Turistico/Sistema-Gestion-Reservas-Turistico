@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
+from datetime import datetime
 
 from app.domain.entities.ruta_transporte import ParadaRuta, RutaTransporte, Vehiculo
 from app.domain.models.mapa_ruta import TrazadoRuta
@@ -44,6 +45,17 @@ class VehiculoRepository(ABC):
     @abstractmethod
     def registrar(self, vehiculo: Vehiculo) -> Vehiculo:
         """Asigna el id y guarda. Lanza ``PlacaDuplicadaError`` si la placa existe."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def actualizar_estado(
+        self,
+        id_vehiculo: int,
+        estado: str,
+        motivo: str | None,
+        fecha_actualizacion: datetime,
+    ) -> Vehiculo | None:
+        """Cambia el estado operativo (HU-23). None si el vehículo no existe."""
         raise NotImplementedError
 
 

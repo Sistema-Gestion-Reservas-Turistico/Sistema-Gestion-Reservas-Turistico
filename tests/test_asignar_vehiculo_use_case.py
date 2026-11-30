@@ -109,7 +109,7 @@ def vinculos():
 @pytest.fixture
 def caso(paquetes, rutas, vehiculos, vinculos):
     return AsignarVehiculoPaqueteRutaUseCase(
-        paquetes, rutas, vehiculos, vinculos, DisponibilidadVehiculoInterna(vinculos)
+        paquetes, rutas, vehiculos, vinculos, DisponibilidadVehiculoInterna(vinculos, vehiculos)
     )
 
 
@@ -203,7 +203,7 @@ def test_api_int_dispo_vehiculo_reporta_ocupado(paquetes, rutas, vehiculos, vinc
 
 
 def test_comparte_las_asignaciones_con_hu47(paquetes, rutas, vehiculos, vinculos) -> None:
-    dispo = DisponibilidadVehiculoInterna(vinculos)
+    dispo = DisponibilidadVehiculoInterna(vinculos, vehiculos)
     hu47 = VincularTransportePaqueteUseCase(paquetes, rutas, vehiculos, vinculos, dispo)
     hu25 = AsignarVehiculoPaqueteRutaUseCase(paquetes, rutas, vehiculos, vinculos, dispo)
 
