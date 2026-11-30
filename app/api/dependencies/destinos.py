@@ -32,6 +32,9 @@ from app.services.use_cases.consultar_ficha_destino import (
 from app.services.use_cases.consultar_avisos_destino import (
     ConsultarAvisosDestinoUseCase,
 )
+from app.services.use_cases.consultar_destinos_cercanos import (
+    ConsultarDestinosCercanosUseCase,
+)
 from app.services.use_cases.gestionar_destino import (
     ActualizarDestinoUseCase,
     RegistrarDestinoUseCase,
@@ -125,3 +128,10 @@ def obtener_caso_actualizar_destino(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ActualizarDestinoUseCase:
     return ActualizarDestinoUseCase(destinos, territorios, valores)
+
+
+def obtener_caso_consultar_destinos_cercanos(
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+) -> ConsultarDestinosCercanosUseCase:
+    return ConsultarDestinosCercanosUseCase(destinos, territorios)
