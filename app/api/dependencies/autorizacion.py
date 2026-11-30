@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 import jwt
 from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -62,15 +64,28 @@ class AccesoDenegadoError(HTTPException):
         super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=mensaje)
 
 
-def autorizar_conductor_jwt(
-    request: Request,
-    claims: dict = Depends(autenticar_jwt),
-) -> int:
-    """API_INT_ValidarRol para conductores. Devuelve el id del conductor."""
-    rol = claims["rol"]
-    request.state.rol = rol
-    if rol != "Conductor":
-        raise AccesoDenegadoError(
-            "Solo un usuario con rol Conductor puede consultar el mapa de la ruta"
-        )
-    return int(claims["sub"])
+def requerir_conductor_jwt(mensaje_403: str) -> Callable[..., int]:
+    """API_INT_ValidarRol para conductores con el 403 propio de cada endpoint.
+
+    La dependencia devuelta entrega el id del conductor autenticado.
+    """
+
+    def autorizar(request: Request, claims: dict = Depends(autenticar_jwt)) -> int:
+        rol = claims["rol"]
+        request.state.rol = rol
+        if rol != "Conductor":
+            raise AccesoDenegadoError(mensaje_403)
+        return int(claims["sub"])
+
+    return autorizar
+
+
+# HU-26: mapa de la ruta.
+autorizar_conductor_jwt = requerir_conductor_jwt(
+    "Solo un usuario con rol Conductor puede consultar el mapa de la ruta"
+)
+
+# HU-23: estado operativo del vehículo.
+autorizar_conductor_vehiculo_jwt = requerir_conductor_jwt(
+    "Solo un usuario con rol Conductor puede cambiar el estado del vehículo"
+)

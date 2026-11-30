@@ -22,6 +22,11 @@ class DestinoRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def listar_activos_con_coordenadas(self) -> list[Destino]:
+        """Destinos activos con latitud y longitud registradas (HU-12)."""
+        raise NotImplementedError
+
+    @abstractmethod
     def crear(self, destino: Destino) -> Destino:
         """Asigna id_destino (y los id de los avisos) y guarda el destino.
 

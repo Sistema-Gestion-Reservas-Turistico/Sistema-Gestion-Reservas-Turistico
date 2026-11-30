@@ -163,7 +163,7 @@ def test_el_destino_registrado_se_ve_en_la_ficha_y_en_los_avisos() -> None:
             respuesta = registrar(test_client, nombre="Cascada Escondida")
             assert respuesta.status_code == 201
             id_destino = respuesta.json()["data"]["id_destino"]
-            assert id_destino == 21  # después de los sembrados 15, 16 y 20
+            assert id_destino == 24  # después de los sembrados 15, 16, 20, 22 y 23
 
             ficha = test_client.get(f"{RUTA}/{id_destino}", headers=encabezados("Cliente")).json()
             assert ficha["data"]["nombre"] == "Cascada Escondida"

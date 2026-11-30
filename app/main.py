@@ -31,6 +31,9 @@ from app.api.routers.consulta_parametros_api import router as consulta_parametro
 from app.api.routers.geo_autocompletar_api import router as geo_autocompletar_router
 from app.api.routers.geo_destinos_admin_api import router as geo_destinos_admin_router
 from app.api.routers.geo_destinos_api import router as geo_destinos_router
+from app.api.routers.geo_destinos_cercanos_api import (
+    router as geo_destinos_cercanos_router,
+)
 from app.api.routers.geo_destinos_avisos_api import router as geo_destinos_avisos_router
 from app.api.routers.geo_estructura_territorial_api import (
     router as geo_estructura_territorial_router,
@@ -48,10 +51,16 @@ from app.api.routers.paquetes_transporte_api import router as paquetes_transport
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
 from app.api.routers.sistema_api import router as sistema_router
+from app.api.routers.transporte_asignaciones_api import (
+    router as transporte_asignaciones_router,
+)
 from app.api.routers.transporte_rutas_admin_api import (
     router as transporte_rutas_admin_router,
 )
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
+from app.api.routers.transporte_vehiculos_estado_api import (
+    router as transporte_vehiculos_estado_router,
+)
 from app.api.routers.transporte_vehiculos_api import (
     router as transporte_vehiculos_router,
 )
@@ -86,6 +95,8 @@ app.include_router(usuarios_router)
 app.include_router(auth_router)
 # Geografía
 app.include_router(geo_destinos_admin_router)
+# Antes que geo_destinos_router: si no, GET /{id_destino} atraparía "cercanos".
+app.include_router(geo_destinos_cercanos_router)
 app.include_router(geo_destinos_router)
 app.include_router(geo_destinos_avisos_router)
 app.include_router(geo_ubicaciones_router)
@@ -102,6 +113,8 @@ app.include_router(paquetes_publicacion_router)
 app.include_router(alojamientos_admin_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
+app.include_router(transporte_vehiculos_estado_router)
+app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
 # Sistema

@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import datetime
 from threading import Lock
 
 from app.domain.entities.ruta_transporte import RutaTransporte, Vehiculo
@@ -74,3 +75,23 @@ class InMemoryVehiculoRepository(VehiculoRepository):
             registrado = replace(vehiculo, id_vehiculo=siguiente_id)
             self._vehiculos[siguiente_id] = registrado
             return registrado
+
+    def actualizar_estado(
+        self,
+        id_vehiculo: int,
+        estado: str,
+        motivo: str | None,
+        fecha_actualizacion: datetime,
+    ) -> Vehiculo | None:
+        with self._lock:
+            vehiculo = self._vehiculos.get(id_vehiculo)
+            if vehiculo is None:
+                return None
+            actualizado = replace(
+                vehiculo,
+                estado=estado,
+                motivo_estado=motivo,
+                fecha_actualizacion_estado=fecha_actualizacion,
+            )
+            self._vehiculos[id_vehiculo] = actualizado
+            return actualizado

@@ -125,6 +125,34 @@ class CargarDestinosGeograficosUseCase:
                 activo=True,
             )
         )
+        # Destinos con coordenadas registradas para la búsqueda por cercanía
+        # (HU-20). Desde Armenia (4.5339, -75.6811): Cocora queda a ~24 km y
+        # las termales de Salamina a ~120 km, fuera del radio de 50 km.
+        # El 15 sigue sin coordenadas hasta registrarlas en HU-12.
+        self._destinos.crear_si_no_existe(
+            Destino(
+                id_destino=22,
+                nombre="Valle de Cocora Demo",
+                id_municipio=63690,
+                descripcion="Valle de palmas de cera con senderos de montaña.",
+                tipos_turismo=["ECOTURISMO"],
+                latitud=4.6380,
+                longitud=-75.4870,
+                estado_coordenadas="REGISTRADAS",
+            )
+        )
+        self._destinos.crear_si_no_existe(
+            Destino(
+                id_destino=23,
+                nombre="Termales de Salamina Demo",
+                id_municipio=17653,
+                descripcion="Aguas termales en el norte de Caldas.",
+                tipos_turismo=["ECOTURISMO"],
+                latitud=5.4000,
+                longitud=-75.0300,
+                estado_coordenadas="REGISTRADAS",
+            )
+        )
         self._destinos.crear_si_no_existe(
             Destino(
                 id_destino=16,

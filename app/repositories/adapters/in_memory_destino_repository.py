@@ -43,6 +43,16 @@ class InMemoryDestinoRepository(DestinoRepository):
             self._destinos[destino.id_destino] = destino
             return destino
 
+    def listar_activos_con_coordenadas(self) -> list[Destino]:
+        with self._lock:
+            return [
+                destino
+                for destino in self._destinos.values()
+                if destino.activo
+                and destino.latitud is not None
+                and destino.longitud is not None
+            ]
+
     def crear(self, destino: Destino) -> Destino:
         with self._lock:
             # Verificar y guardar bajo el mismo lock evita duplicados por
