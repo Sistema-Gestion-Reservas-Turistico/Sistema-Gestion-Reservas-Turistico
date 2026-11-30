@@ -223,6 +223,15 @@ _MENSAJES_TIPO_ALOJAMIENTO = {
 }
 
 
+_MENSAJES_TIPO_ASIGNACION = {
+    campo: (
+        "Los identificadores del vehículo, el paquete y la ruta deben ser "
+        "enteros positivos"
+    )
+    for campo in ("id_vehiculo", "id_paquete", "id_ruta")
+}
+
+
 _MENSAJES_TIPO_RUTA = {
     "nombre": "El nombre debe ser texto",
     "id_destino": "El identificador del destino debe ser un entero positivo",
@@ -309,6 +318,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta == "/api/v1/transporte/vehiculos",
         _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
+    (
+        lambda ruta: ruta == "/api/v1/transporte/asignaciones",
+        _validacion_por_campo(_MENSAJES_TIPO_ASIGNACION),
     ),
     (
         lambda ruta: ruta.startswith("/api/v1/transporte/rutas"),

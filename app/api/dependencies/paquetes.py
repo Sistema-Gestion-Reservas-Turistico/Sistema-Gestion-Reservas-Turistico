@@ -50,6 +50,9 @@ from app.repositories.adapters.in_memory_tarifa_transporte_repository import (
 from app.repositories.adapters.in_memory_vinculo_transporte_repository import (
     InMemoryVinculoTransporteRepository,
 )
+from app.services.use_cases.asignar_vehiculo_paquete_ruta import (
+    AsignarVehiculoPaqueteRutaUseCase,
+)
 from app.services.use_cases.asignar_alojamiento_paquete import (
     AsignarAlojamientoPaqueteUseCase,
 )
@@ -136,6 +139,23 @@ def obtener_caso_vincular_transporte(
     ),
 ) -> VincularTransportePaqueteUseCase:
     return VincularTransportePaqueteUseCase(
+        paquetes, rutas, vehiculos, vinculos, disponibilidad
+    )
+
+
+def obtener_caso_asignar_vehiculo(
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
+    rutas: RutaTransporteRepository = Depends(obtener_repositorio_rutas),
+    vehiculos: VehiculoRepository = Depends(obtener_repositorio_vehiculos),
+    vinculos: VinculoTransporteRepository = Depends(
+        obtener_repositorio_vinculos_transporte
+    ),
+    disponibilidad: DisponibilidadVehiculoService = Depends(
+        obtener_disponibilidad_vehiculo
+    ),
+) -> AsignarVehiculoPaqueteRutaUseCase:
+    """HU-25: mismos repositorios que HU-47, para compartir las asignaciones."""
+    return AsignarVehiculoPaqueteRutaUseCase(
         paquetes, rutas, vehiculos, vinculos, disponibilidad
     )
 

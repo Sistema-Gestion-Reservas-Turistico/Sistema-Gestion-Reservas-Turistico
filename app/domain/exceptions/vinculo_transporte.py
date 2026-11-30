@@ -54,7 +54,20 @@ class VehiculoNoDisponibleError(ConflictoVinculoTransporteError):
 
 
 class PersistenciaVinculoError(Exception):
-    """Falla la base de datos o no responde Transporte (API_INT_DispoVehiculo)."""
+    """Falla la base de datos o no responde Transporte (API_INT_DispoVehiculo).
 
-    def __init__(self) -> None:
-        super().__init__("No fue posible vincular el transporte al paquete")
+    El mensaje depende del endpoint: HU-47 vincula, HU-25 asigna.
+    """
+
+    VINCULAR = "No fue posible vincular el transporte al paquete"
+    ASIGNAR = "No fue posible asignar el vehículo al paquete"
+
+    def __init__(self, mensaje: str = VINCULAR) -> None:
+        super().__init__(mensaje)
+
+
+class DatosAsignacionInvalidosError(Exception):
+    """HU-25: falta el vehículo, el paquete o la ruta, o no son enteros positivos (400)."""
+
+    def __init__(self, mensaje: str) -> None:
+        super().__init__(mensaje)

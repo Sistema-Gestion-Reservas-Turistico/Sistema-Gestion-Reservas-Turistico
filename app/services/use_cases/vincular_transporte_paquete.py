@@ -1,23 +1,10 @@
-"""HU-47: vincula una ruta y un vehículo a un paquete en BORRADOR."""
+"""HU-47: vincula una ruta y un vehículo a un paquete en BORRADOR.
 
-from app.domain.entities.paquete_turistico import ESTADO_BORRADOR
-from app.domain.entities.ruta_transporte import ESTADO_VEHICULO_ACTIVO
-from app.domain.entities.vinculo_transporte import (
-    ESTADO_VINCULO_ASIGNADO,
-    VinculoTransporte,
-)
-from app.domain.exceptions.mapa_ruta import RutaNoEncontradaError
-from app.domain.exceptions.vinculo_transporte import (
-    CapacidadInsuficienteError,
-    DatosVinculoInvalidosError,
-    PaqueteNoEditableError,
-    PaqueteNoEncontradoError,
-    PersistenciaVinculoError,
-    VehiculoInactivoError,
-    VehiculoNoDisponibleError,
-    VehiculoNoEncontradoError,
-    VinculoDuplicadoError,
-)
+La regla vive en ``AsignadorTransporte`` (compartida con HU-25); aquí solo
+se valida la entrada y se arma la respuesta de este endpoint.
+"""
+
+from app.domain.exceptions.vinculo_transporte import DatosVinculoInvalidosError
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
 from app.domain.interfaces.ruta_transporte import (
     RutaTransporteRepository,
@@ -33,6 +20,7 @@ from app.domain.models.vinculo_transporte import (
     VinculoTransporteData,
     VinculoTransporteResponse,
 )
+from app.services.use_cases.asignar_transporte import AsignadorTransporte
 from app.services.validators.paquete import validar_id_paquete
 
 
@@ -45,73 +33,18 @@ class VincularTransportePaqueteUseCase:
         vinculos: VinculoTransporteRepository,
         disponibilidad: DisponibilidadVehiculoService,
     ) -> None:
-        self._paquetes = paquetes
-        self._rutas = rutas
-        self._vehiculos = vehiculos
-        self._vinculos = vinculos
-        self._disponibilidad = disponibilidad
+        self._asignador = AsignadorTransporte(
+            paquetes, rutas, vehiculos, vinculos, disponibilidad
+        )
 
     def ejecutar(
         self, id_paquete: int | str, datos: VincularTransporteCreate
     ) -> VinculoTransporteResponse:
-        # 1. Datos de la solicitud (400).
         id_paquete = validar_id_paquete(id_paquete)
         id_ruta, id_vehiculo = _validar_cuerpo(datos)
 
-        # 2. Paquete, ruta y vehículo registrados (404 / 409).
-        try:
-            paquete = self._paquetes.obtener_por_id(id_paquete)
-            ruta = self._rutas.obtener_por_id(id_ruta)
-            vehiculo = self._vehiculos.obtener_por_id(id_vehiculo)
-            ya_vinculado = any(
-                v.vigente and v.id_vehiculo == id_vehiculo
-                for v in self._vinculos.listar_por_paquete(id_paquete)
-            )
-        except Exception as error:
-            raise PersistenciaVinculoError() from error
-
-        if paquete is None:
-            raise PaqueteNoEncontradoError()
-        if paquete.estado != ESTADO_BORRADOR:
-            raise PaqueteNoEditableError()
-        if ruta is None:
-            raise RutaNoEncontradaError()
-        if vehiculo is None:
-            raise VehiculoNoEncontradoError()
-        if vehiculo.estado != ESTADO_VEHICULO_ACTIVO:
-            raise VehiculoInactivoError()
-        if vehiculo.capacidad < paquete.cupo_maximo:
-            raise CapacidadInsuficienteError(vehiculo.capacidad, paquete.cupo_maximo)
-        if ya_vinculado:
-            raise VinculoDuplicadoError()
-
-        # 3. API_INT_DispoVehiculo: ¿el vehículo está libre en esas fechas? (409)
-        try:
-            disponible = self._disponibilidad.esta_disponible(
-                id_vehiculo, paquete.fecha_inicio, paquete.fecha_fin
-            )
-        except Exception as error:
-            raise PersistenciaVinculoError() from error
-        if not disponible:
-            raise VehiculoNoDisponibleError()
-
-        # 4. Registro del vínculo.
-        try:
-            vinculo = self._vinculos.crear(
-                VinculoTransporte(
-                    id_vinculo=0,
-                    id_paquete=paquete.id_paquete,
-                    id_ruta=ruta.id_ruta,
-                    id_vehiculo=vehiculo.id_vehiculo,
-                    fecha_inicio=paquete.fecha_inicio,
-                    fecha_fin=paquete.fecha_fin,
-                    estado_vinculo=ESTADO_VINCULO_ASIGNADO,
-                )
-            )
-        except (VinculoDuplicadoError, VehiculoNoDisponibleError):
-            raise  # otra solicitud simultánea ganó el vehículo
-        except Exception as error:
-            raise PersistenciaVinculoError() from error
+        asignacion = self._asignador.asignar(id_paquete, id_ruta, id_vehiculo)
+        vinculo, vehiculo = asignacion.vinculo, asignacion.vehiculo
 
         return VinculoTransporteResponse(
             mensaje=MENSAJE_TRANSPORTE_VINCULADO,
