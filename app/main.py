@@ -32,6 +32,7 @@ from app.api.routers.consulta_parametros_api import router as consulta_parametro
 from app.api.routers.geo_autocompletar_api import router as geo_autocompletar_router
 from app.api.routers.geo_destinos_admin_api import router as geo_destinos_admin_router
 from app.api.routers.geo_destinos_api import router as geo_destinos_router
+from app.api.routers.geo_destinos_mapa_api import router as geo_destinos_mapa_router
 from app.api.routers.geo_destinos_cercanos_api import (
     router as geo_destinos_cercanos_router,
 )
@@ -102,6 +103,7 @@ app.include_router(geo_destinos_admin_router)
 app.include_router(geo_destinos_cercanos_router)
 app.include_router(geo_destinos_router)
 app.include_router(geo_destinos_avisos_router)
+app.include_router(geo_destinos_mapa_router)
 app.include_router(geo_ubicaciones_router)
 app.include_router(geo_autocompletar_router)
 app.include_router(geo_municipios_router)

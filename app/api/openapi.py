@@ -5,8 +5,11 @@ mismo formato JSON que devuelve la API (success, message, timestamp,
 errorCode, data).
 """
 
+from copy import deepcopy
+
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
+from fastapi.routing import APIRoute
 
 from app.api.responses import (
     ApiErrorResponse,
@@ -32,6 +35,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/geo/destinos/{id_destino}",
     "/api/v1/geo/destinos/{id_destino}/coordenadas",
     "/api/v1/geo/destinos/{id_destino}/avisos",
+    "/api/v1/geo/destinos/{id_destino}/mapa",
     "/api/v1/geo/ubicaciones",
     "/api/v1/geo/ubicaciones/estructura",
     "/api/v1/geo/ubicaciones/autocompletar",
@@ -81,6 +85,7 @@ def _construir_esquema(app: FastAPI) -> dict:
         description=app.description,
         routes=app.routes,
     )
+    _restaurar_nulls_en_ejemplos(app, esquema)
     _limpiar_data_en_errores_alojamiento(esquema)
 
     esquema["components"]["schemas"]["ApiResponse"] = (
@@ -95,6 +100,49 @@ def _construir_esquema(app: FastAPI) -> dict:
             if isinstance(operacion, dict) and "responses" in operacion:
                 _ajustar_operacion(ruta, operacion)
     return esquema
+
+
+def _restaurar_nulls_en_ejemplos(app: FastAPI, esquema: dict) -> None:
+    """Devuelve a los ejemplos los campos en null que get_openapi elimina.
+
+    FastAPI genera el esquema con ``exclude_none=True``, así que un ejemplo
+    como ``{"coordenadas": null, "url_mapa": null}`` perdería esos campos.
+    Se copian los ejemplos tal como se declararon en cada ruta.
+    """
+    for route in _rutas_api(app.routes):
+        for metodo in route.methods:
+            operacion = esquema["paths"].get(route.path_format, {}).get(metodo.lower())
+            if not operacion:
+                continue
+            for codigo, declarada in route.responses.items():
+                original = declarada.get("content", {}).get("application/json", {})
+                generado = (
+                    operacion["responses"].get(str(codigo), {})
+                    .get("content", {})
+                    .get("application/json")
+                )
+                if generado is None:
+                    continue
+                if isinstance(original.get("example"), dict) and "example" in generado:
+                    generado["example"] = deepcopy(original["example"])
+                for nombre, ejemplo in original.get("examples", {}).items():
+                    if nombre in generado.get("examples", {}) and "value" in ejemplo:
+                        generado["examples"][nombre]["value"] = deepcopy(ejemplo["value"])
+
+
+def _rutas_api(rutas) -> list[APIRoute]:
+    """APIRoute de la app, incluidas las de cada router incluido.
+
+    Desde FastAPI 0.16x cada ``include_router`` queda envuelto en un objeto
+    con ``original_router``; las rutas de ese router ya traen su prefijo.
+    """
+    encontradas: list[APIRoute] = []
+    for ruta in rutas:
+        if isinstance(ruta, APIRoute):
+            encontradas.append(ruta)
+        elif hasattr(ruta, "original_router"):
+            encontradas.extend(_rutas_api(ruta.original_router.routes))
+    return encontradas
 
 
 def _limpiar_data_en_errores_alojamiento(esquema: dict) -> None:

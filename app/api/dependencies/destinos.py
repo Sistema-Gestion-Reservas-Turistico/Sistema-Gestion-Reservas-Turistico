@@ -2,6 +2,13 @@ from functools import lru_cache
 
 from fastapi import Depends
 
+from app.config import GOOGLE_MAPS_API_KEY, SEGUNDOS_TIMEOUT_GOOGLE_MAPS
+from app.domain.interfaces.mapa_destino import ProveedorMapaDestino
+from app.repositories.adapters.google_maps_mapa_destino import (
+    GoogleMapsMapaDestino,
+    MapaDestinoLocal,
+)
+from app.services.use_cases.consultar_mapa_destino import ConsultarMapaDestinoUseCase
 from app.repositories.adapters.in_memory_destino_repository import (
     InMemoryDestinoRepository,
 )
@@ -135,3 +142,18 @@ def obtener_caso_consultar_destinos_cercanos(
     territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
 ) -> ConsultarDestinosCercanosUseCase:
     return ConsultarDestinosCercanosUseCase(destinos, territorios)
+
+
+@lru_cache
+def obtener_proveedor_mapa_destino() -> ProveedorMapaDestino:
+    """API_GoogleMaps (TEC-05); sin llave configurada se usa el adaptador local."""
+    if GOOGLE_MAPS_API_KEY:
+        return GoogleMapsMapaDestino(GOOGLE_MAPS_API_KEY, SEGUNDOS_TIMEOUT_GOOGLE_MAPS)
+    return MapaDestinoLocal()
+
+
+def obtener_caso_consultar_mapa_destino(
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    mapas: ProveedorMapaDestino = Depends(obtener_proveedor_mapa_destino),
+) -> ConsultarMapaDestinoUseCase:
+    return ConsultarMapaDestinoUseCase(destinos, mapas)
