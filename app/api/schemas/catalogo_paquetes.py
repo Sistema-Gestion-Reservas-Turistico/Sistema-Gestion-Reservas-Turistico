@@ -26,3 +26,31 @@ class CatalogoPaquetesResponseSchema(ApiResponse[CatalogoPaquetesDataSchema]):
 
 class ErrorCatalogoPaquetesResponseSchema(ApiErrorResponse):
     pass
+
+
+# ── HU-52: filtro por nivel de exigencia física ─────────────────────────
+
+
+class CatalogoExigenciaDataSchema(BaseModel):
+    nivel_exigencia: str
+    total: int
+    paquetes: list[PaqueteCatalogoItemSchema]
+
+
+class CatalogoExigenciaResponseSchema(ApiResponse[CatalogoExigenciaDataSchema]):
+    pass
+
+
+class CatalogoCategoriaExigenciaDataSchema(BaseModel):
+    """Cuando se combinan ``categoria`` y ``nivel_exigencia``."""
+
+    categoria: str
+    nivel_exigencia: str
+    total: int
+    paquetes: list[PaqueteCatalogoItemSchema]
+
+
+class CatalogoCategoriaExigenciaResponseSchema(
+    ApiResponse[CatalogoCategoriaExigenciaDataSchema]
+):
+    pass

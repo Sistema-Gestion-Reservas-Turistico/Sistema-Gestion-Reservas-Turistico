@@ -3,6 +3,11 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from app.api.responses import ApiErrorResponse, ApiResponse
 
 
+class RecomendacionRequest(BaseModel):
+    tipo: str | None = Field(default=None, description="ROPA, CALZADO o EQUIPO.")
+    descripcion: str | None = Field(default=None, description="Elemento sugerido.")
+
+
 class EstructurarPaqueteRequest(BaseModel):
     """Cuerpo de POST /api/v1/paquetes/admin.
 
@@ -44,6 +49,14 @@ class EstructurarPaqueteRequest(BaseModel):
     cupo_maximo: StrictInt | None = Field(default=None, description="Entero mayor a 0.")
     condiciones: str | None = Field(
         default=None, description="Restricciones y condiciones generales del viaje."
+    )
+    recomendaciones: list[RecomendacionRequest] | None = Field(
+        default=None,
+        description=(
+            "Opcional. Ropa, calzado y equipo sugerido "
+            '(p. ej. [{"tipo": "CALZADO", "descripcion": "Botas de senderismo"}]); '
+            "se consultan en HU-53."
+        ),
     )
 
 

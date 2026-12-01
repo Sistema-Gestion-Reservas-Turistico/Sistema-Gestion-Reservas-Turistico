@@ -9,6 +9,12 @@ NIVEL_EXIGENCIA = "NIVEL_EXIGENCIA"
 
 
 @dataclass(frozen=True)
+class RecomendacionCreate:
+    tipo: str | None = None
+    descripcion: str | None = None
+
+
+@dataclass(frozen=True)
 class EstructurarPaqueteCreate:
     """Datos tal como llegan del formulario.
 
@@ -25,6 +31,7 @@ class EstructurarPaqueteCreate:
     fecha_fin: str | None = None
     cupo_maximo: int | None = None
     condiciones: str | None = None
+    recomendaciones: list[RecomendacionCreate] | None = None  # opcional (HU-53)
 
 
 @dataclass(frozen=True)

@@ -5,6 +5,8 @@ from decimal import Decimal
 
 ESTADO_BORRADOR = "BORRADOR"
 ESTADO_PUBLICADO = "PUBLICADO"  # lo asigna la publicación (HU-50)
+# Orden en que se muestran las recomendaciones (HU-53).
+TIPOS_RECOMENDACION = ("ROPA", "CALZADO", "EQUIPO")
 
 
 def calcular_duracion_dias(fecha_inicio: date, fecha_fin: date) -> int:
@@ -13,6 +15,14 @@ def calcular_duracion_dias(fecha_inicio: date, fecha_fin: date) -> int:
     Del 2027-02-05 al 2027-02-08 son 4 días.
     """
     return (fecha_fin - fecha_inicio).days + 1
+
+
+@dataclass(frozen=True)
+class Recomendacion:
+    """Ropa, calzado o equipo sugerido para el viaje (HU-53)."""
+
+    tipo: str  # uno de TIPOS_RECOMENDACION
+    descripcion: str
 
 
 @dataclass(frozen=True)
@@ -31,6 +41,8 @@ class PaqueteTuristico:
     # Total con impuestos que fija la publicación (HU-50). Pendiente confirmar
     # si es el total del paquete o el precio por persona.
     precio: Decimal | int | None = None
+    # Se registran al estructurar el paquete (HU-46) y se consultan en HU-53.
+    recomendaciones: tuple[Recomendacion, ...] = ()
 
     @property
     def duracion_dias(self) -> int:
@@ -40,6 +52,12 @@ class PaqueteTuristico:
     def visible_para_clientes(self) -> bool:
         # Solo los paquetes publicados (HU-50) aparecen en el catálogo.
         return self.estado == ESTADO_PUBLICADO
+
+    def recomendaciones_agrupadas(self) -> list[Recomendacion]:
+        """ROPA, luego CALZADO y luego EQUIPO; dentro de cada tipo, en el orden registrado."""
+        return sorted(
+            self.recomendaciones, key=lambda r: TIPOS_RECOMENDACION.index(r.tipo)
+        )
 
     def tiene_mismo_nombre_y_fechas(self, otro: "PaqueteTuristico") -> bool:
         return (

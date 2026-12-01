@@ -1,7 +1,12 @@
 import re
 from datetime import date
 
-from app.domain.entities.paquete_turistico import ESTADO_BORRADOR, PaqueteTuristico
+from app.domain.entities.paquete_turistico import (
+    ESTADO_BORRADOR,
+    TIPOS_RECOMENDACION,
+    PaqueteTuristico,
+    Recomendacion,
+)
 from app.domain.exceptions.ficha_destino import DestinoActivoNoEncontradoError
 from app.domain.exceptions.paquete_turistico import (
     DatosPaqueteInvalidosError,
@@ -16,6 +21,7 @@ from app.domain.models.paquete_turistico import (
     TIPO_TURISMO,
     EstructurarPaqueteCreate,
     EstructurarPaqueteResponse,
+    RecomendacionCreate,
 )
 
 
@@ -45,6 +51,7 @@ class EstructurarPaqueteTuristicoUseCase:
         )
         fecha_inicio, fecha_fin = self._validar_fechas(datos.fecha_inicio, datos.fecha_fin)
         cupo_maximo = self._validar_cupo(datos.cupo_maximo)
+        recomendaciones = _validar_recomendaciones(datos.recomendaciones)
 
         # 2. Validaciones contra datos registrados (404 / 400).
         self._validar_destino_activo(id_destino)
@@ -72,6 +79,7 @@ class EstructurarPaqueteTuristicoUseCase:
             cupo_maximo=cupo_maximo,
             condiciones=(datos.condiciones or "").strip(),
             estado=ESTADO_BORRADOR,
+            recomendaciones=recomendaciones,
         )
         try:
             creado = self._paquetes.crear(paquete)
@@ -158,3 +166,25 @@ class EstructurarPaqueteTuristicoUseCase:
             if valor.codigo.casefold() == codigo.casefold():
                 return valor.codigo
         raise DatosPaqueteInvalidosError(mensaje)
+
+
+def _validar_recomendaciones(
+    recomendaciones: list[RecomendacionCreate] | None,
+) -> tuple[Recomendacion, ...]:
+    """Ropa, calzado y equipo sugerido (opcional). Quita las repetidas."""
+    validadas: list[Recomendacion] = []
+    vistas: set[tuple[str, str]] = set()
+    for recomendacion in recomendaciones or []:
+        tipo = (recomendacion.tipo or "").strip().upper()
+        if tipo not in TIPOS_RECOMENDACION:
+            raise DatosPaqueteInvalidosError(
+                "El tipo de recomendación debe ser ROPA, CALZADO o EQUIPO"
+            )
+        descripcion = " ".join((recomendacion.descripcion or "").split())
+        if not descripcion:
+            raise DatosPaqueteInvalidosError("Cada recomendación debe tener una descripción")
+        clave = (tipo, descripcion.casefold())
+        if clave not in vistas:
+            vistas.add(clave)
+            validadas.append(Recomendacion(tipo, descripcion))
+    return tuple(validadas)

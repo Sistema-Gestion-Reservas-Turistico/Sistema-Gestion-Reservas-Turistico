@@ -11,6 +11,7 @@ from app.api.dependencies.alojamientos import (
 )
 from app.api.dependencies.destinos import obtener_caso_cargar_destinos_geograficos
 from app.api.dependencies.paquetes import (
+    obtener_caso_cargar_restricciones_demostracion,
     obtener_caso_cargar_paquetes_demostracion,
     obtener_caso_cargar_parametros_paquetes,
     obtener_caso_cargar_tarifas_demostracion,
@@ -54,6 +55,11 @@ from app.api.routers.parametros_alojamiento_alimentacion_api import (
 from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
 from app.api.routers.paquetes_alojamiento_api import router as paquetes_alojamiento_router
 from app.api.routers.paquetes_catalogo_api import router as paquetes_catalogo_router
+from app.api.routers.paquetes_distintivos_api import router as paquetes_distintivos_router
+from app.api.routers.paquetes_restricciones_api import router as paquetes_restricciones_router
+from app.api.routers.paquetes_recomendaciones_api import (
+    router as paquetes_recomendaciones_router,
+)
 from app.api.routers.paquetes_publicacion_api import router as paquetes_publicacion_router
 from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
@@ -87,6 +93,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_destinos_geograficos().ejecutar()
     obtener_caso_cargar_parametros_paquetes().ejecutar()
     obtener_caso_cargar_paquetes_demostracion().ejecutar()
+    obtener_caso_cargar_restricciones_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
@@ -120,6 +127,9 @@ app.include_router(geo_estructura_territorial_router)
 # Paquetes turísticos
 app.include_router(paquetes_admin_router)
 app.include_router(paquetes_catalogo_router)
+app.include_router(paquetes_recomendaciones_router)
+app.include_router(paquetes_distintivos_router)
+app.include_router(paquetes_restricciones_router)
 app.include_router(paquetes_transporte_router)
 app.include_router(paquetes_alojamiento_router)
 app.include_router(paquetes_publicacion_router)
