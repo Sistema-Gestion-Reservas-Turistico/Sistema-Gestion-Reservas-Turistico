@@ -3,7 +3,6 @@
 from app.domain.exceptions.alojamiento import (
     AlojamientoDuplicadoError,
     AlojamientoNoEncontradoError,
-    IdentificadorAlojamientoInvalidoError,
     PersistenciaAlojamientoError,
 )
 from app.domain.interfaces.alojamiento import AlojamientoRepository
@@ -16,7 +15,10 @@ from app.domain.models.alojamiento import (
     AlojamientoData,
     AlojamientoResponse,
 )
-from app.services.validators.alojamiento import ValidadorAlojamiento
+from app.services.validators.alojamiento import (
+    ValidadorAlojamiento,
+    validar_id_alojamiento,
+)
 
 
 class RegistrarAlojamientoUseCase:
@@ -68,7 +70,7 @@ class ActualizarAlojamientoUseCase:
     def ejecutar(
         self, id_alojamiento: int | str, datos: AlojamientoCreate
     ) -> AlojamientoResponse:
-        id_validado = _validar_id_alojamiento(id_alojamiento)
+        id_validado = validar_id_alojamiento(id_alojamiento)
         try:
             actual = self._alojamientos.obtener_por_id(id_validado)
         except Exception as error:
@@ -94,15 +96,3 @@ class ActualizarAlojamientoUseCase:
             data=AlojamientoData.desde_alojamiento(actualizado),
         )
 
-
-def _validar_id_alojamiento(id_alojamiento: int | str) -> int:
-    if isinstance(id_alojamiento, bool):
-        raise IdentificadorAlojamientoInvalidoError()
-    if isinstance(id_alojamiento, str):
-        texto = id_alojamiento.strip()
-        if not texto.isascii() or not texto.isdigit():
-            raise IdentificadorAlojamientoInvalidoError()
-        id_alojamiento = int(texto)
-    if not isinstance(id_alojamiento, int) or id_alojamiento <= 0:
-        raise IdentificadorAlojamientoInvalidoError()
-    return id_alojamiento

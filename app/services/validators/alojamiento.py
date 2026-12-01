@@ -10,6 +10,7 @@ from app.domain.entities.alojamiento import (
 )
 from app.domain.exceptions.alojamiento import (
     DatosAlojamientoInvalidosError,
+    IdentificadorAlojamientoInvalidoError,
     MunicipioHabilitadoNoEncontradoError,
     PersistenciaAlojamientoError,
 )
@@ -221,3 +222,17 @@ def _validar_imagenes(imagenes: list[str] | None) -> tuple[str, ...]:
             )
         urls.append(texto)
     return tuple(dict.fromkeys(urls))
+
+
+def validar_id_alojamiento(id_alojamiento: int | str) -> int:
+    """Identificador de alojamiento de la URL: entero positivo ("abc" -> 400)."""
+    if isinstance(id_alojamiento, bool):
+        raise IdentificadorAlojamientoInvalidoError()
+    if isinstance(id_alojamiento, str):
+        texto = id_alojamiento.strip()
+        if not texto.isascii() or not texto.isdigit():
+            raise IdentificadorAlojamientoInvalidoError()
+        id_alojamiento = int(texto)
+    if not isinstance(id_alojamiento, int) or id_alojamiento <= 0:
+        raise IdentificadorAlojamientoInvalidoError()
+    return id_alojamiento
