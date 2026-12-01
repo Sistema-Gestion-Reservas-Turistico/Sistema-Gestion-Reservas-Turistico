@@ -15,7 +15,10 @@ from app.domain.exceptions.paquete_turistico import (
     PaqueteDuplicadoError,
     PersistenciaPaqueteError,
 )
-from app.domain.models.paquete_turistico import EstructurarPaqueteCreate
+from app.domain.models.paquete_turistico import (
+    EstructurarPaqueteCreate,
+    RecomendacionCreate,
+)
 from app.services.use_cases.estructurar_paquete_turistico import (
     EstructurarPaqueteTuristicoUseCase,
 )
@@ -108,7 +111,7 @@ def estructurar_paquete(
 ) -> EstructurarPaqueteResponseSchema | JSONResponse:
     try:
         respuesta = caso.ejecutar(
-            EstructurarPaqueteCreate(**solicitud.model_dump())
+            _a_dominio(solicitud)
         )
     except DatosPaqueteInvalidosError as error:
         return _error(status.HTTP_400_BAD_REQUEST, str(error))
@@ -140,3 +143,13 @@ def estructurar_paquete(
 
 def _error(status_code: int, mensaje: str) -> JSONResponse:
     return api_error_response(status_code, mensaje, traducir=False)
+
+
+def _a_dominio(solicitud: EstructurarPaqueteRequest) -> EstructurarPaqueteCreate:
+    datos = solicitud.model_dump(exclude={"recomendaciones"})
+    recomendaciones = (
+        [RecomendacionCreate(**r.model_dump()) for r in solicitud.recomendaciones]
+        if solicitud.recomendaciones is not None
+        else None
+    )
+    return EstructurarPaqueteCreate(**datos, recomendaciones=recomendaciones)

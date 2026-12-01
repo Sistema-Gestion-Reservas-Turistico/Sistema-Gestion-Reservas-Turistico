@@ -12,6 +12,7 @@ from app.domain.entities.paquete_turistico import (
     ESTADO_BORRADOR,
     ESTADO_PUBLICADO,
     PaqueteTuristico,
+    Recomendacion,
 )
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
 
@@ -30,6 +31,12 @@ _PAQUETES = (
         condiciones="Edad mínima 12 años",
         estado=ESTADO_PUBLICADO,
         precio=2450000,
+        # HU-53: el 302 queda sin recomendaciones a propósito.
+        recomendaciones=(
+            Recomendacion("ROPA", "Chaqueta impermeable"),
+            Recomendacion("CALZADO", "Botas de senderismo"),
+            Recomendacion("EQUIPO", "Linterna frontal"),
+        ),
     ),
     PaqueteTuristico(
         id_paquete=302,
