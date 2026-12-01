@@ -18,6 +18,7 @@ from app.api.dependencies.parametros_pagos import obtener_caso_cargar_parametros
 from app.api.dependencies.parametros_transporte import (
     obtener_caso_cargar_parametros_transporte,
 )
+from app.api.dependencies.reservas import obtener_caso_cargar_reservas_demostracion
 from app.api.dependencies.transporte_rutas import obtener_caso_cargar_rutas_transporte
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
@@ -31,6 +32,7 @@ from app.api.routers.consulta_parametros_api import router as consulta_parametro
 from app.api.routers.geo_autocompletar_api import router as geo_autocompletar_router
 from app.api.routers.geo_destinos_admin_api import router as geo_destinos_admin_router
 from app.api.routers.geo_destinos_api import router as geo_destinos_router
+from app.api.routers.geo_destinos_mapa_api import router as geo_destinos_mapa_router
 from app.api.routers.geo_destinos_cercanos_api import (
     router as geo_destinos_cercanos_router,
 )
@@ -50,6 +52,7 @@ from app.api.routers.paquetes_publicacion_api import router as paquetes_publicac
 from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
+from app.api.routers.reservas_metodo_pago_api import router as reservas_metodo_pago_router
 from app.api.routers.sistema_api import router as sistema_router
 from app.api.routers.transporte_asignaciones_api import (
     router as transporte_asignaciones_router,
@@ -78,6 +81,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_parametros_paquetes().ejecutar()
     obtener_caso_cargar_paquetes_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
+    obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
     yield
 
@@ -99,6 +103,7 @@ app.include_router(geo_destinos_admin_router)
 app.include_router(geo_destinos_cercanos_router)
 app.include_router(geo_destinos_router)
 app.include_router(geo_destinos_avisos_router)
+app.include_router(geo_destinos_mapa_router)
 app.include_router(geo_ubicaciones_router)
 app.include_router(geo_autocompletar_router)
 app.include_router(geo_municipios_router)
@@ -118,6 +123,8 @@ app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
 # Sistema
+app.include_router(reservas_metodo_pago_router)
+
 app.include_router(sistema_router)
 
 registrar_manejadores_errores(app)

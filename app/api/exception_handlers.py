@@ -234,6 +234,11 @@ def _es_ruta_estado_vehiculo(ruta: str) -> bool:
     return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/estado")
 
 
+_MENSAJES_TIPO_METODO_PAGO = {
+    "metodo_pago": "El método de pago debe ser un código de texto",
+}
+
+
 _MENSAJES_TIPO_ASIGNACION = {
     campo: (
         "Los identificadores del vehículo, el paquete y la ruta deben ser "
@@ -329,6 +334,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta == "/api/v1/transporte/vehiculos",
         _validacion_por_campo(_MENSAJES_TIPO_VEHICULO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/reservas/") and ruta.endswith("/metodo-pago"),
+        _validacion_por_campo(_MENSAJES_TIPO_METODO_PAGO),
     ),
     (_es_ruta_estado_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_ESTADO_VEHICULO)),
     (
