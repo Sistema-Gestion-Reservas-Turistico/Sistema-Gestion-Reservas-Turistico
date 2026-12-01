@@ -50,6 +50,16 @@ from app.repositories.adapters.in_memory_tarifa_transporte_repository import (
 from app.repositories.adapters.in_memory_vinculo_transporte_repository import (
     InMemoryVinculoTransporteRepository,
 )
+from app.domain.interfaces.restricciones_categoria import RestriccionesCategoriaRepository
+from app.repositories.adapters.in_memory_restricciones_categoria_repository import (
+    InMemoryRestriccionesCategoriaRepository,
+)
+from app.services.use_cases.cargar_restricciones_demostracion import (
+    CargarRestriccionesDemostracion,
+)
+from app.services.use_cases.consultar_restricciones_categoria import (
+    ConsultarRestriccionesCategoriaUseCase,
+)
 from app.services.use_cases.consultar_distintivos_paquete import (
     ConsultarDistintivosPaqueteUseCase,
 )
@@ -243,3 +253,19 @@ def obtener_caso_consultar_distintivos(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ConsultarDistintivosPaqueteUseCase:
     return ConsultarDistintivosPaqueteUseCase(paquetes, destinos, valores)
+
+
+@lru_cache
+def obtener_repositorio_restricciones() -> InMemoryRestriccionesCategoriaRepository:
+    return InMemoryRestriccionesCategoriaRepository()
+
+
+def obtener_caso_cargar_restricciones_demostracion() -> CargarRestriccionesDemostracion:
+    return CargarRestriccionesDemostracion(obtener_repositorio_restricciones())
+
+
+def obtener_caso_consultar_restricciones(
+    restricciones: RestriccionesCategoriaRepository = Depends(obtener_repositorio_restricciones),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ConsultarRestriccionesCategoriaUseCase:
+    return ConsultarRestriccionesCategoriaUseCase(restricciones, valores)
