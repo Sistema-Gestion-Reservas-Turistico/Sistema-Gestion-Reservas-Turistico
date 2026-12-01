@@ -22,6 +22,11 @@ class DestinoRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def listar_activos(self) -> list[Destino]:
+        """Destinos activos (HU-18); los inactivos no se muestran al cliente."""
+        raise NotImplementedError
+
+    @abstractmethod
     def listar_activos_con_coordenadas(self) -> list[Destino]:
         """Destinos activos con latitud y longitud registradas (HU-12)."""
         raise NotImplementedError
