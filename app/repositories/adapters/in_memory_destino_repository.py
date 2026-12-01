@@ -43,6 +43,10 @@ class InMemoryDestinoRepository(DestinoRepository):
             self._destinos[destino.id_destino] = destino
             return destino
 
+    def listar_activos(self) -> list[Destino]:
+        with self._lock:
+            return [destino for destino in self._destinos.values() if destino.activo]
+
     def listar_activos_con_coordenadas(self) -> list[Destino]:
         with self._lock:
             return [

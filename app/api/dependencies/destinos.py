@@ -8,6 +8,9 @@ from app.repositories.adapters.google_maps_mapa_destino import (
     GoogleMapsMapaDestino,
     MapaDestinoLocal,
 )
+from app.services.use_cases.consultar_destinos_por_tipo import (
+    ConsultarDestinosPorTipoUseCase,
+)
 from app.services.use_cases.consultar_mapa_destino import ConsultarMapaDestinoUseCase
 from app.repositories.adapters.in_memory_destino_repository import (
     InMemoryDestinoRepository,
@@ -157,3 +160,11 @@ def obtener_caso_consultar_mapa_destino(
     mapas: ProveedorMapaDestino = Depends(obtener_proveedor_mapa_destino),
 ) -> ConsultarMapaDestinoUseCase:
     return ConsultarMapaDestinoUseCase(destinos, mapas)
+
+
+def obtener_caso_consultar_destinos_por_tipo(
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ConsultarDestinosPorTipoUseCase:
+    return ConsultarDestinosPorTipoUseCase(destinos, territorios, valores)
