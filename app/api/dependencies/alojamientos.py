@@ -12,6 +12,18 @@ from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepo
 from app.repositories.adapters.in_memory_alojamiento_repository import (
     InMemoryAlojamientoRepository,
 )
+from app.api.dependencies.categorias_parametros import (
+    obtener_repositorio_categoria_parametro,
+)
+from app.services.use_cases.cargar_alojamientos_demostracion import (
+    CargarAlojamientosDemostracion,
+)
+from app.services.use_cases.cargar_parametros_servicios_alojamiento import (
+    CargarParametrosServiciosAlojamiento,
+)
+from app.services.use_cases.consultar_servicios_alojamiento import (
+    ConsultarServiciosAlojamientoUseCase,
+)
 from app.services.use_cases.gestionar_alojamiento import (
     ActualizarAlojamientoUseCase,
     RegistrarAlojamientoUseCase,
@@ -37,3 +49,23 @@ def obtener_caso_actualizar_alojamiento(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ActualizarAlojamientoUseCase:
     return ActualizarAlojamientoUseCase(alojamientos, territorios, valores)
+
+
+def obtener_caso_consultar_servicios_alojamiento(
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ConsultarServiciosAlojamientoUseCase:
+    return ConsultarServiciosAlojamientoUseCase(alojamientos, valores)
+
+
+def obtener_caso_cargar_parametros_servicios_alojamiento() -> (
+    CargarParametrosServiciosAlojamiento
+):
+    return CargarParametrosServiciosAlojamiento(
+        obtener_repositorio_categoria_parametro(),
+        obtener_repositorio_valores_categoria(),
+    )
+
+
+def obtener_caso_cargar_alojamientos_demostracion() -> CargarAlojamientosDemostracion:
+    return CargarAlojamientosDemostracion(obtener_repositorio_alojamientos())

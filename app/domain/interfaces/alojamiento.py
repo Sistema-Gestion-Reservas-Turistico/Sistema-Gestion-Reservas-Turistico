@@ -24,3 +24,11 @@ class AlojamientoRepository(ABC):
     @abstractmethod
     def obtener_por_id(self, id_alojamiento: int) -> Alojamiento | None:
         raise NotImplementedError
+
+    def crear_si_no_existe(self, alojamiento: Alojamiento) -> Alojamiento:
+        """Guarda con el id dado si está libre (datos de demostración).
+
+        No es abstracto para no obligar a implementarlo a los adaptadores
+        que no siembran datos.
+        """
+        raise NotImplementedError

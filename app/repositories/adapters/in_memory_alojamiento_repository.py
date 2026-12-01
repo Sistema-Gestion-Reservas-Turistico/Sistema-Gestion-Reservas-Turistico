@@ -20,10 +20,17 @@ class InMemoryAlojamientoRepository(AlojamientoRepository):
             # Verificar y guardar bajo el mismo lock evita duplicados por
             # solicitudes simultáneas (como un índice único en BD).
             self._verificar_unico(alojamiento)
+            # Se saltan los ids ocupados por alojamientos de demostración (27, 28).
+            while self._siguiente_id in self._alojamientos:
+                self._siguiente_id += 1
             creado = replace(alojamiento, id_alojamiento=self._siguiente_id)
             self._alojamientos[creado.id_alojamiento] = creado
             self._siguiente_id += 1
             return creado
+
+    def crear_si_no_existe(self, alojamiento: Alojamiento) -> Alojamiento:
+        with self._lock:
+            return self._alojamientos.setdefault(alojamiento.id_alojamiento, alojamiento)
 
     def actualizar(self, alojamiento: Alojamiento) -> Alojamiento:
         with self._lock:
