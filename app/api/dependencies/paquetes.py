@@ -50,6 +50,9 @@ from app.repositories.adapters.in_memory_tarifa_transporte_repository import (
 from app.repositories.adapters.in_memory_vinculo_transporte_repository import (
     InMemoryVinculoTransporteRepository,
 )
+from app.services.use_cases.consultar_distintivos_paquete import (
+    ConsultarDistintivosPaqueteUseCase,
+)
 from app.services.use_cases.consultar_recomendaciones_paquete import (
     ConsultarRecomendacionesPaqueteUseCase,
 )
@@ -232,3 +235,11 @@ def obtener_caso_consultar_recomendaciones(
     paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
 ) -> ConsultarRecomendacionesPaqueteUseCase:
     return ConsultarRecomendacionesPaqueteUseCase(paquetes)
+
+
+def obtener_caso_consultar_distintivos(
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
+    destinos: DestinoRepository = Depends(obtener_repositorio_destinos),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ConsultarDistintivosPaqueteUseCase:
+    return ConsultarDistintivosPaqueteUseCase(paquetes, destinos, valores)
