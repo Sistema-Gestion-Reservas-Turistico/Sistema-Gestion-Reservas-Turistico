@@ -32,6 +32,14 @@ _PARAMETROS_INICIALES = (
                 orden=1,
                 es_sistema=False,
             ),
+            # HU-57: método de los ejemplos de la historia.
+            ValorParametroPagoCreate(
+                codigo="PSE",
+                nombre="PSE",
+                descripcion="Pagos Seguros en Línea (débito desde cuenta bancaria)",
+                orden=2,
+                es_sistema=False,
+            ),
         ),
     ),
     (
