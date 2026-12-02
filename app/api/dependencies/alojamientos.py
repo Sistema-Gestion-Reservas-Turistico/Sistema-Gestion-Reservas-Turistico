@@ -15,6 +15,7 @@ from app.repositories.adapters.in_memory_alojamiento_repository import (
 from app.api.dependencies.categorias_parametros import (
     obtener_repositorio_categoria_parametro,
 )
+from app.services.use_cases.consultar_ficha_alojamiento import ConsultarFichaAlojamientoUseCase
 from app.services.use_cases.cargar_alojamientos_demostracion import (
     CargarAlojamientosDemostracion,
 )
@@ -79,3 +80,11 @@ def obtener_caso_listar_alojamientos(
     territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
 ) -> ConsultarListadoAlojamientosUseCase:
     return ConsultarListadoAlojamientosUseCase(alojamientos, territorios)
+
+
+def obtener_caso_consultar_ficha_alojamiento(
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+) -> ConsultarFichaAlojamientoUseCase:
+    """HU-33."""
+    return ConsultarFichaAlojamientoUseCase(alojamientos, territorios)
