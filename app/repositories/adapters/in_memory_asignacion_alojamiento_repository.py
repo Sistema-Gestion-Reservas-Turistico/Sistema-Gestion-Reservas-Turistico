@@ -34,6 +34,26 @@ class InMemoryAsignacionAlojamientoRepository(AsignacionAlojamientoRepository):
             self._siguiente_id += 1
             return creada
 
+    def actualizar(
+        self, asignacion: AsignacionAlojamiento, habitaciones_del_tipo: int | None
+    ) -> AsignacionAlojamiento:
+        with self._lock:
+            if habitaciones_del_tipo is not None:
+                ocupadas = habitaciones_ocupadas(
+                    [
+                        a for a in self._asignaciones.values()
+                        if a.id_alojamiento == asignacion.id_alojamiento
+                        and a.id_asignacion != asignacion.id_asignacion
+                    ],
+                    asignacion.tipo_habitacion,
+                    asignacion.fecha_ingreso,
+                    asignacion.fecha_salida,
+                )
+                if ocupadas + asignacion.cantidad_habitaciones > habitaciones_del_tipo:
+                    raise HabitacionesNoDisponiblesError()
+            self._asignaciones[asignacion.id_asignacion] = asignacion
+            return asignacion
+
     def listar_por_alojamiento(self, id_alojamiento: int) -> list[AsignacionAlojamiento]:
         with self._lock:
             return [a for a in self._asignaciones.values() if a.id_alojamiento == id_alojamiento]

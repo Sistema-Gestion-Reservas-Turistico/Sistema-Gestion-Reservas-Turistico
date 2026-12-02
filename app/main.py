@@ -1,10 +1,16 @@
 """Punto de entrada: crea la app FastAPI y registra los routers."""
 
+import asyncio
+import contextlib
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.dependencies.abordaje import obtener_caso_cargar_vinculos_demostracion
+from app.api.dependencies.ajustes_alojamiento import obtener_caso_cargar_asignaciones_demostracion
+from app.api.dependencies.alimentacion import obtener_caso_cargar_alimentacion_demostracion
 from app.api.dependencies.alojamientos import (
     obtener_caso_cargar_alojamientos_demostracion,
     obtener_caso_cargar_parametros_servicios_alojamiento,
@@ -24,12 +30,22 @@ from app.api.dependencies.parametros_transporte import (
     obtener_caso_cargar_parametros_transporte,
 )
 from app.api.dependencies.reservas import obtener_caso_cargar_reservas_demostracion
-from app.api.dependencies.transporte_rutas import obtener_caso_cargar_rutas_transporte
+from app.api.dependencies.transporte_rutas import (
+    obtener_caso_cargar_rutas_transporte,
+    obtener_caso_enviar_alertas_vencimiento,
+)
+from app.config import HORAS_ENTRE_ALERTAS_DOCUMENTOS
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
+from app.api.routers.alimentacion_menu_api import router as alimentacion_menu_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
+from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
 from app.api.routers.alojamientos_catalogo_api import router as alojamientos_catalogo_router
+from app.api.routers.alojamientos_listado_api import router as alojamientos_listado_router
+from app.api.routers.alojamientos_habitaciones_api import (
+    router as alojamientos_habitaciones_router,
+)
 from app.api.routers.auth_api import router as auth_router
 from app.api.routers.categorias_parametros_api import (
     router as categorias_parametros_router,
@@ -53,6 +69,7 @@ from app.api.routers.parametros_alojamiento_alimentacion_api import (
     router as alojamiento_alimentacion_router,
 )
 from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
+from app.api.routers.paquetes_alimentacion_api import router as paquetes_alimentacion_router
 from app.api.routers.paquetes_alojamiento_api import router as paquetes_alojamiento_router
 from app.api.routers.paquetes_catalogo_api import router as paquetes_catalogo_router
 from app.api.routers.paquetes_distintivos_api import router as paquetes_distintivos_router
@@ -61,6 +78,7 @@ from app.api.routers.paquetes_recomendaciones_api import (
     router as paquetes_recomendaciones_router,
 )
 from app.api.routers.paquetes_publicacion_api import router as paquetes_publicacion_router
+from app.api.routers.paquetes_tarifas_api import router as paquetes_tarifas_router
 from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
@@ -72,7 +90,11 @@ from app.api.routers.transporte_asignaciones_api import (
 from app.api.routers.transporte_rutas_admin_api import (
     router as transporte_rutas_admin_router,
 )
+from app.api.routers.transporte_abordaje_api import router as transporte_abordaje_router
+from app.api.routers.transporte_leyenda_api import router as transporte_leyenda_router
+from app.api.routers.transporte_paradas_api import router as transporte_paradas_router
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
+from app.api.routers.transporte_documentos_api import router as transporte_documentos_router
 from app.api.routers.transporte_vehiculos_conductor_api import (
     router as transporte_vehiculos_conductor_router,
 )
@@ -96,12 +118,30 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_destinos_geograficos().ejecutar()
     obtener_caso_cargar_parametros_paquetes().ejecutar()
     obtener_caso_cargar_paquetes_demostracion().ejecutar()
+    obtener_caso_cargar_alimentacion_demostracion().ejecutar()
     obtener_caso_cargar_restricciones_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
+    obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
+    obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
+    # HU-24 / TEC-08: alertas de vencimiento de documentos de vehículos.
+    tarea_alertas = asyncio.create_task(_programar_alertas_documentos())
     yield
+    tarea_alertas.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await tarea_alertas
+
+
+async def _programar_alertas_documentos() -> None:
+    """Revisa los documentos cada HORAS_ENTRE_ALERTAS_DOCUMENTOS horas."""
+    while True:
+        await asyncio.sleep(HORAS_ENTRE_ALERTAS_DOCUMENTOS * 3600)
+        try:
+            obtener_caso_enviar_alertas_vencimiento().ejecutar()
+        except Exception:  # la tarea no debe detenerse por una falla puntual
+            logging.getLogger(__name__).exception("Falló la tarea de alertas de documentos")
 
 
 app = FastAPI(title="Sistema de Gestión de Reservas Turístico", lifespan=lifespan)
@@ -135,17 +175,27 @@ app.include_router(paquetes_distintivos_router)
 app.include_router(paquetes_restricciones_router)
 app.include_router(paquetes_transporte_router)
 app.include_router(paquetes_alojamiento_router)
+app.include_router(paquetes_alimentacion_router)
+app.include_router(paquetes_tarifas_router)
 app.include_router(paquetes_publicacion_router)
 # Alojamientos
+app.include_router(alimentacion_menu_router)
 app.include_router(alojamientos_admin_router)
+app.include_router(alojamientos_ajustes_router)
+app.include_router(alojamientos_listado_router)
 app.include_router(alojamientos_catalogo_router)
+app.include_router(alojamientos_habitaciones_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
 app.include_router(transporte_vehiculos_estado_router)
 app.include_router(transporte_vehiculos_conductor_router)
+app.include_router(transporte_documentos_router)
 app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
+app.include_router(transporte_paradas_router)
+app.include_router(transporte_leyenda_router)
+app.include_router(transporte_abordaje_router)
 # Sistema
 app.include_router(reservas_metodo_pago_router)
 

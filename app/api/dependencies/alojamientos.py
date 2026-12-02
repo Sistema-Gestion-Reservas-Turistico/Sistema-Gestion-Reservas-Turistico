@@ -21,6 +21,9 @@ from app.services.use_cases.cargar_alojamientos_demostracion import (
 from app.services.use_cases.cargar_parametros_servicios_alojamiento import (
     CargarParametrosServiciosAlojamiento,
 )
+from app.services.use_cases.consultar_listado_alojamientos import (
+    ConsultarListadoAlojamientosUseCase,
+)
 from app.services.use_cases.consultar_servicios_alojamiento import (
     ConsultarServiciosAlojamientoUseCase,
 )
@@ -69,3 +72,10 @@ def obtener_caso_cargar_parametros_servicios_alojamiento() -> (
 
 def obtener_caso_cargar_alojamientos_demostracion() -> CargarAlojamientosDemostracion:
     return CargarAlojamientosDemostracion(obtener_repositorio_alojamientos())
+
+
+def obtener_caso_listar_alojamientos(
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+) -> ConsultarListadoAlojamientosUseCase:
+    return ConsultarListadoAlojamientosUseCase(alojamientos, territorios)

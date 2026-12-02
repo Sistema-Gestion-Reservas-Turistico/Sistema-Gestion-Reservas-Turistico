@@ -182,6 +182,15 @@ _MENSAJES_TIPO_PAQUETE = {
     "categoria": "La categoría debe ser texto",
     "nivel_exigencia": "El nivel de exigencia debe ser texto",
     "condiciones": "Las condiciones deben ser texto",
+    # Plan de alimentación (HU-49).
+    "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
+    "tipo_alimentacion": "El tipo de alimentación debe ser texto",
+    "dias": "Los días del plan de alimentación deben ser un entero mayor a 0",
+    # Tarifas del paquete (NEW-07).
+    "costo_transporte": "Los costos deben ser números mayores o iguales a 0",
+    "costo_alojamiento": "Los costos deben ser números mayores o iguales a 0",
+    "costo_alimentacion": "Los costos deben ser números mayores o iguales a 0",
+    "moneda": "La moneda debe ser COP",
     # Recomendaciones (HU-53), opcionales al estructurar el paquete.
     "recomendaciones": "Las recomendaciones deben ser una lista de objetos con tipo y descripcion",
     "tipo": "El tipo de recomendación debe ser texto",
@@ -223,6 +232,11 @@ _MENSAJES_TIPO_ALOJAMIENTO = {
     "cantidad": "La cantidad de habitaciones debe ser un entero mayor a 0",
     "capacidad_personas": "La capacidad de personas debe ser un entero mayor a 0",
     "precio_noche": "El precio por noche debe ser un número mayor a 0",
+    # Ajustes del alojamiento del paquete (HU-40).
+    "id_paquete": "El identificador del paquete debe ser un entero positivo",
+    "tipo_ajuste": "El tipo de ajuste debe ser CAMBIO, TRASLADO o CANCELACION",
+    "id_alojamiento_nuevo": "El identificador del alojamiento nuevo debe ser un entero positivo",
+    "motivo": "El motivo debe ser texto",
 }
 
 
@@ -247,6 +261,15 @@ _MENSAJES_TIPO_CONDUCTOR = {
 def _es_ruta_conductor_vehiculo(ruta: str) -> bool:
     """PUT /api/v1/transporte/vehiculos/{id_vehiculo}/conductor (HU-22)."""
     return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/conductor")
+
+
+_MENSAJES_TIPO_DOCUMENTO_VEHICULO = {
+    "tipo_documento": "El tipo de documento debe ser SOAT, REVISION_TECNICOMECANICA o SEGURO",
+    "numero_documento": "El número del documento debe ser texto",
+    "fecha_expedicion": "La fecha_expedicion debe tener el formato YYYY-MM-DD",
+    "fecha_vencimiento": "La fecha_vencimiento debe tener el formato YYYY-MM-DD",
+    "archivo_url": "El archivo_url debe ser una URL http o https válida",
+}
 
 
 _MENSAJES_TIPO_METODO_PAGO = {
@@ -353,6 +376,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta.startswith("/api/v1/reservas/") and ruta.endswith("/metodo-pago"),
         _validacion_por_campo(_MENSAJES_TIPO_METODO_PAGO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/documentos"),
+        _validacion_por_campo(_MENSAJES_TIPO_DOCUMENTO_VEHICULO),
     ),
     (_es_ruta_conductor_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_CONDUCTOR)),
     (_es_ruta_estado_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_ESTADO_VEHICULO)),

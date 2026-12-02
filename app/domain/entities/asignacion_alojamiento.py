@@ -3,6 +3,10 @@ from datetime import date, timedelta
 
 
 ESTADO_ASIGNACION_ASIGNADO = "ASIGNADO"
+# HU-40: tras un cambio o traslado sigue ocupando habitaciones; cancelada, no.
+ESTADO_ASIGNACION_AJUSTADA = "AJUSTADA"
+ESTADO_ASIGNACION_CANCELADA = "CANCELADA"
+_ESTADOS_VIGENTES = (ESTADO_ASIGNACION_ASIGNADO, ESTADO_ASIGNACION_AJUSTADA)
 
 
 def calcular_noches(fecha_ingreso: date, fecha_salida: date) -> int:
@@ -29,7 +33,7 @@ class AsignacionAlojamiento:
 
     @property
     def vigente(self) -> bool:
-        return self.estado_asignacion == ESTADO_ASIGNACION_ASIGNADO
+        return self.estado_asignacion in _ESTADOS_VIGENTES
 
     def ocupa_noche(self, noche: date) -> bool:
         """True si la noche que empieza en ``noche`` está reservada.

@@ -54,6 +54,18 @@ from app.domain.interfaces.restricciones_categoria import RestriccionesCategoria
 from app.repositories.adapters.in_memory_restricciones_categoria_repository import (
     InMemoryRestriccionesCategoriaRepository,
 )
+from app.domain.interfaces.tarifas_paquete import (
+    PlanAlimentacionRepository,
+    TarifasPaqueteRepository,
+)
+from app.repositories.adapters.in_memory_tarifas_paquete_repository import (
+    InMemoryPlanAlimentacionRepository,
+    InMemoryTarifasPaqueteRepository,
+)
+from app.api.dependencies.transporte_rutas import obtener_repositorio_documentos_vehiculo
+from app.domain.interfaces.documento_vehiculo import DocumentoVehiculoRepository
+from app.services.use_cases.consultar_avisos_destino import hoy_en_colombia
+from app.services.use_cases.registrar_tarifas_paquete import RegistrarTarifasPaqueteUseCase
 from app.services.use_cases.cargar_restricciones_demostracion import (
     CargarRestriccionesDemostracion,
 )
@@ -139,9 +151,10 @@ def obtener_disponibilidad_vehiculo(
         obtener_repositorio_vinculos_transporte
     ),
     vehiculos: VehiculoRepository = Depends(obtener_repositorio_vehiculos),
+    documentos: DocumentoVehiculoRepository = Depends(obtener_repositorio_documentos_vehiculo),
 ) -> DisponibilidadVehiculoService:
     """API_INT_DispoVehiculo (se reemplaza en las pruebas)."""
-    return DisponibilidadVehiculoInterna(vinculos, vehiculos)
+    return DisponibilidadVehiculoInterna(vinculos, vehiculos, documentos, hoy_en_colombia)
 
 
 def obtener_caso_vincular_transporte(
@@ -220,6 +233,19 @@ def obtener_tasa_impuesto_paquetes():
     return TASA_IMPUESTO_PAQUETES
 
 
+# ── NEW-07: tarifas del paquete (las usa también HU-50) ─────────────────
+
+
+@lru_cache
+def obtener_repositorio_tarifas_paquete() -> InMemoryTarifasPaqueteRepository:
+    return InMemoryTarifasPaqueteRepository()
+
+
+@lru_cache
+def obtener_repositorio_planes_alimentacion() -> InMemoryPlanAlimentacionRepository:
+    return InMemoryPlanAlimentacionRepository()
+
+
 def obtener_caso_publicar_paquete(
     paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
     vinculos: VinculoTransporteRepository = Depends(
@@ -231,9 +257,10 @@ def obtener_caso_publicar_paquete(
     alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
     tarifas: TarifaTransporteRepository = Depends(obtener_repositorio_tarifas_transporte),
     tasa=Depends(obtener_tasa_impuesto_paquetes),
+    tarifas_paquete: TarifasPaqueteRepository = Depends(obtener_repositorio_tarifas_paquete),
 ) -> PublicarPaqueteUseCase:
     return PublicarPaqueteUseCase(
-        paquetes, vinculos, asignaciones, alojamientos, tarifas, tasa
+        paquetes, vinculos, asignaciones, alojamientos, tarifas, tasa, tarifas_paquete
     )
 
 
@@ -269,3 +296,15 @@ def obtener_caso_consultar_restricciones(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ConsultarRestriccionesCategoriaUseCase:
     return ConsultarRestriccionesCategoriaUseCase(restricciones, valores)
+
+
+def obtener_caso_registrar_tarifas(
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
+    vinculos: VinculoTransporteRepository = Depends(obtener_repositorio_vinculos_transporte),
+    asignaciones: AsignacionAlojamientoRepository = Depends(
+        obtener_repositorio_asignaciones_alojamiento
+    ),
+    planes: PlanAlimentacionRepository = Depends(obtener_repositorio_planes_alimentacion),
+    tarifas: TarifasPaqueteRepository = Depends(obtener_repositorio_tarifas_paquete),
+) -> RegistrarTarifasPaqueteUseCase:
+    return RegistrarTarifasPaqueteUseCase(paquetes, vinculos, asignaciones, planes, tarifas)

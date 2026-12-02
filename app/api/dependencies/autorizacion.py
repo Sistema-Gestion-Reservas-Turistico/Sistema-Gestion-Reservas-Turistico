@@ -64,20 +64,28 @@ class AccesoDenegadoError(HTTPException):
         super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=mensaje)
 
 
-def requerir_conductor_jwt(mensaje_403: str) -> Callable[..., int]:
-    """API_INT_ValidarRol para conductores con el 403 propio de cada endpoint.
+ROL_CONDUCTOR = "Conductor"
+ROL_GUIA = "Guía"
 
-    La dependencia devuelta entrega el id del conductor autenticado.
+
+def requerir_rol_jwt(rol_requerido: str, mensaje_403: str) -> Callable[..., int]:
+    """API_INT_ValidarRol con el 403 propio de cada endpoint.
+
+    La dependencia devuelta entrega el id del usuario autenticado.
     """
 
     def autorizar(request: Request, claims: dict = Depends(autenticar_jwt)) -> int:
         rol = claims["rol"]
         request.state.rol = rol
-        if rol != "Conductor":
+        if rol != rol_requerido:
             raise AccesoDenegadoError(mensaje_403)
         return int(claims["sub"])
 
     return autorizar
+
+
+def requerir_conductor_jwt(mensaje_403: str) -> Callable[..., int]:
+    return requerir_rol_jwt(ROL_CONDUCTOR, mensaje_403)
 
 
 # HU-26: mapa de la ruta.
@@ -88,4 +96,9 @@ autorizar_conductor_jwt = requerir_conductor_jwt(
 # HU-23: estado operativo del vehículo.
 autorizar_conductor_vehiculo_jwt = requerir_conductor_jwt(
     "Solo un usuario con rol Conductor puede cambiar el estado del vehículo"
+)
+
+# HU-27: paradas de la ruta.
+autorizar_guia_jwt = requerir_rol_jwt(
+    ROL_GUIA, "Solo un usuario con rol Guía puede consultar las paradas de la ruta"
 )

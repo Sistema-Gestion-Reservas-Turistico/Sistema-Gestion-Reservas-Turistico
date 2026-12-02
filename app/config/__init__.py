@@ -23,6 +23,11 @@ except InvalidOperation as error:
 # API_GoogleMaps (TEC-05). Sin llave se usa un estimador local de rutas.
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
 SEGUNDOS_TIMEOUT_GOOGLE_MAPS = float(os.getenv("SEGUNDOS_TIMEOUT_GOOGLE_MAPS", "5"))
+# HU-24: días de anticipación para POR_VENCER y para la alerta por correo, y
+# cada cuántas horas corre la tarea de alertas (TEC-08). Pendiente moverlos a
+# parámetros.
+DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS = int(os.getenv("DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS", "30"))
+HORAS_ENTRE_ALERTAS_DOCUMENTOS = float(os.getenv("HORAS_ENTRE_ALERTAS_DOCUMENTOS", "24"))
 MINUTOS_EXPIRACION_TOKEN = int(
     os.getenv(
         "MINUTOS_EXPIRACION_TOKEN",

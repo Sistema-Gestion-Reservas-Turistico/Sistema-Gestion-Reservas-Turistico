@@ -28,6 +28,10 @@ class InMemoryAlojamientoRepository(AlojamientoRepository):
             self._siguiente_id += 1
             return creado
 
+    def listar_activos(self) -> list[Alojamiento]:
+        with self._lock:
+            return [a for a in self._alojamientos.values() if a.visible_en_catalogo]
+
     def crear_si_no_existe(self, alojamiento: Alojamiento) -> Alojamiento:
         with self._lock:
             return self._alojamientos.setdefault(alojamiento.id_alojamiento, alojamiento)

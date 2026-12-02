@@ -118,8 +118,8 @@ def test_caso3_estructura_exacta_de_la_respuesta(cliente: TestClient) -> None:
 
 
 def test_no_choca_con_las_rutas_de_demostracion(cliente: TestClient) -> None:
-    # Las rutas 44 y 45 sembradas (HU-26) no tienen destino.
-    assert registrar(cliente).json()["data"]["id_ruta"] == 46
+    # Las rutas sembradas 44, 45 (HU-26) y 50 (HU-27) no tienen destino.
+    assert registrar(cliente).json()["data"]["id_ruta"] == 51
 
 
 # ── Caso 2: ruta duplicada ──────────────────────────────────────────────
