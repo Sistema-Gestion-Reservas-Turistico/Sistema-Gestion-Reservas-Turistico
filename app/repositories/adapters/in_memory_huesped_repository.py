@@ -98,6 +98,19 @@ class InMemoryHuespedRepository(HuespedRepository):
             self._habitaciones[id_habitacion] = actualizada
             return actualizada, True
 
+    def habitaciones_con_huespedes(
+        self, ids_habitacion: Iterable[int]
+    ) -> list[tuple[Habitacion, list[Huesped]]]:
+        with self._lock:
+            return [
+                (
+                    self._habitaciones[id_habitacion],
+                    [h for h in self._huespedes.values() if h.id_habitacion == id_habitacion],
+                )
+                for id_habitacion in ids_habitacion
+                if id_habitacion in self._habitaciones
+            ]
+
     def crear_habitacion_si_no_existe(self, habitacion: Habitacion) -> None:
         with self._lock:
             self._habitaciones.setdefault(habitacion.id_habitacion, habitacion)

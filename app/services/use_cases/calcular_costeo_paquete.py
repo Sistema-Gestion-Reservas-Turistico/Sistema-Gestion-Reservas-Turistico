@@ -1,0 +1,114 @@
+"""Costeo de un paquete (HU-50). Lo usan la publicación (HU-50) y
+API_INT_CosteoTotal (HU-58 y HU-59), así los tres muestran el mismo valor.
+
+Si el paquete tiene tarifas registradas en NEW-07, se usan esas. Si no, se
+calculan con las tarifas de referencia: valor por día del vehículo y precio
+por noche del alojamiento.
+"""
+
+from decimal import Decimal
+
+from app.domain.entities.costeo_paquete import (
+    COMPONENTE_ALOJAMIENTO,
+    COMPONENTE_TRANSPORTE,
+    CosteoPaquete,
+    redondear_monto,
+)
+from app.domain.entities.paquete_turistico import PaqueteTuristico, calcular_duracion_dias
+from app.domain.exceptions.publicacion_paquete import ComponentesFaltantesError, TarifasFaltantesError
+from app.domain.interfaces.alojamiento import AlojamientoRepository
+from app.domain.interfaces.asignacion_alojamiento import AsignacionAlojamientoRepository
+from app.domain.interfaces.tarifas import TarifaTransporteRepository
+from app.domain.interfaces.tarifas_paquete import TarifasPaqueteRepository
+from app.domain.interfaces.vinculo_transporte import VinculoTransporteRepository
+
+
+class CalculadoraCosteoPaquete:
+    def __init__(
+        self,
+        vinculos: VinculoTransporteRepository,
+        asignaciones: AsignacionAlojamientoRepository,
+        alojamientos: AlojamientoRepository,
+        tarifas_transporte: TarifaTransporteRepository,
+        tasa_impuestos: Decimal,
+        tarifas_paquete: TarifasPaqueteRepository | None = None,
+    ) -> None:
+        self._vinculos = vinculos
+        self._asignaciones = asignaciones
+        self._alojamientos = alojamientos
+        self._tarifas_transporte = tarifas_transporte
+        self._tasa_impuestos = tasa_impuestos
+        self._tarifas_paquete = tarifas_paquete
+
+    def costear(self, paquete: PaqueteTuristico) -> CosteoPaquete:
+        """Lanza ``ComponentesFaltantesError`` o ``TarifasFaltantesError``."""
+        vinculos = [v for v in self._vinculos.listar_por_paquete(paquete.id_paquete) if v.vigente]
+        asignaciones = [
+            a for a in self._asignaciones.listar_por_paquete(paquete.id_paquete) if a.vigente
+        ]
+
+        faltantes = []
+        if not vinculos:
+            faltantes.append(COMPONENTE_TRANSPORTE)
+        if not asignaciones:
+            faltantes.append(COMPONENTE_ALOJAMIENTO)
+        if faltantes:
+            raise ComponentesFaltantesError(faltantes)
+
+        # NEW-07: tarifas registradas por el administrador para este paquete.
+        registradas = (
+            self._tarifas_paquete.obtener(paquete.id_paquete)
+            if self._tarifas_paquete is not None
+            else None
+        )
+        if registradas is not None:
+            return CosteoPaquete(
+                costo_transporte=redondear_monto(registradas.costo_transporte),
+                costo_alojamiento=redondear_monto(registradas.costo_alojamiento),
+                costo_alimentacion=redondear_monto(registradas.costo_alimentacion),
+                tasa_impuestos=self._tasa_impuestos,
+            )
+
+        sin_tarifa = []
+        costo_transporte = Decimal("0")
+        for vinculo in vinculos:
+            tarifa_dia = self._tarifas_transporte.obtener_tarifa_dia(vinculo.id_vehiculo)
+            if tarifa_dia is None:
+                sin_tarifa.append(COMPONENTE_TRANSPORTE)
+                break
+            dias = calcular_duracion_dias(vinculo.fecha_inicio, vinculo.fecha_fin)
+            costo_transporte += tarifa_dia * dias
+
+        costo_alojamiento = Decimal("0")
+        for asignacion in asignaciones:
+            precio_noche = self._precio_noche(asignacion.id_alojamiento, asignacion.tipo_habitacion)
+            if precio_noche is None:
+                sin_tarifa.append(COMPONENTE_ALOJAMIENTO)
+                break
+            costo_alojamiento += (
+                precio_noche * asignacion.cantidad_habitaciones * asignacion.noches
+            )
+        if sin_tarifa:
+            raise TarifasFaltantesError(sin_tarifa)
+
+        return CosteoPaquete(
+            costo_transporte=redondear_monto(costo_transporte),
+            costo_alojamiento=redondear_monto(costo_alojamiento),
+            # La alimentación (HU-49) es opcional; sin tarifas NEW-07 cuenta 0.
+            costo_alimentacion=Decimal("0.00"),
+            tasa_impuestos=self._tasa_impuestos,
+        )
+
+    def _precio_noche(self, id_alojamiento: int, tipo_habitacion: str) -> Decimal | None:
+        """Tarifa del alojamiento: el precio_noche registrado en NEW-02."""
+        alojamiento = self._alojamientos.obtener_por_id(id_alojamiento)
+        if alojamiento is None:
+            return None
+        return next(
+            (
+                Decimal(str(h.precio_noche))
+                for h in alojamiento.habitaciones
+                if h.tipo_habitacion == tipo_habitacion
+            ),
+            None,
+        )

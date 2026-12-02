@@ -32,8 +32,15 @@ from app.api.dependencies.parametros_pagos import obtener_caso_cargar_parametros
 from app.api.dependencies.parametros_transporte import (
     obtener_caso_cargar_parametros_transporte,
 )
-from app.api.dependencies.huespedes import obtener_caso_cargar_huespedes_demostracion
+from app.api.dependencies.huespedes import (
+    obtener_caso_cargar_huespedes_demostracion,
+    obtener_caso_cargar_tours_demostracion,
+)
 from app.api.dependencies.personal_operativo import obtener_caso_cargar_personal_demostracion
+from app.api.dependencies.pagos import (
+    obtener_caso_cargar_pagos_demostracion,
+    obtener_caso_cargar_tarifas_paquete_demostracion,
+)
 from app.api.dependencies.reservas import obtener_caso_cargar_reservas_demostracion
 from app.api.dependencies.transporte_rutas import (
     obtener_caso_cargar_rutas_transporte,
@@ -53,6 +60,7 @@ from app.api.routers.alojamiento_habitaciones_estado_api import (
     router as alojamiento_habitaciones_estado_router,
 )
 from app.api.routers.alojamiento_huespedes_api import router as alojamiento_huespedes_router
+from app.api.routers.alojamiento_tours_api import router as alojamiento_tours_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_ficha_api import router as alojamientos_ficha_router
 from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
@@ -97,7 +105,9 @@ from app.api.routers.paquetes_tarifas_api import router as paquetes_tarifas_rout
 from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
+from app.api.routers.pagos_api import router as pagos_router
 from app.api.routers.reservas_api import router as reservas_router
+from app.api.routers.reservas_resumen_cobro_api import router as reservas_resumen_cobro_router
 from app.api.routers.reservas_metodo_pago_api import router as reservas_metodo_pago_router
 from app.api.routers.sistema_api import router as sistema_router
 from app.api.routers.transporte_asignaciones_api import (
@@ -144,9 +154,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_huespedes_demostracion().ejecutar()
+    obtener_caso_cargar_tours_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
     obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
+    # Al final: necesitan los vínculos, las asignaciones y las tarifas.
+    obtener_caso_cargar_tarifas_paquete_demostracion().ejecutar()
+    obtener_caso_cargar_pagos_demostracion().ejecutar()
     # Tareas programadas (TEC-08).
     tareas = [
         # HU-24: alertas de vencimiento de documentos de vehículos.
@@ -229,6 +243,7 @@ app.include_router(alojamientos_catalogo_router)
 app.include_router(alojamientos_habitaciones_router)
 app.include_router(alojamientos_ficha_router)
 app.include_router(alojamiento_huespedes_router)
+app.include_router(alojamiento_tours_router)
 app.include_router(alojamiento_habitaciones_estado_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
@@ -245,7 +260,9 @@ app.include_router(transporte_personal_router)
 app.include_router(transporte_abordaje_router)
 # Sistema
 app.include_router(reservas_router)
+app.include_router(reservas_resumen_cobro_router)
 app.include_router(reservas_metodo_pago_router)
+app.include_router(pagos_router)
 
 app.include_router(sistema_router)
 

@@ -16,8 +16,8 @@ class MetodoPagoNoDisponibleError(Exception):
 class ReservaNoEncontradaError(Exception):
     """La reserva no existe o es de otro cliente (404)."""
 
-    def __init__(self) -> None:
-        super().__init__("No existe una reserva con el identificador indicado")
+    def __init__(self, mensaje: str = "No existe una reserva con el identificador indicado") -> None:
+        super().__init__(mensaje)
 
 
 class ReservaNoEditableError(Exception):

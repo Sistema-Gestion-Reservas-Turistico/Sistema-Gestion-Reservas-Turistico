@@ -9,6 +9,7 @@ from app.api.dependencies.alojamientos import obtener_repositorio_alojamientos
 from app.api.dependencies.paquetes import (
     obtener_repositorio_asignaciones_alojamiento,
     obtener_repositorio_paquetes,
+    obtener_repositorio_tarifas_paquete,
     obtener_repositorio_tarifas_transporte,
     obtener_repositorio_vinculos_transporte,
 )
@@ -28,6 +29,7 @@ from app.repositories.adapters.in_memory_paquete_turistico_repository import (
 from app.repositories.adapters.in_memory_tarifa_transporte_repository import (
     InMemoryTarifaTransporteRepository,
 )
+from app.repositories.adapters.in_memory_tarifas_paquete_repository import InMemoryTarifasPaqueteRepository
 from app.repositories.adapters.in_memory_vinculo_transporte_repository import (
     InMemoryVinculoTransporteRepository,
 )
@@ -108,6 +110,8 @@ def repos():
         obtener_repositorio_asignaciones_alojamiento: asignaciones,
         obtener_repositorio_alojamientos: AlojamientosFijos(HOTEL_27),
         obtener_repositorio_tarifas_transporte: tarifas,
+        # Sin tarifas NEW-07: el demo siembra unas para el 301 (HU-59) que aquí no aplican.
+        obtener_repositorio_tarifas_paquete: InMemoryTarifasPaqueteRepository(),
     }
 
 

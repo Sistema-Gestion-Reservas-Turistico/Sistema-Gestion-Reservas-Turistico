@@ -14,7 +14,8 @@ Habitaciones del hotel 27 para HU-38 (7001 viaja con un acompañante):
   cabe el grupo de 7001).
 - 2801 ("101" del hotel 28): LIBRE y LIMPIA, pero de otro alojamiento.
 
-HU-39 cambia el estado de limpieza de estas mismas habitaciones.
+HU-39 cambia el estado de limpieza de estas mismas habitaciones, y HU-36
+muestra la 101 y la 206 como las del tour 801 (7001 viaja con Andrés Gómez).
 
 Es idempotente. Si el guía de prueba no existe, no crea nada.
 """
@@ -51,7 +52,8 @@ class CargarHuespedesDemostracion:
         ):
             self._huespedes.crear_habitacion_si_no_existe(habitacion)
         self._huespedes.crear_si_no_existe(
-            Huesped(7001, "Laura Gómez", id_paquete=301, id_guia=guia.id, id_habitacion=101, personas=2),
+            Huesped(7001, "Laura Gómez", id_paquete=301, id_guia=guia.id, id_habitacion=101,
+                    personas=2, acompanantes=("Andrés Gómez",)),
             [
                 CargoHuesped(4999, 7001, "Lavandería", 20000),
                 CargoHuesped(5000, 7001, "Restaurante", 30000),

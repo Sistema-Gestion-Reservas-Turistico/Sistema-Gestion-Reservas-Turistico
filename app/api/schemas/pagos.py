@@ -1,0 +1,41 @@
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
+
+from app.api.responses import ApiErrorResponse, ApiResponse
+
+
+class ProcesarPagoRequest(BaseModel):
+    """Cuerpo de POST /api/v1/pagos/procesar. El monto no se recibe: lo calcula el backend."""
+
+    model_config = ConfigDict(json_schema_extra={"example": {"id_reserva": 9001, "token_pago": "tok_demo_123"}})
+
+    id_reserva: StrictInt | None = Field(default=None, description="Obligatorio. Reserva PENDIENTE_PAGO del cliente.")
+    token_pago: str | None = Field(default=None, description="Obligatorio. Token generado por la pasarela.")
+
+
+class TransaccionPagoDataSchema(BaseModel):
+    id_transaccion: str
+    id_reserva: int
+    monto: int = Field(description="Calculado con API_INT_CosteoTotal.")
+    moneda: str
+    metodo_pago: str
+    estado: str = Field(description="PENDIENTE, APROBADA o RECHAZADA.")
+    referencia: str
+
+
+class TransaccionPagoResponseSchema(ApiResponse[TransaccionPagoDataSchema]):
+    pass
+
+
+class ResultadoWebhookDataSchema(BaseModel):
+    id_transaccion: str
+    estado_transaccion: str
+    estado_reserva: str
+    codigo_qr: str | None = Field(default=None, description="QR emitido cuando el pago se aprueba.")
+
+
+class ResultadoWebhookResponseSchema(ApiResponse[ResultadoWebhookDataSchema]):
+    pass
+
+
+class ErrorPagoResponseSchema(ApiErrorResponse):
+    pass

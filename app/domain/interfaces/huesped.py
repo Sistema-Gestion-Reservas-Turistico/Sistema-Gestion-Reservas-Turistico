@@ -53,6 +53,17 @@ class HuespedRepository(ABC):
         """
         raise NotImplementedError
 
+    def habitaciones_con_huespedes(
+        self, ids_habitacion: Iterable[int]
+    ) -> list[tuple[Habitacion, list[Huesped]]]:
+        """HU-36: estado actual de cada habitación y quiénes la ocupan.
+
+        Lee todo en un mismo paso, para que un traslado simultáneo (HU-38) no
+        deje a un huésped en dos habitaciones ni en ninguna. Omite los ids que
+        no existen.
+        """
+        raise NotImplementedError
+
     def crear_habitacion_si_no_existe(self, habitacion: Habitacion) -> None:
         """Para datos de demostración y pruebas."""
         raise NotImplementedError
