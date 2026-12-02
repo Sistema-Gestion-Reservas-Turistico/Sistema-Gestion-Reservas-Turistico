@@ -30,6 +30,7 @@ from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_catalogo_api import router as alojamientos_catalogo_router
+from app.api.routers.alojamientos_listado_api import router as alojamientos_listado_router
 from app.api.routers.alojamientos_habitaciones_api import (
     router as alojamientos_habitaciones_router,
 )
@@ -141,6 +142,7 @@ app.include_router(paquetes_alojamiento_router)
 app.include_router(paquetes_publicacion_router)
 # Alojamientos
 app.include_router(alojamientos_admin_router)
+app.include_router(alojamientos_listado_router)
 app.include_router(alojamientos_catalogo_router)
 app.include_router(alojamientos_habitaciones_router)
 # Transporte

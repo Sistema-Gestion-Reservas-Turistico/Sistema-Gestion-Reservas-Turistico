@@ -32,6 +32,7 @@ class CargarAlojamientosDemostracion:
                 ),
                 descripcion="Hotel de demostración en el centro de Armenia.",
                 servicios=("WIFI", "PISCINA", "DESAYUNO"),
+                imagenes=("https://almacenamiento.ejemplo.com/alojamientos/27/principal.jpg",),
             )
         )
         self._alojamientos.crear_si_no_existe(
@@ -42,5 +43,6 @@ class CargarAlojamientosDemostracion:
                 id_municipio=63690,
                 habitaciones=(HabitacionAlojamiento("SENCILLA", 6, 1, 90000.0),),
                 descripcion="Hostal de demostración sin servicios adicionales.",
+                imagenes=("https://almacenamiento.ejemplo.com/alojamientos/28/principal.jpg",),
             )
         )

@@ -25,6 +25,14 @@ class AlojamientoRepository(ABC):
     def obtener_por_id(self, id_alojamiento: int) -> Alojamiento | None:
         raise NotImplementedError
 
+    def listar_activos(self) -> list[Alojamiento]:
+        """Alojamientos visibles en el catálogo (HU-32).
+
+        No es abstracto para no obligar a implementarlo a los adaptadores
+        que no listan (los dobles de prueba de HU-48 y HU-50).
+        """
+        raise NotImplementedError
+
     def crear_si_no_existe(self, alojamiento: Alojamiento) -> Alojamiento:
         """Guarda con el id dado si está libre (datos de demostración).
 
