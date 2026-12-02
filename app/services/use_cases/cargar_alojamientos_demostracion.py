@@ -1,6 +1,7 @@
 """Alojamientos de demostración para HU-34 (ids de los ejemplos de la historia).
 
-- 27 "Hotel Demo del Café" (Armenia): Wi-Fi, piscina y desayuno.
+- 27 "Hotel Demo del Café" (Armenia): Wi-Fi, piscina y desayuno; habitaciones
+  SENCILLA, DOBLE, TRIPLE y FAMILIAR (HU-35).
 - 28 "Hostal Demo Sencillo" (Salento): sin servicios registrados.
 
 Los alojamientos que registre el administrador (NEW-02) siguen numerándose
@@ -22,7 +23,13 @@ class CargarAlojamientosDemostracion:
                 nombre="Hotel Demo del Café",
                 direccion="Carrera 14 # 20-15",
                 id_municipio=63001,
-                habitaciones=(HabitacionAlojamiento("DOBLE", 20, 2, 180000.0),),
+                # HU-35: para 3 personas caben TRIPLE y FAMILIAR.
+                habitaciones=(
+                    HabitacionAlojamiento("SENCILLA", 8, 1, 120000.0),
+                    HabitacionAlojamiento("DOBLE", 20, 2, 180000.0),
+                    HabitacionAlojamiento("TRIPLE", 6, 3, 260000.0),
+                    HabitacionAlojamiento("FAMILIAR", 3, 4, 320000.0),
+                ),
                 descripcion="Hotel de demostración en el centro de Armenia.",
                 servicios=("WIFI", "PISCINA", "DESAYUNO"),
             )
