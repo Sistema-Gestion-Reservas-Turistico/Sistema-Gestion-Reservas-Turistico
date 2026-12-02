@@ -73,6 +73,9 @@ from app.api.routers.transporte_rutas_admin_api import (
     router as transporte_rutas_admin_router,
 )
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
+from app.api.routers.transporte_vehiculos_conductor_api import (
+    router as transporte_vehiculos_conductor_router,
+)
 from app.api.routers.transporte_vehiculos_estado_api import (
     router as transporte_vehiculos_estado_router,
 )
@@ -139,6 +142,7 @@ app.include_router(alojamientos_catalogo_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
 app.include_router(transporte_vehiculos_estado_router)
+app.include_router(transporte_vehiculos_conductor_router)
 app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
