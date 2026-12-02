@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 
+from app.domain.entities.costeo_paquete import MontosEnPesos
 from app.domain.entities.reserva import Reserva
 from app.domain.entities.transaccion_pago import TransaccionPago
 
@@ -34,12 +35,16 @@ class TransaccionPagoRepository(ABC):
 
 
 class CosteoTotalService(ABC):
-    """API_INT_CosteoTotal: monto a cobrar por una reserva (lo calcula el backend)."""
+    """API_INT_CosteoTotal: desglose y monto de una reserva (lo calcula el backend
+    con el mismo cálculo de HU-50)."""
 
     @abstractmethod
-    def monto_reserva(self, reserva: Reserva) -> int:
-        """Lanza ``PrecioNoDisponibleError`` si el paquete no tiene precio publicado."""
+    def desglose_reserva(self, reserva: Reserva) -> MontosEnPesos:
+        """Lanza ``PrecioNoDisponibleError`` si el paquete no tiene costos definidos."""
         raise NotImplementedError
+
+    def monto_reserva(self, reserva: Reserva) -> int:
+        return self.desglose_reserva(reserva).total
 
 
 class PasarelaPagos(ABC):

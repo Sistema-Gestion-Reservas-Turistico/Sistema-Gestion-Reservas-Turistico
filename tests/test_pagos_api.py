@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.dependencies.pagos import (
+    obtener_costeo_total,
     obtener_notificacion_reserva,
     obtener_pasarela_pagos,
     obtener_repositorio_transacciones,
@@ -11,6 +12,8 @@ from app.api.dependencies.pagos import (
 from app.api.dependencies.paquetes import obtener_repositorio_paquetes
 from app.api.dependencies.reservas import obtener_repositorio_reservas
 from app.config import WOMPI_EVENTS_SECRET
+from app.domain.entities.costeo_paquete import MontosEnPesos
+from app.domain.interfaces.pagos import CosteoTotalService
 from app.domain.entities.paquete_turistico import ESTADO_PUBLICADO, PaqueteTuristico
 from app.domain.entities.reserva import ESTADO_PAGADA, Reserva
 from app.domain.entities.transaccion_pago import ESTADO_TX_APROBADA, TransaccionPago
@@ -57,6 +60,11 @@ def evento(status="APPROVED", tx="TX-880001", monto=23205000, ref="RES-9001-1"):
     return e
 
 
+class CosteoSimulado(CosteoTotalService):
+    def desglose_reserva(self, reserva):
+        return MontosEnPesos(4500000, 12000000, 3000000, 19500000, 3705000, 23205000)
+
+
 @pytest.fixture
 def notificador() -> NotificacionReservaInterna:
     return NotificacionReservaInterna()
@@ -64,7 +72,7 @@ def notificador() -> NotificacionReservaInterna:
 
 @pytest.fixture
 def cliente(notificador):
-    """Precondición: 9001 PENDIENTE_PAGO con PSE (2 viajeros a 11.602.500); 9002 con una transacción APROBADA."""
+    """Precondición: 9001 PENDIENTE_PAGO con PSE (costeo 23.205.000); 9002 con una transacción APROBADA."""
     paquetes = InMemoryPaqueteTuristicoRepository()
     paquetes.crear_si_no_existe(PaqueteTuristico(
         301, "Aventura en el Eje Cafetero", "d", 15, "AVENTURA", "MEDIO", date(2027, 2, 5), date(2027, 2, 8),
@@ -77,6 +85,7 @@ def cliente(notificador):
     transacciones.crear_si_no_existe(TransaccionPago("TX-880000", 9002, "RES-9002-1", 11602500, "PSE", ESTADO_TX_APROBADA))
     app.dependency_overrides.clear()
     app.dependency_overrides[obtener_repositorio_paquetes] = proveer(paquetes)
+    app.dependency_overrides[obtener_costeo_total] = proveer(CosteoSimulado())
     app.dependency_overrides[obtener_repositorio_reservas] = proveer(reservas)
     app.dependency_overrides[obtener_repositorio_transacciones] = proveer(transacciones)
     app.dependency_overrides[obtener_pasarela_pagos] = proveer(PasarelaWompiSimulada())
@@ -269,7 +278,8 @@ def test_demo_9001_paga_y_9002_ya_pagada() -> None:
             ).json()["data"]["token"]
             h = {"Authorization": f"Bearer {token}"}
             enviado = c.post(PROCESAR, headers=h, json={"id_reserva": 9001, "token_pago": "tok_demo_123"}).json()["data"]
-            assert (enviado["id_transaccion"], enviado["monto"], enviado["metodo_pago"]) == ("TX-880001", 4900000, "PSE")
+            # El mismo total que muestra el resumen de cobro (HU-59).
+            assert (enviado["id_transaccion"], enviado["monto"], enviado["metodo_pago"]) == ("TX-880001", 23205000, "PSE")
             assert c.post(PROCESAR, headers=h, json={"id_reserva": 9002, "token_pago": "tok_demo_456"}).status_code == 409
     finally:
         for dependencia in (obtener_repositorio_transacciones, obtener_pasarela_pagos, obtener_repositorio_reservas):

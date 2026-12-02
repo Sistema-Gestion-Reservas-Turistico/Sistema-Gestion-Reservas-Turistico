@@ -34,7 +34,10 @@ from app.api.dependencies.parametros_transporte import (
 )
 from app.api.dependencies.huespedes import obtener_caso_cargar_huespedes_demostracion
 from app.api.dependencies.personal_operativo import obtener_caso_cargar_personal_demostracion
-from app.api.dependencies.pagos import obtener_caso_cargar_pagos_demostracion
+from app.api.dependencies.pagos import (
+    obtener_caso_cargar_pagos_demostracion,
+    obtener_caso_cargar_tarifas_paquete_demostracion,
+)
 from app.api.dependencies.reservas import obtener_caso_cargar_reservas_demostracion
 from app.api.dependencies.transporte_rutas import (
     obtener_caso_cargar_rutas_transporte,
@@ -100,6 +103,7 @@ from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
 from app.api.routers.pagos_api import router as pagos_router
 from app.api.routers.reservas_api import router as reservas_router
+from app.api.routers.reservas_resumen_cobro_api import router as reservas_resumen_cobro_router
 from app.api.routers.reservas_metodo_pago_api import router as reservas_metodo_pago_router
 from app.api.routers.sistema_api import router as sistema_router
 from app.api.routers.transporte_asignaciones_api import (
@@ -145,11 +149,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_personal_demostracion().ejecutar()
     obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
-    obtener_caso_cargar_pagos_demostracion().ejecutar()
     obtener_caso_cargar_huespedes_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
     obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
+    # Al final: necesitan los vínculos, las asignaciones y las tarifas.
+    obtener_caso_cargar_tarifas_paquete_demostracion().ejecutar()
+    obtener_caso_cargar_pagos_demostracion().ejecutar()
     # Tareas programadas (TEC-08).
     tareas = [
         # HU-24: alertas de vencimiento de documentos de vehículos.
@@ -248,6 +254,7 @@ app.include_router(transporte_personal_router)
 app.include_router(transporte_abordaje_router)
 # Sistema
 app.include_router(reservas_router)
+app.include_router(reservas_resumen_cobro_router)
 app.include_router(reservas_metodo_pago_router)
 app.include_router(pagos_router)
 

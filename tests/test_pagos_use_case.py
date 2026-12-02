@@ -19,7 +19,8 @@ from app.domain.exceptions.pagos import (
 )
 from app.domain.exceptions.reserva import ReservaNoEncontradaError
 from app.domain.models.pagos import ProcesarPagoCreate
-from app.repositories.adapters.costeo_total_interno import CosteoTotalInterno
+from app.domain.entities.costeo_paquete import MontosEnPesos
+from app.domain.interfaces.pagos import CosteoTotalService
 from app.repositories.adapters.in_memory_paquete_turistico_repository import InMemoryPaqueteTuristicoRepository
 from app.repositories.adapters.in_memory_reserva_repository import InMemoryReservaRepository
 from app.repositories.adapters.in_memory_transaccion_pago_repository import InMemoryTransaccionPagoRepository
@@ -33,6 +34,15 @@ from app.services.use_cases.procesar_pago import ProcesarPagoUseCase
 CLIENTE = 1
 SECRETO = "secreto_de_prueba"
 AHORA = datetime(2026, 12, 2, 10, 0, tzinfo=ZONA_HORARIA_COLOMBIA)
+
+
+class CosteoSimulado(CosteoTotalService):
+    """API_INT_CosteoTotal simulada: el 301 vale 23.205.000; el 303 no tiene costos."""
+
+    def desglose_reserva(self, reserva):
+        if reserva.id_paquete != 301:
+            raise PrecioNoDisponibleError()
+        return MontosEnPesos(4500000, 12000000, 3000000, 19500000, 3705000, 23205000)
 
 
 def paquete(id_paquete, precio):
@@ -54,7 +64,7 @@ class Entorno:
             Reserva(9003, CLIENTE, 301, estado_reserva=ESTADO_CANCELADA, metodo_pago="PSE"),
             Reserva(9004, CLIENTE, 301),  # sin método de pago
             Reserva(9005, CLIENTE, 301, metodo_pago="PSE", cupo_retenido_hasta=AHORA - timedelta(minutes=1)),
-            Reserva(9006, CLIENTE, 303, metodo_pago="PSE"),  # paquete sin precio
+            Reserva(9006, CLIENTE, 303, metodo_pago="PSE"),  # paquete sin costos
             Reserva(9100, 77, 301, metodo_pago="PSE"),
         ):
             self.reservas.crear_si_no_existe(reserva)
@@ -64,7 +74,7 @@ class Entorno:
 
     def procesar(self, id_reserva=9001, token="tok_demo_123", cliente=CLIENTE):
         caso = ProcesarPagoUseCase(
-            self.reservas, self.transacciones, CosteoTotalInterno(self.paquetes), self.pasarela, lambda: AHORA
+            self.reservas, self.transacciones, CosteoSimulado(), self.pasarela, lambda: AHORA
         )
         return caso.ejecutar(cliente, ProcesarPagoCreate(id_reserva, token))
 
@@ -101,12 +111,12 @@ def test_envia_el_pago_y_queda_pendiente(entorno) -> None:
     assert entorno.pasarela.solicitudes[0]["amount_in_cents"] == 2320500000
 
 
-def test_monto_por_viajero_con_costeo_total(entorno) -> None:
+def test_el_monto_es_el_total_de_costeo_total(entorno) -> None:
     reserva = entorno.reservas.obtener_por_id(9001)
-    assert CosteoTotalInterno(entorno.paquetes).monto_reserva(reserva) == 23205000  # 11.602.500 x 2
+    assert CosteoSimulado().monto_reserva(reserva) == 23205000
 
 
-def test_paquete_sin_precio(entorno) -> None:
+def test_paquete_sin_costos(entorno) -> None:
     with pytest.raises(PrecioNoDisponibleError):
         entorno.procesar(9006)
 

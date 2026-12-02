@@ -29,8 +29,10 @@ class ReservaNoPagableError(Exception):
 
 
 class PrecioNoDisponibleError(Exception):
+    """API_INT_CosteoTotal no puede costear el paquete (faltan componentes o tarifas) (409)."""
+
     def __init__(self) -> None:
-        super().__init__("El paquete de la reserva no tiene un precio publicado")
+        super().__init__("El paquete de la reserva no tiene costos definidos")
 
 
 class PasarelaNoDisponibleError(Exception):
