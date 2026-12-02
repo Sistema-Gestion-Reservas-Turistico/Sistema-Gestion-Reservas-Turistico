@@ -3,11 +3,24 @@ from functools import lru_cache
 from fastapi import Depends
 
 from app.api.dependencies.destinos import obtener_repositorio_destinos
-from app.api.dependencies.usuarios import obtener_repositorio_usuarios
+from app.api.dependencies.usuarios import (
+    obtener_repositorio_usuarios,
+    obtener_servicio_notificacion_correo,
+)
 from app.api.dependencies.valores_categorias_api import (
     obtener_repositorio_valores_categoria,
 )
-from app.config import GOOGLE_MAPS_API_KEY, SEGUNDOS_TIMEOUT_GOOGLE_MAPS
+from app.config import (
+    DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS,
+    GOOGLE_MAPS_API_KEY,
+    SEGUNDOS_TIMEOUT_GOOGLE_MAPS,
+)
+from app.domain.interfaces.documento_vehiculo import DocumentoVehiculoRepository
+from app.repositories.adapters.in_memory_documento_vehiculo_repository import (
+    InMemoryDocumentoVehiculoRepository,
+)
+from app.services.use_cases.enviar_alertas_vencimiento import EnviarAlertasVencimientoUseCase
+from app.services.use_cases.registrar_documento_vehiculo import RegistrarDocumentoVehiculoUseCase
 from app.domain.interfaces.destino import DestinoRepository
 from app.domain.interfaces.ruta_transporte import (
     ProveedorMapas,
@@ -95,3 +108,29 @@ def obtener_caso_consultar_leyenda(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ConsultarLeyendaRutaUseCase:
     return ConsultarLeyendaRutaUseCase(rutas, valores)
+
+
+# ── HU-24: documentos del vehículo y alertas de vencimiento ─────────────
+
+
+@lru_cache
+def obtener_repositorio_documentos_vehiculo() -> InMemoryDocumentoVehiculoRepository:
+    return InMemoryDocumentoVehiculoRepository()
+
+
+def obtener_caso_registrar_documento(
+    vehiculos: VehiculoRepository = Depends(obtener_repositorio_vehiculos),
+    documentos: DocumentoVehiculoRepository = Depends(obtener_repositorio_documentos_vehiculo),
+) -> RegistrarDocumentoVehiculoUseCase:
+    return RegistrarDocumentoVehiculoUseCase(vehiculos, documentos, DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS)
+
+
+def obtener_caso_enviar_alertas_vencimiento() -> EnviarAlertasVencimientoUseCase:
+    """Lo ejecuta la tarea programada del arranque (TEC-08)."""
+    return EnviarAlertasVencimientoUseCase(
+        obtener_repositorio_documentos_vehiculo(),
+        obtener_repositorio_vehiculos(),
+        obtener_repositorio_usuarios(),
+        obtener_servicio_notificacion_correo(),
+        DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS,
+    )

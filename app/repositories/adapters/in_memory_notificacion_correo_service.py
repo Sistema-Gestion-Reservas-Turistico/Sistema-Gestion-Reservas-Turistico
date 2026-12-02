@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from threading import Lock
 from urllib.parse import parse_qs, urlparse
 
@@ -92,5 +92,37 @@ class InMemoryNotificacionCorreoService(NotificacionCorreoService):
             )
         print(
             f"\n[CORREO BLOQUEO] Para: {usuario.correo} | Hasta: {hora_fin}\n",
+            flush=True,
+        )
+
+    def enviar_alerta_vencimiento_documento(
+        self,
+        conductor: Usuario,
+        placa: str,
+        tipo_documento: str,
+        fecha_vencimiento: date,
+        dias_para_vencer: int,
+    ) -> None:
+        if self.fallar_envio:
+            raise RuntimeError("No fue posible enviar la alerta de vencimiento")
+        cuerpo = "\n".join(
+            (
+                f"Hola {conductor.nombres},",
+                f"El documento {tipo_documento} del vehículo {placa} vence el "
+                f"{fecha_vencimiento.strftime('%d/%m/%Y')} (en {dias_para_vencer} días).",
+                "Renuévalo a tiempo para seguir operando sin inconvenientes.",
+            )
+        )
+        with self._lock:
+            self.correos_enviados.append(
+                CorreoSeguridadEnviado(
+                    destinatario=conductor.correo,
+                    asunto=f"Tu {tipo_documento} vence pronto",
+                    cuerpo=cuerpo,
+                )
+            )
+        print(
+            f"\n[CORREO VENCIMIENTO] Para: {conductor.correo} | {placa} {tipo_documento} "
+            f"vence en {dias_para_vencer} días\n",
             flush=True,
         )

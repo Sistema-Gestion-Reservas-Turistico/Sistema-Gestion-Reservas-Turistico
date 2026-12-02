@@ -1,5 +1,8 @@
 """Punto de entrada: crea la app FastAPI y registra los routers."""
 
+import asyncio
+import contextlib
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -27,7 +30,11 @@ from app.api.dependencies.parametros_transporte import (
     obtener_caso_cargar_parametros_transporte,
 )
 from app.api.dependencies.reservas import obtener_caso_cargar_reservas_demostracion
-from app.api.dependencies.transporte_rutas import obtener_caso_cargar_rutas_transporte
+from app.api.dependencies.transporte_rutas import (
+    obtener_caso_cargar_rutas_transporte,
+    obtener_caso_enviar_alertas_vencimiento,
+)
+from app.config import HORAS_ENTRE_ALERTAS_DOCUMENTOS
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
@@ -87,6 +94,7 @@ from app.api.routers.transporte_abordaje_api import router as transporte_abordaj
 from app.api.routers.transporte_leyenda_api import router as transporte_leyenda_router
 from app.api.routers.transporte_paradas_api import router as transporte_paradas_router
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
+from app.api.routers.transporte_documentos_api import router as transporte_documentos_router
 from app.api.routers.transporte_vehiculos_conductor_api import (
     router as transporte_vehiculos_conductor_router,
 )
@@ -118,7 +126,22 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
     obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
+    # HU-24 / TEC-08: alertas de vencimiento de documentos de vehículos.
+    tarea_alertas = asyncio.create_task(_programar_alertas_documentos())
     yield
+    tarea_alertas.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await tarea_alertas
+
+
+async def _programar_alertas_documentos() -> None:
+    """Revisa los documentos cada HORAS_ENTRE_ALERTAS_DOCUMENTOS horas."""
+    while True:
+        await asyncio.sleep(HORAS_ENTRE_ALERTAS_DOCUMENTOS * 3600)
+        try:
+            obtener_caso_enviar_alertas_vencimiento().ejecutar()
+        except Exception:  # la tarea no debe detenerse por una falla puntual
+            logging.getLogger(__name__).exception("Falló la tarea de alertas de documentos")
 
 
 app = FastAPI(title="Sistema de Gestión de Reservas Turístico", lifespan=lifespan)
@@ -166,6 +189,7 @@ app.include_router(alojamientos_habitaciones_router)
 app.include_router(transporte_vehiculos_router)
 app.include_router(transporte_vehiculos_estado_router)
 app.include_router(transporte_vehiculos_conductor_router)
+app.include_router(transporte_documentos_router)
 app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)

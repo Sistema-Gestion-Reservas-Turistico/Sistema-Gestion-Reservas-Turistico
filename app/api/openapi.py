@@ -57,6 +57,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/transporte/vehiculos",
     "/api/v1/transporte/vehiculos/{id_vehiculo}/estado",
     "/api/v1/transporte/vehiculos/{id_vehiculo}/conductor",
+    "/api/v1/transporte/vehiculos/{id_vehiculo}/documentos",
     "/api/v1/transporte/asignaciones",
     "/api/v1/transporte/rutas",
     "/api/v1/transporte/rutas/{id_ruta}",

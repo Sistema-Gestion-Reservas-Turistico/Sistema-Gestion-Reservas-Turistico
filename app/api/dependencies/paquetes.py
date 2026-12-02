@@ -62,6 +62,9 @@ from app.repositories.adapters.in_memory_tarifas_paquete_repository import (
     InMemoryPlanAlimentacionRepository,
     InMemoryTarifasPaqueteRepository,
 )
+from app.api.dependencies.transporte_rutas import obtener_repositorio_documentos_vehiculo
+from app.domain.interfaces.documento_vehiculo import DocumentoVehiculoRepository
+from app.services.use_cases.consultar_avisos_destino import hoy_en_colombia
 from app.services.use_cases.registrar_tarifas_paquete import RegistrarTarifasPaqueteUseCase
 from app.services.use_cases.cargar_restricciones_demostracion import (
     CargarRestriccionesDemostracion,
@@ -148,9 +151,10 @@ def obtener_disponibilidad_vehiculo(
         obtener_repositorio_vinculos_transporte
     ),
     vehiculos: VehiculoRepository = Depends(obtener_repositorio_vehiculos),
+    documentos: DocumentoVehiculoRepository = Depends(obtener_repositorio_documentos_vehiculo),
 ) -> DisponibilidadVehiculoService:
     """API_INT_DispoVehiculo (se reemplaza en las pruebas)."""
-    return DisponibilidadVehiculoInterna(vinculos, vehiculos)
+    return DisponibilidadVehiculoInterna(vinculos, vehiculos, documentos, hoy_en_colombia)
 
 
 def obtener_caso_vincular_transporte(
