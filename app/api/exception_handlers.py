@@ -263,6 +263,17 @@ def _es_ruta_conductor_vehiculo(ruta: str) -> bool:
     return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/conductor")
 
 
+_MENSAJES_TIPO_MENU_ESPECIAL = {
+    "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
+    "nombre": "El nombre del menú especial debe ser texto",
+    "fecha_inicio": "La fecha_inicio debe tener el formato YYYY-MM-DD",
+    "fecha_fin": "La fecha_fin debe tener el formato YYYY-MM-DD",
+    "items": "Los items deben ser una lista de objetos con id_item y precio_especial",
+    "id_item": "El id_item de cada ítem debe ser un entero positivo",
+    "precio_especial": "El precio especial de cada ítem debe ser un número mayor a 0",
+}
+
+
 _MENSAJES_TIPO_CARGO_HUESPED = {
     "concepto": "El concepto del cargo debe ser texto",
     "monto": "El monto debe ser un número mayor a 0",
@@ -388,6 +399,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         _validacion_por_campo(_MENSAJES_TIPO_DOCUMENTO_VEHICULO),
     ),
     (_es_ruta_conductor_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_CONDUCTOR)),
+    (
+        lambda ruta: ruta.rstrip("/") == "/api/v1/alimentacion/menu/especiales",
+        _validacion_por_campo(_MENSAJES_TIPO_MENU_ESPECIAL),
+    ),
     (_es_ruta_estado_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_ESTADO_VEHICULO)),
     (
         lambda ruta: ruta == "/api/v1/transporte/asignaciones",

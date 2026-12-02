@@ -3,14 +3,17 @@
 import asyncio
 import contextlib
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.api.dependencies.abordaje import obtener_caso_cargar_vinculos_demostracion
 from app.api.dependencies.ajustes_alojamiento import obtener_caso_cargar_asignaciones_demostracion
-from app.api.dependencies.alimentacion import obtener_caso_cargar_alimentacion_demostracion
+from app.api.dependencies.alimentacion import (
+    obtener_caso_actualizar_estado_menus,
+    obtener_caso_cargar_alimentacion_demostracion,
+)
 from app.api.dependencies.alojamientos import (
     obtener_caso_cargar_alojamientos_demostracion,
     obtener_caso_cargar_parametros_servicios_alojamiento,
@@ -35,11 +38,14 @@ from app.api.dependencies.transporte_rutas import (
     obtener_caso_cargar_rutas_transporte,
     obtener_caso_enviar_alertas_vencimiento,
 )
-from app.config import HORAS_ENTRE_ALERTAS_DOCUMENTOS
+from app.config import HORAS_ENTRE_ACTUALIZACION_MENUS, HORAS_ENTRE_ALERTAS_DOCUMENTOS
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
 from app.api.routers.alimentacion_menu_api import router as alimentacion_menu_router
+from app.api.routers.alimentacion_menu_especiales_api import (
+    router as alimentacion_menu_especiales_router,
+)
 from app.api.routers.alojamiento_huespedes_api import router as alojamiento_huespedes_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
@@ -129,22 +135,41 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
     obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
-    # HU-24 / TEC-08: alertas de vencimiento de documentos de vehículos.
-    tarea_alertas = asyncio.create_task(_programar_alertas_documentos())
+    # Tareas programadas (TEC-08).
+    tareas = [
+        # HU-24: alertas de vencimiento de documentos de vehículos.
+        asyncio.create_task(
+            _tarea_periodica(
+                HORAS_ENTRE_ALERTAS_DOCUMENTOS,
+                lambda: obtener_caso_enviar_alertas_vencimiento().ejecutar(),
+                "alertas de documentos",
+            )
+        ),
+        # HU-44: PROGRAMADO -> VIGENTE -> VENCIDO de los menús especiales.
+        asyncio.create_task(
+            _tarea_periodica(
+                HORAS_ENTRE_ACTUALIZACION_MENUS,
+                lambda: obtener_caso_actualizar_estado_menus().ejecutar(),
+                "estados de menús especiales",
+            )
+        ),
+    ]
     yield
-    tarea_alertas.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await tarea_alertas
+    for tarea in tareas:
+        tarea.cancel()
+    for tarea in tareas:
+        with contextlib.suppress(asyncio.CancelledError):
+            await tarea
 
 
-async def _programar_alertas_documentos() -> None:
-    """Revisa los documentos cada HORAS_ENTRE_ALERTAS_DOCUMENTOS horas."""
+async def _tarea_periodica(horas: float, ejecutar: Callable[[], object], descripcion: str) -> None:
+    """Ejecuta ``ejecutar`` cada ``horas`` horas, sin detenerse por una falla puntual."""
     while True:
-        await asyncio.sleep(HORAS_ENTRE_ALERTAS_DOCUMENTOS * 3600)
+        await asyncio.sleep(horas * 3600)
         try:
-            obtener_caso_enviar_alertas_vencimiento().ejecutar()
-        except Exception:  # la tarea no debe detenerse por una falla puntual
-            logging.getLogger(__name__).exception("Falló la tarea de alertas de documentos")
+            ejecutar()
+        except Exception:
+            logging.getLogger(__name__).exception("Falló la tarea programada de %s", descripcion)
 
 
 app = FastAPI(title="Sistema de Gestión de Reservas Turístico", lifespan=lifespan)
@@ -183,6 +208,7 @@ app.include_router(paquetes_tarifas_router)
 app.include_router(paquetes_publicacion_router)
 # Alojamientos
 app.include_router(alimentacion_menu_router)
+app.include_router(alimentacion_menu_especiales_router)
 app.include_router(alojamientos_admin_router)
 app.include_router(alojamientos_ajustes_router)
 app.include_router(alojamientos_listado_router)

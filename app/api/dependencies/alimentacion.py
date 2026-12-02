@@ -12,6 +12,14 @@ from app.api.dependencies.valores_categorias_api import (
     obtener_repositorio_valores_categoria,
 )
 from app.domain.interfaces.alimentacion import DisponibilidadMenuService, RestauranteRepository
+from app.domain.interfaces.menu_especial import MenuEspecialRepository
+from app.repositories.adapters.in_memory_menu_especial_repository import (
+    InMemoryMenuEspecialRepository,
+)
+from app.services.use_cases.actualizar_estado_menus_especiales import (
+    ActualizarEstadoMenusEspecialesUseCase,
+)
+from app.services.use_cases.programar_menu_especial import ProgramarMenuEspecialUseCase
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
 from app.domain.interfaces.tarifas_paquete import PlanAlimentacionRepository
 from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepository
@@ -56,8 +64,29 @@ def obtener_caso_cargar_alimentacion_demostracion() -> CargarPlanesAlimentacionD
     )
 
 
+@lru_cache
+def obtener_repositorio_menus_especiales() -> InMemoryMenuEspecialRepository:
+    return InMemoryMenuEspecialRepository()
+
+
 def obtener_caso_consultar_menu(
     restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+    menus_especiales: MenuEspecialRepository = Depends(obtener_repositorio_menus_especiales),
 ) -> ConsultarMenuRestauranteUseCase:
-    return ConsultarMenuRestauranteUseCase(restaurantes, valores)
+    return ConsultarMenuRestauranteUseCase(restaurantes, valores, menus_especiales)
+
+
+# ── HU-44: menús especiales con precios por temporada ───────────────────
+
+
+def obtener_caso_programar_menu_especial(
+    restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
+    menus: MenuEspecialRepository = Depends(obtener_repositorio_menus_especiales),
+) -> ProgramarMenuEspecialUseCase:
+    return ProgramarMenuEspecialUseCase(restaurantes, menus)
+
+
+def obtener_caso_actualizar_estado_menus() -> ActualizarEstadoMenusEspecialesUseCase:
+    """Lo ejecuta la tarea programada del arranque (TEC-08)."""
+    return ActualizarEstadoMenusEspecialesUseCase(obtener_repositorio_menus_especiales())
