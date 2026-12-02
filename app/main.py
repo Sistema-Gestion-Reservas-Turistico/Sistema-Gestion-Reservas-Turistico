@@ -81,6 +81,7 @@ from app.api.routers.transporte_rutas_admin_api import (
     router as transporte_rutas_admin_router,
 )
 from app.api.routers.transporte_abordaje_api import router as transporte_abordaje_router
+from app.api.routers.transporte_leyenda_api import router as transporte_leyenda_router
 from app.api.routers.transporte_paradas_api import router as transporte_paradas_router
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
 from app.api.routers.transporte_vehiculos_conductor_api import (
@@ -163,6 +164,7 @@ app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
 app.include_router(transporte_paradas_router)
+app.include_router(transporte_leyenda_router)
 app.include_router(transporte_abordaje_router)
 # Sistema
 app.include_router(reservas_metodo_pago_router)
