@@ -63,6 +63,7 @@ from app.api.routers.alojamiento_huespedes_api import router as alojamiento_hues
 from app.api.routers.alojamiento_tours_api import router as alojamiento_tours_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_ficha_api import router as alojamientos_ficha_router
+from app.api.routers.alojamientos_mapa_api import router as alojamientos_mapa_router
 from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
 from app.api.routers.alojamientos_catalogo_api import router as alojamientos_catalogo_router
 from app.api.routers.alojamientos_listado_api import router as alojamientos_listado_router
@@ -242,6 +243,7 @@ app.include_router(alojamientos_listado_router)
 app.include_router(alojamientos_catalogo_router)
 app.include_router(alojamientos_habitaciones_router)
 app.include_router(alojamientos_ficha_router)
+app.include_router(alojamientos_mapa_router)
 app.include_router(alojamiento_huespedes_router)
 app.include_router(alojamiento_tours_router)
 app.include_router(alojamiento_habitaciones_estado_router)
