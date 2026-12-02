@@ -164,4 +164,5 @@ def test_carga_inicial_es_idempotente_y_asigna_rutas_a_conductores() -> None:
     assert conductor.rol == "Conductor"
     ruta = rutas.obtener_por_id(44)
     assert ruta.asignada_a(vehiculos.obtener_por_id(ruta.id_vehiculo), conductor.id)
-    assert usuarios.buscar_por_id(conductor.id + 2) is None  # no duplica usuarios
+    # Conductor demo, conductor otro y guía (HU-27): la segunda carga no duplica.
+    assert usuarios.buscar_por_id(conductor.id + 3) is None

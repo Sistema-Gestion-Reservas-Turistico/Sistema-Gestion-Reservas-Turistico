@@ -4,7 +4,9 @@ Las rutas se crean sin destino (id_destino=None) para no ocupar nombres que
 el administrador registra con NEW-03 (p. ej. "Armenia - Salento" en el 15).
 
 Crea dos conductores que pueden iniciar sesión, un vehículo para cada uno y
-una ruta asignada a cada vehículo. Es idempotente.
+una ruta asignada a cada vehículo. También crea un guía (HU-27) y la ruta 50
+sin paradas (Caso 2 de HU-27; NEW-03 no permite crear rutas sin paradas).
+Es idempotente.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -22,6 +24,8 @@ from app.services.security.passwords import hash_password
 ROL_CONDUCTOR = "Conductor"
 CORREO_CONDUCTOR_DEMO = "conductor.demo@correo.com"
 CORREO_CONDUCTOR_OTRO = "conductor.otro@correo.com"
+CORREO_GUIA_DEMO = "guia.demo@correo.com"
+ROL_GUIA = "Guía"
 _PASSWORD_DEMO = "Viaje2026"
 _ZONA_HORARIA = timezone(timedelta(hours=-5), name="COT")
 
@@ -50,6 +54,8 @@ class CargarRutasTransporte:
     def ejecutar(self) -> None:
         conductor_demo = self._conductor(CORREO_CONDUCTOR_DEMO, "PRUEBA101", "Demo")
         conductor_otro = self._conductor(CORREO_CONDUCTOR_OTRO, "PRUEBA102", "Otro")
+        # Después de los conductores, para no cambiar sus ids (3 y 4).
+        self._usuario(CORREO_GUIA_DEMO, "PRUEBA201", "Guía", "Demo", ROL_GUIA)
 
         self._vehiculos.crear_si_no_existe(
             Vehiculo(
@@ -81,7 +87,9 @@ class CargarRutasTransporte:
                 id_vehiculo=1,
                 paradas=(
                     # La parada sin coordenadas no se dibuja en el mapa.
-                    ParadaRuta(3, "Parque principal de Salento", tipo_parada="DESTINO"),
+                    ParadaRuta(
+                        3, "Parque principal de Salento", tipo_parada="DESTINO", hora_programada="08:30"
+                    ),
                     ParadaRuta(
                         2,
                         "Reserva Natural Demo",
@@ -113,7 +121,16 @@ class CargarRutasTransporte:
             )
         )
 
+        self._rutas.crear_si_no_existe(
+            RutaTransporte(id_ruta=50, nombre="Ruta en diseño Demo", id_vehiculo=None, paradas=())
+        )
+
     def _conductor(self, correo: str, documento: str, apellido: str) -> Usuario:
+        return self._usuario(correo, documento, "Conductor", apellido, ROL_CONDUCTOR)
+
+    def _usuario(
+        self, correo: str, documento: str, nombres: str, apellidos: str, rol: str
+    ) -> Usuario:
         existente = self._usuarios.buscar_por_correo(correo)
         if existente is not None:
             return existente
@@ -123,12 +140,12 @@ class CargarRutasTransporte:
                 id=0,
                 tipo_documento="CC",
                 numero_documento=documento,
-                nombres="Conductor",
-                apellidos=apellido,
+                nombres=nombres,
+                apellidos=apellidos,
                 correo=correo,
                 telefono=None,
                 password_hash=hash_password(_PASSWORD_DEMO),
-                rol=ROL_CONDUCTOR,
+                rol=rol,
                 estado="ACTIVO",
                 acepta_tratamiento_datos=True,
                 fecha_aceptacion_datos=ahora,

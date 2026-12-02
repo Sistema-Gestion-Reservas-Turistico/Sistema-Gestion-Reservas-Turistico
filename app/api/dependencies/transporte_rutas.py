@@ -27,6 +27,7 @@ from app.repositories.adapters.in_memory_ruta_transporte_repository import (
 )
 from app.services.use_cases.cargar_rutas_transporte import CargarRutasTransporte
 from app.services.use_cases.consultar_mapa_ruta import ConsultarMapaRutaUseCase
+from app.services.use_cases.consultar_paradas_ruta import ConsultarParadasRutaUseCase
 from app.services.use_cases.gestionar_ruta_transporte import (
     ActualizarRutaUseCase,
     RegistrarRutaUseCase,
@@ -80,3 +81,9 @@ def obtener_caso_actualizar_ruta(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ActualizarRutaUseCase:
     return ActualizarRutaUseCase(rutas, destinos, valores)
+
+
+def obtener_caso_consultar_paradas(
+    rutas: RutaTransporteRepository = Depends(obtener_repositorio_rutas),
+) -> ConsultarParadasRutaUseCase:
+    return ConsultarParadasRutaUseCase(rutas)
