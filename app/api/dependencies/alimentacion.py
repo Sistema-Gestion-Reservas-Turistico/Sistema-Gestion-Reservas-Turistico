@@ -25,6 +25,7 @@ from app.domain.interfaces.pedido import PedidoRepository
 from app.domain.interfaces.reserva import ReservaRepository
 from app.repositories.adapters.in_memory_pedido_repository import InMemoryPedidoRepository
 from app.services.use_cases.registrar_pedido import ConfirmarPedidoUseCase, RegistrarPedidoUseCase
+from app.services.use_cases.registrar_preferencias_pedido import RegistrarPreferenciasPedidoUseCase
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
 from app.domain.interfaces.tarifas_paquete import PlanAlimentacionRepository
 from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepository
@@ -119,3 +120,11 @@ def obtener_caso_confirmar_pedido(
     restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
 ) -> ConfirmarPedidoUseCase:
     return ConfirmarPedidoUseCase(pedidos, restaurantes)
+
+
+def obtener_caso_registrar_preferencias(
+    pedidos: PedidoRepository = Depends(obtener_repositorio_pedidos),
+    restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
+) -> RegistrarPreferenciasPedidoUseCase:
+    """HU-42."""
+    return RegistrarPreferenciasPedidoUseCase(pedidos, restaurantes)

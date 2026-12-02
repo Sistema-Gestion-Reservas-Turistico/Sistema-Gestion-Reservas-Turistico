@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Path, status
 from app.api.dependencies.alimentacion import (
     obtener_caso_confirmar_pedido,
     obtener_caso_registrar_pedido,
+    obtener_caso_registrar_preferencias,
 )
 from app.api.dependencies.autorizacion import autenticar_jwt
 from app.api.responses import JSONResponse, api_error_response
@@ -24,8 +25,16 @@ from app.domain.exceptions.pedido import (
     ReservaPedidoCanceladaError,
     ReservaPedidoNoEncontradaError,
 )
+from app.api.schemas.preferencias_pedido import (
+    ErrorPreferenciasPedidoResponseSchema,
+    PreferenciasPedidoDataSchema,
+    PreferenciasPedidoResponseSchema,
+    RegistrarPreferenciasRequest,
+)
 from app.domain.models.pedido import PedidoResponse, RegistrarPedidoCreate
+from app.domain.models.preferencias_pedido import RegistrarPreferenciasCreate
 from app.services.use_cases.registrar_pedido import ConfirmarPedidoUseCase, RegistrarPedidoUseCase
+from app.services.use_cases.registrar_preferencias_pedido import RegistrarPreferenciasPedidoUseCase
 
 
 router = APIRouter(prefix="/api/v1/alimentacion/pedidos", tags=["Alimentación"])
@@ -39,9 +48,9 @@ _PEDIDO_EJEMPLO = {
 }
 
 
-def _error_doc(descripcion: str, mensaje: str) -> dict:
+def _error_doc(descripcion: str, mensaje: str, modelo: type = ErrorPedidoResponseSchema) -> dict:
     return {
-        "model": ErrorPedidoResponseSchema,
+        "model": modelo,
         "description": descripcion,
         "content": {
             "application/json": {
@@ -168,6 +177,91 @@ def confirmar_pedido(
     except Exception as error:
         return _responder_error(error)
     return _respuesta(respuesta)
+
+
+def _error_pref(descripcion: str, mensaje: str) -> dict:
+    return _error_doc(descripcion, mensaje, ErrorPreferenciasPedidoResponseSchema)
+
+
+@router.put(
+    "/{id_pedido}/preferencias",
+    response_model=PreferenciasPedidoResponseSchema,
+    summary="Registrar preferencias del pedido",
+    description=(
+        "Personaliza un platillo del pedido según los gustos, restricciones "
+        "y alergias del cliente.\n\n"
+        "**Entrada:** `id_pedido` (ruta), `id_item` (platillo del pedido), "
+        "`ingredientes_excluidos`, `ingredientes_agregados` y `alergias` "
+        "(opcional).\n\n"
+        "**Salida:** `id_pedido`, `id_item`, `ingredientes_excluidos`, "
+        "`ingredientes_agregados`, `alergias`, `advertencias` y "
+        "`estado_pedido`.\n\n"
+        "**Reglas:** el pedido debe ser del cliente (404) y estar en "
+        "**BORRADOR** (409 si ya se confirmó). Solo se excluyen ingredientes "
+        "del platillo y solo se agregan los adicionales definidos en la carta "
+        "del restaurante (400); se comparan sin importar tildes ni "
+        "mayúsculas. Si una alergia coincide con un alérgeno del platillo, se "
+        "avisa en `advertencias` (no impide guardar). Cada llamada reemplaza "
+        "las preferencias anteriores de ese platillo.\n\n"
+        "**Seguridad:** requiere un JWT válido."
+    ),
+    responses={
+        status.HTTP_200_OK: {
+            "model": PreferenciasPedidoResponseSchema,
+            "description": "Preferencias registradas.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "mensaje": "Preferencias del pedido registradas exitosamente",
+                        "data": {
+                            "id_pedido": 5071,
+                            "id_item": 1024,
+                            "ingredientes_excluidos": ["Chicharrón"],
+                            "ingredientes_agregados": ["Aguacate"],
+                            "alergias": ["MANI"],
+                            "advertencias": [],
+                            "estado_pedido": "BORRADOR",
+                        },
+                        "success": True,
+                    }
+                }
+            },
+        },
+        status.HTTP_400_BAD_REQUEST: _error_pref(
+            "Ingrediente que no es del platillo, adicional no definido o datos inválidos.",
+            "El ingrediente a excluir no pertenece al platillo seleccionado: Langosta",
+        ),
+        status.HTTP_401_UNAUTHORIZED: _error_pref("Token JWT requerido o inválido.", "Authentication is required"),
+        status.HTTP_404_NOT_FOUND: _error_pref(
+            "El pedido no existe o es de otro cliente.", "No existe el pedido indicado para el cliente autenticado"
+        ),
+        status.HTTP_409_CONFLICT: _error_pref(
+            "El pedido ya fue confirmado.", "El pedido ya fue confirmado y no admite cambios"
+        ),
+        status.HTTP_503_SERVICE_UNAVAILABLE: _error_pref(
+            "La base de datos no está disponible.", "No fue posible registrar las preferencias del pedido"
+        ),
+    },
+)
+def registrar_preferencias(
+    solicitud: RegistrarPreferenciasRequest,
+    id_pedido: str = Path(
+        ...,
+        description="Identificador entero positivo del pedido.",
+        json_schema_extra={"type": "integer"},
+    ),
+    claims: dict = Depends(autenticar_jwt),
+    caso: RegistrarPreferenciasPedidoUseCase = Depends(obtener_caso_registrar_preferencias),
+) -> PreferenciasPedidoResponseSchema | JSONResponse:
+    try:
+        respuesta = caso.ejecutar(id_pedido, int(claims["sub"]), RegistrarPreferenciasCreate(**solicitud.model_dump()))
+    except Exception as error:
+        return _responder_error(error)
+    return PreferenciasPedidoResponseSchema(
+        success=True,
+        message=respuesta.mensaje,
+        data=PreferenciasPedidoDataSchema(**asdict(respuesta.data)),
+    )
 
 
 _CODIGOS = (

@@ -34,8 +34,8 @@ class ReservaPedidoCanceladaError(Exception):
 class PedidoNoEncontradoError(Exception):
     """El pedido no existe o es de otro cliente (404)."""
 
-    def __init__(self) -> None:
-        super().__init__("No existe un pedido del cliente con el identificador indicado")
+    def __init__(self, mensaje: str = "No existe un pedido del cliente con el identificador indicado") -> None:
+        super().__init__(mensaje)
 
 
 class PedidoNoModificableError(Exception):

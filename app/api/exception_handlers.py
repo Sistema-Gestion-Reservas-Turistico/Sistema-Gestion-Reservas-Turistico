@@ -306,6 +306,10 @@ _MENSAJES_TIPO_PEDIDO = {
     "id_item": "El id_item de cada ítem debe ser un entero positivo",
     "cantidad": "La cantidad de cada ítem debe ser un entero mayor a 0",
     "id_reserva": "El identificador de la reserva debe ser un entero positivo",
+    # Preferencias del pedido (HU-42).
+    "ingredientes_excluidos": "El campo ingredientes_excluidos debe ser una lista de textos",
+    "ingredientes_agregados": "El campo ingredientes_agregados debe ser una lista de textos",
+    "alergias": "El campo alergias debe ser una lista de textos",
 }
 
 

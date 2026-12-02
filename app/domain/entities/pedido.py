@@ -17,6 +17,10 @@ class ItemPedido:
     nombre: str
     cantidad: int
     precio_unitario: float  # el especial vigente (HU-44) o el regular, al crear el pedido
+    # Preferencias del cliente (HU-42), solo mientras el pedido está en BORRADOR.
+    ingredientes_excluidos: tuple[str, ...] = ()
+    ingredientes_agregados: tuple[str, ...] = ()
+    alergias: tuple[str, ...] = ()
 
     @property
     def subtotal(self) -> float:
