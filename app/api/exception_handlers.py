@@ -237,6 +237,18 @@ def _es_ruta_estado_vehiculo(ruta: str) -> bool:
     return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/estado")
 
 
+_MENSAJES_TIPO_CONDUCTOR = {
+    "id_conductor": "El identificador del conductor debe ser un entero positivo",
+    "fecha_inicio": "La fecha de inicio debe tener el formato YYYY-MM-DD",
+    "fecha_fin": "La fecha de fin debe tener el formato YYYY-MM-DD",
+}
+
+
+def _es_ruta_conductor_vehiculo(ruta: str) -> bool:
+    """PUT /api/v1/transporte/vehiculos/{id_vehiculo}/conductor (HU-22)."""
+    return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/conductor")
+
+
 _MENSAJES_TIPO_METODO_PAGO = {
     "metodo_pago": "El método de pago debe ser un código de texto",
 }
@@ -342,6 +354,7 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         lambda ruta: ruta.startswith("/api/v1/reservas/") and ruta.endswith("/metodo-pago"),
         _validacion_por_campo(_MENSAJES_TIPO_METODO_PAGO),
     ),
+    (_es_ruta_conductor_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_CONDUCTOR)),
     (_es_ruta_estado_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_ESTADO_VEHICULO)),
     (
         lambda ruta: ruta == "/api/v1/transporte/asignaciones",
