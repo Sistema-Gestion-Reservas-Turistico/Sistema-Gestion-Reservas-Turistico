@@ -20,6 +20,10 @@ class HuespedRepository(ABC):
         """
         raise NotImplementedError
 
+    def listar_por_guia(self, id_guia: int) -> list[Huesped]:
+        """Huéspedes de los tours que acompaña el guía (NEW-04)."""
+        raise NotImplementedError
+
     @abstractmethod
     def listar_cargos(self, id_huesped: int) -> list[CargoHuesped]:
         raise NotImplementedError

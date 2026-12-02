@@ -33,6 +33,7 @@ from app.api.dependencies.parametros_transporte import (
     obtener_caso_cargar_parametros_transporte,
 )
 from app.api.dependencies.huespedes import obtener_caso_cargar_huespedes_demostracion
+from app.api.dependencies.personal_operativo import obtener_caso_cargar_personal_demostracion
 from app.api.dependencies.reservas import obtener_caso_cargar_reservas_demostracion
 from app.api.dependencies.transporte_rutas import (
     obtener_caso_cargar_rutas_transporte,
@@ -106,6 +107,7 @@ from app.api.routers.transporte_leyenda_api import router as transporte_leyenda_
 from app.api.routers.transporte_paradas_api import router as transporte_paradas_router
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
 from app.api.routers.transporte_documentos_api import router as transporte_documentos_router
+from app.api.routers.transporte_personal_api import router as transporte_personal_router
 from app.api.routers.transporte_progreso_api import router as transporte_progreso_router
 from app.api.routers.transporte_vehiculos_conductor_api import (
     router as transporte_vehiculos_conductor_router,
@@ -134,6 +136,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_restricciones_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
     obtener_caso_cargar_viajes_demostracion().ejecutar()
+    obtener_caso_cargar_personal_demostracion().ejecutar()
     obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_huespedes_demostracion().ejecutar()
@@ -232,6 +235,7 @@ app.include_router(transporte_rutas_router)
 app.include_router(transporte_paradas_router)
 app.include_router(transporte_leyenda_router)
 app.include_router(transporte_progreso_router)
+app.include_router(transporte_personal_router)
 app.include_router(transporte_abordaje_router)
 # Sistema
 app.include_router(reservas_router)

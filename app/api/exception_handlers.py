@@ -274,6 +274,17 @@ _MENSAJES_TIPO_MENU_ESPECIAL = {
 }
 
 
+_MENSAJES_TIPO_PERSONAL = {
+    "documento": "El documento debe tener entre 5 y 15 dígitos",
+    "nombre": "El nombre debe ser texto",
+    "correo": "El correo no tiene un formato válido",
+    "telefono": "El teléfono debe tener entre 7 y 15 dígitos",
+    "rol": "El rol debe ser CONDUCTOR o GUIA",
+    "licencia_conduccion": "La licencia de conducción debe ser texto",
+    "estado": "El estado debe ser ACTIVO o INACTIVO",
+}
+
+
 _MENSAJES_TIPO_RESERVA = {
     "id_paquete": "El identificador del paquete debe ser un entero positivo",
     "num_viajeros": "El número de viajeros debe ser un entero mayor a 0",
@@ -421,6 +432,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         _validacion_por_campo(_MENSAJES_TIPO_DOCUMENTO_VEHICULO),
     ),
     (_es_ruta_conductor_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_CONDUCTOR)),
+    (
+        lambda ruta: ruta.startswith("/api/v1/transporte/personal"),
+        _validacion_por_campo(_MENSAJES_TIPO_PERSONAL),
+    ),
     (
         lambda ruta: ruta.rstrip("/") == "/api/v1/reservas",
         _validacion_por_campo(_MENSAJES_TIPO_RESERVA),

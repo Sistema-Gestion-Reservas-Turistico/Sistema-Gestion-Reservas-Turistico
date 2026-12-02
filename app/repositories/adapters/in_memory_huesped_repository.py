@@ -79,6 +79,10 @@ class InMemoryHuespedRepository(HuespedRepository):
         with self._lock:
             self._habitaciones.setdefault(habitacion.id_habitacion, habitacion)
 
+    def listar_por_guia(self, id_guia: int) -> list[Huesped]:
+        with self._lock:
+            return [h for h in self._huespedes.values() if h.id_guia == id_guia]
+
     def listar_cargos(self, id_huesped: int) -> list[CargoHuesped]:
         with self._lock:
             return [c for c in self._cargos.values() if c.id_huesped == id_huesped]

@@ -67,3 +67,12 @@ class InMemoryUsuarioRepository(UsuarioRepository):
             )
             self._usuarios[usuario_id] = usuario_actualizado
             return usuario_actualizado
+
+    def actualizar_estado(self, usuario_id: int, estado: str) -> Usuario | None:
+        with self._lock:
+            usuario = self._usuarios.get(usuario_id)
+            if usuario is None:
+                return None
+            actualizado = replace(usuario, estado=estado)
+            self._usuarios[usuario_id] = actualizado
+            return actualizado
