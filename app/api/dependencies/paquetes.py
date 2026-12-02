@@ -62,9 +62,6 @@ from app.repositories.adapters.in_memory_tarifas_paquete_repository import (
     InMemoryPlanAlimentacionRepository,
     InMemoryTarifasPaqueteRepository,
 )
-from app.services.use_cases.cargar_planes_alimentacion_demostracion import (
-    CargarPlanesAlimentacionDemostracion,
-)
 from app.services.use_cases.registrar_tarifas_paquete import RegistrarTarifasPaqueteUseCase
 from app.services.use_cases.cargar_restricciones_demostracion import (
     CargarRestriccionesDemostracion,
@@ -295,10 +292,6 @@ def obtener_caso_consultar_restricciones(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> ConsultarRestriccionesCategoriaUseCase:
     return ConsultarRestriccionesCategoriaUseCase(restricciones, valores)
-
-
-def obtener_caso_cargar_planes_alimentacion() -> CargarPlanesAlimentacionDemostracion:
-    return CargarPlanesAlimentacionDemostracion(obtener_repositorio_planes_alimentacion())
 
 
 def obtener_caso_registrar_tarifas(

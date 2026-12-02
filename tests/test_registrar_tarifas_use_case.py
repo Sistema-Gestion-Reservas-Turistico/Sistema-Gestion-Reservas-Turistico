@@ -6,6 +6,7 @@ import pytest
 
 from app.domain.entities.alojamiento import Alojamiento, HabitacionAlojamiento
 from app.domain.entities.asignacion_alojamiento import AsignacionAlojamiento
+from app.domain.entities.alimentacion import PlanAlimentacion
 from app.domain.entities.paquete_turistico import PaqueteTuristico
 from app.domain.entities.tarifas_paquete import TarifasPaquete
 from app.domain.entities.vinculo_transporte import VinculoTransporte
@@ -81,7 +82,7 @@ def asignaciones() -> InMemoryAsignacionAlojamientoRepository:
 @pytest.fixture
 def planes() -> InMemoryPlanAlimentacionRepository:
     repo = InMemoryPlanAlimentacionRepository()
-    repo.registrar_plan(301)
+    repo.guardar(PlanAlimentacion(301, 12, "DESAYUNO", 4))
     return repo
 
 

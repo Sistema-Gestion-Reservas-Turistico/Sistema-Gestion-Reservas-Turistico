@@ -182,6 +182,10 @@ _MENSAJES_TIPO_PAQUETE = {
     "categoria": "La categoría debe ser texto",
     "nivel_exigencia": "El nivel de exigencia debe ser texto",
     "condiciones": "Las condiciones deben ser texto",
+    # Plan de alimentación (HU-49).
+    "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
+    "tipo_alimentacion": "El tipo de alimentación debe ser texto",
+    "dias": "Los días del plan de alimentación deben ser un entero mayor a 0",
     # Tarifas del paquete (NEW-07).
     "costo_transporte": "Los costos deben ser números mayores o iguales a 0",
     "costo_alojamiento": "Los costos deben ser números mayores o iguales a 0",

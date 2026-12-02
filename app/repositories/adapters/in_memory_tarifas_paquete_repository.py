@@ -1,5 +1,6 @@
 from threading import Lock
 
+from app.domain.entities.alimentacion import PlanAlimentacion
 from app.domain.entities.tarifas_paquete import TarifasPaquete
 from app.domain.interfaces.tarifas_paquete import (
     PlanAlimentacionRepository,
@@ -24,13 +25,14 @@ class InMemoryTarifasPaqueteRepository(TarifasPaqueteRepository):
 
 class InMemoryPlanAlimentacionRepository(PlanAlimentacionRepository):
     def __init__(self) -> None:
-        self._con_plan: set[int] = set()
+        self._por_paquete: dict[int, PlanAlimentacion] = {}
         self._lock = Lock()
 
-    def tiene_plan(self, id_paquete: int) -> bool:
+    def obtener(self, id_paquete: int) -> PlanAlimentacion | None:
         with self._lock:
-            return id_paquete in self._con_plan
+            return self._por_paquete.get(id_paquete)
 
-    def registrar_plan(self, id_paquete: int) -> None:
+    def guardar(self, plan: PlanAlimentacion) -> PlanAlimentacion:
         with self._lock:
-            self._con_plan.add(id_paquete)
+            self._por_paquete[plan.id_paquete] = plan
+            return plan

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from app.domain.entities.alimentacion import PlanAlimentacion
 from app.domain.entities.tarifas_paquete import TarifasPaquete
 
 
@@ -17,16 +18,17 @@ class TarifasPaqueteRepository(ABC):
 
 
 class PlanAlimentacionRepository(ABC):
-    """Puerto hacia el plan de alimentación del paquete (HU-49).
-
-    HU-49 aún no existe; mientras tanto solo responde si el paquete tiene
-    plan, que es lo que necesita NEW-07 para exigir ``costo_alimentacion``.
-    """
+    """Plan de alimentación de cada paquete (HU-49). Un paquete tiene a lo
+    sumo uno; NEW-07 lo consulta para exigir ``costo_alimentacion``."""
 
     @abstractmethod
+    def obtener(self, id_paquete: int) -> PlanAlimentacion | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def guardar(self, plan: PlanAlimentacion) -> PlanAlimentacion:
+        """Reemplaza el plan anterior del paquete, si lo había."""
+        raise NotImplementedError
+
     def tiene_plan(self, id_paquete: int) -> bool:
-        raise NotImplementedError
-
-    @abstractmethod
-    def registrar_plan(self, id_paquete: int) -> None:
-        raise NotImplementedError
+        return self.obtener(id_paquete) is not None

@@ -6,13 +6,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.dependencies.abordaje import obtener_caso_cargar_vinculos_demostracion
+from app.api.dependencies.alimentacion import obtener_caso_cargar_alimentacion_demostracion
 from app.api.dependencies.alojamientos import (
     obtener_caso_cargar_alojamientos_demostracion,
     obtener_caso_cargar_parametros_servicios_alojamiento,
 )
 from app.api.dependencies.destinos import obtener_caso_cargar_destinos_geograficos
 from app.api.dependencies.paquetes import (
-    obtener_caso_cargar_planes_alimentacion,
     obtener_caso_cargar_restricciones_demostracion,
     obtener_caso_cargar_paquetes_demostracion,
     obtener_caso_cargar_parametros_paquetes,
@@ -59,6 +59,7 @@ from app.api.routers.parametros_alojamiento_alimentacion_api import (
     router as alojamiento_alimentacion_router,
 )
 from app.api.routers.paquetes_admin_api import router as paquetes_admin_router
+from app.api.routers.paquetes_alimentacion_api import router as paquetes_alimentacion_router
 from app.api.routers.paquetes_alojamiento_api import router as paquetes_alojamiento_router
 from app.api.routers.paquetes_catalogo_api import router as paquetes_catalogo_router
 from app.api.routers.paquetes_distintivos_api import router as paquetes_distintivos_router
@@ -105,7 +106,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_destinos_geograficos().ejecutar()
     obtener_caso_cargar_parametros_paquetes().ejecutar()
     obtener_caso_cargar_paquetes_demostracion().ejecutar()
-    obtener_caso_cargar_planes_alimentacion().ejecutar()
+    obtener_caso_cargar_alimentacion_demostracion().ejecutar()
     obtener_caso_cargar_restricciones_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
     obtener_caso_cargar_vinculos_demostracion().ejecutar()
@@ -146,6 +147,7 @@ app.include_router(paquetes_distintivos_router)
 app.include_router(paquetes_restricciones_router)
 app.include_router(paquetes_transporte_router)
 app.include_router(paquetes_alojamiento_router)
+app.include_router(paquetes_alimentacion_router)
 app.include_router(paquetes_tarifas_router)
 app.include_router(paquetes_publicacion_router)
 # Alojamientos

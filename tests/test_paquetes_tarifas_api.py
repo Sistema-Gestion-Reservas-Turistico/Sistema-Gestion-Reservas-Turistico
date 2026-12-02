@@ -12,6 +12,7 @@ from app.api.dependencies.paquetes import (
     obtener_repositorio_vinculos_transporte,
 )
 from app.domain.entities.asignacion_alojamiento import AsignacionAlojamiento
+from app.domain.entities.alimentacion import PlanAlimentacion
 from app.domain.entities.paquete_turistico import PaqueteTuristico
 from app.domain.entities.vinculo_transporte import VinculoTransporte
 from app.main import app
@@ -71,7 +72,7 @@ def repos():
     asignaciones = InMemoryAsignacionAlojamientoRepository()
     asignaciones.crear(AsignacionAlojamiento(0, 301, 27, "DOBLE", 2, INICIO, FIN), 100)
     planes = InMemoryPlanAlimentacionRepository()
-    planes.registrar_plan(301)
+    planes.guardar(PlanAlimentacion(301, 12, "DESAYUNO", 4))
     return {
         obtener_repositorio_paquetes: paquetes,
         obtener_repositorio_vinculos_transporte: vinculos,

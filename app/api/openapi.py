@@ -43,6 +43,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/paquetes/admin",
     "/api/v1/paquetes/admin/{id_paquete}/transporte",
     "/api/v1/paquetes/admin/{id_paquete}/alojamiento",
+    "/api/v1/paquetes/admin/{id_paquete}/alimentacion",
     "/api/v1/paquetes/admin/{id_paquete}/publicar",
     "/api/v1/paquetes/admin/{id_paquete}/tarifas",
     "/api/v1/paquetes/catalogo",
