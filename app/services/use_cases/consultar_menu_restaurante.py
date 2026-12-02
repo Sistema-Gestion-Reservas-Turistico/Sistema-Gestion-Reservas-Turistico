@@ -1,4 +1,13 @@
-"""HU-43: carta del restaurante con etiquetas de dieta y alérgenos."""
+"""HU-43: carta del restaurante con etiquetas de dieta y alérgenos.
+
+HU-44: mientras un menú especial está VIGENTE, el ítem muestra su precio
+especial; al vencer vuelve al precio regular.
+"""
+
+from collections.abc import Callable
+from datetime import date
+
+from app.domain.entities.menu_especial import ESTADO_MENU_VIGENTE
 
 from app.domain.exceptions.alimentacion_paquete import RestauranteNoEncontradoError
 from app.domain.exceptions.menu_restaurante import (
@@ -7,6 +16,7 @@ from app.domain.exceptions.menu_restaurante import (
     PersistenciaMenuError,
 )
 from app.domain.interfaces.alimentacion import RestauranteRepository
+from app.domain.interfaces.menu_especial import MenuEspecialRepository
 from app.domain.interfaces.valores_categorias_domain import ValoresCategoriaRepository
 from app.domain.models.menu_restaurante import (
     MENSAJE_CARTA,
@@ -19,14 +29,21 @@ from app.domain.models.menu_restaurante import (
 )
 from app.domain.models.parametros_alojamiento_alimentacion import RESTRICCION_ALIMENTARIA
 from app.domain.models.servicios_alojamiento import nombre_legible
+from app.services.use_cases.consultar_avisos_destino import hoy_en_colombia
 
 
 class ConsultarMenuRestauranteUseCase:
     def __init__(
-        self, restaurantes: RestauranteRepository, valores: ValoresCategoriaRepository
+        self,
+        restaurantes: RestauranteRepository,
+        valores: ValoresCategoriaRepository,
+        menus_especiales: MenuEspecialRepository | None = None,
+        hoy: Callable[[], date] = hoy_en_colombia,
     ) -> None:
         self._restaurantes = restaurantes
         self._valores = valores
+        self._menus_especiales = menus_especiales
+        self._hoy = hoy
 
     def ejecutar(
         self, id_restaurante: int | str | None, etiqueta: str | None = None
@@ -44,6 +61,7 @@ class ConsultarMenuRestauranteUseCase:
             restaurante = self._restaurantes.obtener_por_id(id_validado)
             if restaurante is None or not restaurante.activo:
                 raise RestauranteNoEncontradoError()
+            especiales = self._precios_especiales_vigentes(id_validado)
         except (EtiquetaDietaInexistenteError, RestauranteNoEncontradoError):
             raise
         except Exception as error:
@@ -54,7 +72,7 @@ class ConsultarMenuRestauranteUseCase:
             ItemCarta(
                 id_item=item.id_item,
                 nombre=item.nombre,
-                precio=int(item.precio) if item.precio == int(item.precio) else float(item.precio),
+                precio=_precio(especiales.get(item.id_item, item.precio)),
                 etiquetas_dieta=[
                     EtiquetaDieta(codigo, _nombre_etiqueta(catalogo, codigo))
                     for codigo in item.etiquetas_dieta
@@ -70,6 +88,22 @@ class ConsultarMenuRestauranteUseCase:
             return CartaRestauranteResponse(MENSAJE_CARTA, data, True)
         mensaje = MENSAJE_SIN_ITEMS if filtro is None else MENSAJE_SIN_ITEMS_ETIQUETA
         return CartaRestauranteResponse(mensaje, data, False)
+
+
+    def _precios_especiales_vigentes(self, id_restaurante: int) -> dict[int, float]:
+        if self._menus_especiales is None:
+            return {}
+        hoy = self._hoy()
+        return {
+            item.id_item: item.precio_especial
+            for menu in self._menus_especiales.listar_por_restaurante(id_restaurante)
+            if menu.estado_en(hoy) == ESTADO_MENU_VIGENTE
+            for item in menu.items
+        }
+
+
+def _precio(precio: float) -> int | float:
+    return int(precio) if precio == int(precio) else float(precio)
 
 
 def _validar_id_restaurante(id_restaurante: int | str | None) -> int:

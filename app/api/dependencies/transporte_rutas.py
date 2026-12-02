@@ -10,8 +10,22 @@ from app.api.dependencies.usuarios import (
 from app.api.dependencies.valores_categorias_api import (
     obtener_repositorio_valores_categoria,
 )
+from collections.abc import Callable
+from datetime import datetime
+
+from app.domain.interfaces.viaje_programado import ViajeProgramadoRepository
+from app.repositories.adapters.in_memory_viaje_programado_repository import (
+    InMemoryViajeProgramadoRepository,
+)
+from app.services.use_cases.actualizar_estado_vehiculo import (
+    ZONA_HORARIA_COLOMBIA,
+    ahora_en_colombia,
+)
+from app.services.use_cases.cargar_viajes_demostracion import CargarViajesDemostracion
+from app.services.use_cases.consultar_progreso_trayecto import ConsultarProgresoTrayectoUseCase
 from app.config import (
     DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS,
+    HORA_SIMULADA_PROGRESO,
     GOOGLE_MAPS_API_KEY,
     SEGUNDOS_TIMEOUT_GOOGLE_MAPS,
 )
@@ -134,3 +148,31 @@ def obtener_caso_enviar_alertas_vencimiento() -> EnviarAlertasVencimientoUseCase
         obtener_servicio_notificacion_correo(),
         DIAS_ALERTA_VENCIMIENTO_DOCUMENTOS,
     )
+
+
+# ── HU-30: progreso del trayecto ────────────────────────────────────────
+
+
+@lru_cache
+def obtener_repositorio_viajes() -> InMemoryViajeProgramadoRepository:
+    return InMemoryViajeProgramadoRepository()
+
+
+def obtener_reloj_progreso() -> Callable[[], datetime]:
+    """Hora actual de Colombia, o HORA_SIMULADA_PROGRESO si se configuró."""
+    if not HORA_SIMULADA_PROGRESO:
+        return ahora_en_colombia
+    simulada = datetime.fromisoformat(HORA_SIMULADA_PROGRESO).replace(tzinfo=ZONA_HORARIA_COLOMBIA)
+    return lambda: simulada
+
+
+def obtener_caso_consultar_progreso(
+    rutas: RutaTransporteRepository = Depends(obtener_repositorio_rutas),
+    viajes: ViajeProgramadoRepository = Depends(obtener_repositorio_viajes),
+    reloj: Callable[[], datetime] = Depends(obtener_reloj_progreso),
+) -> ConsultarProgresoTrayectoUseCase:
+    return ConsultarProgresoTrayectoUseCase(rutas, viajes, reloj)
+
+
+def obtener_caso_cargar_viajes_demostracion() -> CargarViajesDemostracion:
+    return CargarViajesDemostracion(obtener_repositorio_viajes())
