@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 ESTADO_RESTAURANTE_ACTIVO = "ACTIVO"
 ESTADO_ITEM_DISPONIBLE = "DISPONIBLE"
+ESTADO_ITEM_PAUSADO = "PAUSADO"  # lo pausa el restaurante (HU-45)
 ESTADO_PLAN_ASIGNADO = "ASIGNADO"
 
 
@@ -16,7 +17,19 @@ ESTADO_PLAN_ASIGNADO = "ASIGNADO"
 class ItemMenu:
     nombre: str
     tipo_alimentacion: str  # código de TIPO_ALIMENTACION
-    estado: str = ESTADO_ITEM_DISPONIBLE  # DISPONIBLE | AGOTADO
+    estado: str = ESTADO_ITEM_DISPONIBLE  # DISPONIBLE | AGOTADO | PAUSADO
+    # Carta (HU-43): etiquetas de dieta son códigos de RESTRICCION_ALIMENTARIA (HU-41).
+    id_item: int = 0
+    precio: float = 0.0
+    etiquetas_dieta: tuple[str, ...] = ()
+    alergenos: tuple[str, ...] = ()
+
+    @property
+    def disponible(self) -> bool:
+        return self.estado == ESTADO_ITEM_DISPONIBLE
+
+    def tiene_etiqueta(self, codigo: str) -> bool:
+        return any(e.casefold() == codigo.casefold() for e in self.etiquetas_dieta)
 
 
 @dataclass(frozen=True)
@@ -32,7 +45,7 @@ class Restaurante:
 
     def tiene_disponible(self, tipo_alimentacion: str) -> bool:
         return any(
-            item.estado == ESTADO_ITEM_DISPONIBLE
+            item.disponible
             and item.tipo_alimentacion.casefold() == tipo_alimentacion.casefold()
             for item in self.menu
         )

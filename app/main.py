@@ -30,6 +30,7 @@ from app.api.dependencies.transporte_rutas import obtener_caso_cargar_rutas_tran
 from app.api.dependencies.usuarios import obtener_caso_cargar_parametros_usuarios
 from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
+from app.api.routers.alimentacion_menu_api import router as alimentacion_menu_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_catalogo_api import router as alojamientos_catalogo_router
 from app.api.routers.alojamientos_listado_api import router as alojamientos_listado_router
@@ -152,6 +153,7 @@ app.include_router(paquetes_alimentacion_router)
 app.include_router(paquetes_tarifas_router)
 app.include_router(paquetes_publicacion_router)
 # Alojamientos
+app.include_router(alimentacion_menu_router)
 app.include_router(alojamientos_admin_router)
 app.include_router(alojamientos_listado_router)
 app.include_router(alojamientos_catalogo_router)

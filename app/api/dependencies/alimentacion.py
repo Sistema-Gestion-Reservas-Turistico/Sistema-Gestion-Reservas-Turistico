@@ -22,6 +22,7 @@ from app.repositories.adapters.in_memory_restaurante_repository import (
 from app.services.use_cases.asociar_alimentacion_paquete import (
     AsociarAlimentacionPaqueteUseCase,
 )
+from app.services.use_cases.consultar_menu_restaurante import ConsultarMenuRestauranteUseCase
 from app.services.use_cases.cargar_planes_alimentacion_demostracion import (
     CargarPlanesAlimentacionDemostracion,
 )
@@ -53,3 +54,10 @@ def obtener_caso_cargar_alimentacion_demostracion() -> CargarPlanesAlimentacionD
     return CargarPlanesAlimentacionDemostracion(
         obtener_repositorio_planes_alimentacion(), obtener_repositorio_restaurantes()
     )
+
+
+def obtener_caso_consultar_menu(
+    restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> ConsultarMenuRestauranteUseCase:
+    return ConsultarMenuRestauranteUseCase(restaurantes, valores)
