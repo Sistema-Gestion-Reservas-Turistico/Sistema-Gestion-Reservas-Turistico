@@ -263,6 +263,12 @@ def _es_ruta_conductor_vehiculo(ruta: str) -> bool:
     return ruta.startswith("/api/v1/transporte/vehiculos/") and ruta.rstrip("/").endswith("/conductor")
 
 
+_MENSAJES_TIPO_CARGO_HUESPED = {
+    "concepto": "El concepto del cargo debe ser texto",
+    "monto": "El monto debe ser un número mayor a 0",
+}
+
+
 _MENSAJES_TIPO_DOCUMENTO_VEHICULO = {
     "tipo_documento": "El tipo de documento debe ser SOAT, REVISION_TECNICOMECANICA o SEGURO",
     "numero_documento": "El número del documento debe ser texto",
@@ -390,6 +396,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta.startswith("/api/v1/transporte/rutas"),
         _validacion_por_campo(_MENSAJES_TIPO_RUTA),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alojamiento/huespedes/"),
+        _validacion_por_campo(_MENSAJES_TIPO_CARGO_HUESPED),
     ),
     (
         lambda ruta: ruta.startswith("/api/v1/alojamiento/admin"),
