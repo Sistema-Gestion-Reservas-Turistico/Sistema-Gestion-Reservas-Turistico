@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.dependencies.abordaje import obtener_caso_cargar_vinculos_demostracion
 from app.api.dependencies.alojamientos import (
     obtener_caso_cargar_alojamientos_demostracion,
     obtener_caso_cargar_parametros_servicios_alojamiento,
@@ -78,6 +79,7 @@ from app.api.routers.transporte_asignaciones_api import (
 from app.api.routers.transporte_rutas_admin_api import (
     router as transporte_rutas_admin_router,
 )
+from app.api.routers.transporte_abordaje_api import router as transporte_abordaje_router
 from app.api.routers.transporte_paradas_api import router as transporte_paradas_router
 from app.api.routers.transporte_rutas_api import router as transporte_rutas_router
 from app.api.routers.transporte_vehiculos_conductor_api import (
@@ -106,6 +108,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_planes_alimentacion().ejecutar()
     obtener_caso_cargar_restricciones_demostracion().ejecutar()
     obtener_caso_cargar_rutas_transporte().ejecutar()
+    obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
@@ -158,6 +161,7 @@ app.include_router(transporte_asignaciones_router)
 app.include_router(transporte_rutas_admin_router)
 app.include_router(transporte_rutas_router)
 app.include_router(transporte_paradas_router)
+app.include_router(transporte_abordaje_router)
 # Sistema
 app.include_router(reservas_metodo_pago_router)
 
