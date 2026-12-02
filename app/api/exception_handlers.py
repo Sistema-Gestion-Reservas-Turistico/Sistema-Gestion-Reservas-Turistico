@@ -274,6 +274,15 @@ _MENSAJES_TIPO_MENU_ESPECIAL = {
 }
 
 
+_MENSAJES_TIPO_PEDIDO = {
+    "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
+    "items": "Los items deben ser una lista de objetos con id_item y cantidad",
+    "id_item": "El id_item de cada ítem debe ser un entero positivo",
+    "cantidad": "La cantidad de cada ítem debe ser un entero mayor a 0",
+    "id_reserva": "El identificador de la reserva debe ser un entero positivo",
+}
+
+
 _MENSAJES_TIPO_CARGO_HUESPED = {
     "concepto": "El concepto del cargo debe ser texto",
     "monto": "El monto debe ser un número mayor a 0",
@@ -402,6 +411,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         _validacion_por_campo(_MENSAJES_TIPO_DOCUMENTO_VEHICULO),
     ),
     (_es_ruta_conductor_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_CONDUCTOR)),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alimentacion/pedidos"),
+        _validacion_por_campo(_MENSAJES_TIPO_PEDIDO),
+    ),
     (
         lambda ruta: ruta.rstrip("/") == "/api/v1/alimentacion/menu/especiales",
         _validacion_por_campo(_MENSAJES_TIPO_MENU_ESPECIAL),

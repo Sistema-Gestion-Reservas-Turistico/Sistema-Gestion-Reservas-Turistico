@@ -5,6 +5,7 @@ lo calcula con las fechas, así la carta (HU-43) muestra el precio correcto
 aunque la tarea aún no haya corrido ese día.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
@@ -42,3 +43,17 @@ class MenuEspecial:
 
     def precio_de(self, id_item: int) -> float | None:
         return next((i.precio_especial for i in self.items if i.id_item == id_item), None)
+
+
+def precios_especiales_vigentes(menus: Iterable[MenuEspecial], hoy: date) -> dict[int, float]:
+    """Precio especial de cada ítem con un menú VIGENTE hoy (carta HU-43 y pedido NEW-06).
+
+    No hay cruces de vigencia por ítem (HU-44), así que cada ítem tiene a lo
+    sumo un precio especial vigente.
+    """
+    return {
+        item.id_item: item.precio_especial
+        for menu in menus
+        if menu.estado_en(hoy) == ESTADO_MENU_VIGENTE
+        for item in menu.items
+    }

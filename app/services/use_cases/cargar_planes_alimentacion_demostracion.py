@@ -1,8 +1,9 @@
 """Restaurantes y plan de alimentación de demostración (HU-49).
 
 - 12 "Restaurante Aliado Central": activo, con desayunos DISPONIBLES, una
-  ensalada vegetariana y una trucha (1024 y 1031 son los ítems del menú
-  especial de HU-44); el bowl vegetariano está PAUSADO (HU-43).
+  ensalada vegetariana (1031) y una bandeja paisa de 32.000 (1024): son los
+  ítems del menú especial de HU-44 y del pedido de NEW-06. El bowl
+  vegetariano (1032) está PAUSADO (HU-43 y Caso 2 de NEW-06).
 - 13 "Restaurante Cerrado Demo": inactivo.
 - 14 "Restaurante sin Desayunos Demo": activo, desayunos AGOTADOS
   (API_INT_ValidaMenu responde que no hay menú: Caso 2 de HU-49) y sin
@@ -27,7 +28,7 @@ class CargarPlanesAlimentacionDemostracion:
     def ejecutar(self) -> None:
         for restaurante in (
             Restaurante(12, "Restaurante Aliado Central", menu=(
-                ItemMenu("Trucha a la plancha", "ALMUERZO", id_item=1024, precio=38000, alergenos=("PESCADO",)),
+                ItemMenu("Bandeja paisa", "ALMUERZO", id_item=1024, precio=32000, alergenos=("HUEVO",)),
                 ItemMenu("Desayuno típico paisa", "DESAYUNO", id_item=1029, precio=22000, alergenos=("HUEVO", "LACTEOS")),
                 ItemMenu("Calentado con arepa", "DESAYUNO", id_item=1030, precio=15000, alergenos=("HUEVO",)),
                 ItemMenu("Ensalada de quinua", "ALMUERZO", id_item=1031, precio=18000, etiquetas_dieta=("VEGETARIANA",)),
