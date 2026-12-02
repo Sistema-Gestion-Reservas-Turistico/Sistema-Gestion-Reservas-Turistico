@@ -323,6 +323,12 @@ _MENSAJES_TIPO_ITEM_CARTA = {
 }
 
 
+_MENSAJES_TIPO_DISPONIBILIDAD_ITEM = {
+    "disponible": "El campo disponible es obligatorio y debe ser verdadero o falso",
+    "motivo": "El motivo debe ser texto",
+}
+
+
 _MENSAJES_TIPO_PEDIDO = {
     "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
     "items": "Los items deben ser una lista de objetos con id_item y cantidad",
@@ -483,6 +489,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta.startswith("/api/v1/alimentacion/pedidos"),
         _validacion_por_campo(_MENSAJES_TIPO_PEDIDO),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alimentacion/menu/") and ruta.rstrip("/").endswith("/disponibilidad"),
+        _validacion_por_campo(_MENSAJES_TIPO_DISPONIBILIDAD_ITEM),
     ),
     (
         lambda ruta: ruta.rstrip("/") == "/api/v1/alimentacion/menu",

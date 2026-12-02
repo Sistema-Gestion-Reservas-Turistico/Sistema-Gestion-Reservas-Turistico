@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 from app.domain.entities.alimentacion import ItemMenu, Restaurante
 
@@ -21,6 +22,18 @@ class RestauranteRepository(ABC):
         ``ComponentesComboInvalidosError`` (componentes que no son del
         restaurante). Sin orden, o con uno mayor al tamaño de la carta, el
         ítem queda de último; los que estaban desde esa posición bajan un lugar.
+        """
+        raise NotImplementedError
+
+    def actualizar_disponibilidad(
+        self, id_item: int, estado: str, motivo: str | None, ahora: datetime
+    ) -> tuple[ItemMenu, bool]:
+        """HU-45: pasa el ítem a ``estado`` (DISPONIBLE o PAUSADO).
+
+        Devuelve (ítem, si cambió). Si ya tenía ese estado no toca nada, ni
+        el motivo. Lanza ``ItemCartaNoEncontradoError`` si no existe en
+        ningún restaurante. Los pedidos guardan su propia copia de los ítems,
+        así que los ya confirmados no cambian.
         """
         raise NotImplementedError
 

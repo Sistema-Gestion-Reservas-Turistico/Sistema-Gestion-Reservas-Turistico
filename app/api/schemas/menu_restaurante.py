@@ -103,3 +103,34 @@ class ItemCartaResponseSchema(ApiResponse[ItemCartaDataSchema]):
 
 class ErrorItemCartaResponseSchema(ApiErrorResponse):
     pass
+
+
+# ── HU-45: disponibilidad de ítems ──────────────────────────────────────
+
+
+class ActualizarDisponibilidadItemRequest(BaseModel):
+    """Cuerpo de PATCH /api/v1/alimentacion/menu/{id_item}/disponibilidad."""
+
+    model_config = ConfigDict(json_schema_extra={"example": {"disponible": False, "motivo": "Insumo agotado"}})
+
+    disponible: StrictBool | None = Field(
+        default=None, description="Obligatorio. false pausa el ítem (PAUSADO); true lo reactiva (DISPONIBLE)."
+    )
+    motivo: StrictStr | None = Field(default=None, description="Opcional. Máximo 200 caracteres.")
+
+
+class DisponibilidadItemDataSchema(BaseModel):
+    id_item: int
+    nombre: str
+    disponible: bool
+    estado: str = Field(description="DISPONIBLE o PAUSADO.")
+    motivo: str | None = Field(description="Motivo del último cambio; null si no se indicó.")
+    fecha_actualizacion: str = Field(description="ISO 8601, hora de Colombia.")
+
+
+class DisponibilidadItemResponseSchema(ApiResponse[DisponibilidadItemDataSchema]):
+    pass
+
+
+class ErrorDisponibilidadItemResponseSchema(ApiErrorResponse):
+    pass
