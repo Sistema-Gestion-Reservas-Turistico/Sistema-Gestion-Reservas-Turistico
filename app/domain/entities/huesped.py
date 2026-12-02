@@ -34,6 +34,12 @@ class Huesped:
     estado_cuenta: str = ESTADO_CUENTA_ABIERTA
     id_habitacion: int | None = None
     personas: int = 1  # el huésped y quienes comparten su habitación
+    acompanantes: tuple[str, ...] = ()  # nombres de quienes comparten su habitación (HU-36)
+
+    @property
+    def nombres(self) -> list[str]:
+        """El huésped y sus acompañantes, como los ve el guía (HU-36)."""
+        return [self.nombre, *self.acompanantes]
 
     @property
     def cuenta_abierta(self) -> bool:

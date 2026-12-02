@@ -84,6 +84,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/alojamiento/huespedes/{id_huesped}/cargos",
     "/api/v1/alojamiento/huespedes/{id_huesped}/habitacion",
     "/api/v1/alojamiento/habitaciones/{id_habitacion}/estado",
+    "/api/v1/alojamiento/tours/{id_tour}/habitaciones",
 }
 
 # Códigos de error cuyas respuestas conservan data (200 sin resultados, o

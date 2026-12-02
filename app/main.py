@@ -32,7 +32,10 @@ from app.api.dependencies.parametros_pagos import obtener_caso_cargar_parametros
 from app.api.dependencies.parametros_transporte import (
     obtener_caso_cargar_parametros_transporte,
 )
-from app.api.dependencies.huespedes import obtener_caso_cargar_huespedes_demostracion
+from app.api.dependencies.huespedes import (
+    obtener_caso_cargar_huespedes_demostracion,
+    obtener_caso_cargar_tours_demostracion,
+)
 from app.api.dependencies.personal_operativo import obtener_caso_cargar_personal_demostracion
 from app.api.dependencies.pagos import (
     obtener_caso_cargar_pagos_demostracion,
@@ -57,6 +60,7 @@ from app.api.routers.alojamiento_habitaciones_estado_api import (
     router as alojamiento_habitaciones_estado_router,
 )
 from app.api.routers.alojamiento_huespedes_api import router as alojamiento_huespedes_router
+from app.api.routers.alojamiento_tours_api import router as alojamiento_tours_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_ficha_api import router as alojamientos_ficha_router
 from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
@@ -150,6 +154,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_huespedes_demostracion().ejecutar()
+    obtener_caso_cargar_tours_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
     obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
@@ -238,6 +243,7 @@ app.include_router(alojamientos_catalogo_router)
 app.include_router(alojamientos_habitaciones_router)
 app.include_router(alojamientos_ficha_router)
 app.include_router(alojamiento_huespedes_router)
+app.include_router(alojamiento_tours_router)
 app.include_router(alojamiento_habitaciones_estado_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
