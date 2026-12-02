@@ -37,6 +37,7 @@ from app.services.use_cases.asociar_alimentacion_paquete import (
     AsociarAlimentacionPaqueteUseCase,
 )
 from app.services.use_cases.consultar_menu_restaurante import ConsultarMenuRestauranteUseCase
+from app.services.use_cases.registrar_item_carta import RegistrarItemCartaUseCase
 from app.services.use_cases.cargar_planes_alimentacion_demostracion import (
     CargarPlanesAlimentacionDemostracion,
 )
@@ -128,3 +129,13 @@ def obtener_caso_registrar_preferencias(
 ) -> RegistrarPreferenciasPedidoUseCase:
     """HU-42."""
     return RegistrarPreferenciasPedidoUseCase(pedidos, restaurantes)
+
+
+# ── HU-41: registro de ítems en la carta ────────────────────────────────
+
+
+def obtener_caso_registrar_item_carta(
+    restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
+    valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
+) -> RegistrarItemCartaUseCase:
+    return RegistrarItemCartaUseCase(restaurantes, valores)

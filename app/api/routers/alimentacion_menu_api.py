@@ -1,14 +1,18 @@
 from dataclasses import asdict
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Body, Depends, Query, status
 
-from app.api.dependencies.alimentacion import obtener_caso_consultar_menu
-from app.api.dependencies.autorizacion import autenticar_jwt
+from app.api.dependencies.alimentacion import obtener_caso_consultar_menu, obtener_caso_registrar_item_carta
+from app.api.dependencies.autorizacion import autenticar_jwt, autorizar_administrador_jwt
 from app.api.responses import JSONResponse, api_error_response
 from app.api.schemas.menu_restaurante import (
     CartaRestauranteDataSchema,
     CartaRestauranteResponseSchema,
     ErrorCartaRestauranteResponseSchema,
+    ErrorItemCartaResponseSchema,
+    ItemCartaDataSchema,
+    ItemCartaResponseSchema,
+    RegistrarItemCartaRequest,
 )
 from app.domain.exceptions.alimentacion_paquete import RestauranteNoEncontradoError
 from app.domain.exceptions.menu_restaurante import (
@@ -16,15 +20,23 @@ from app.domain.exceptions.menu_restaurante import (
     EtiquetaDietaInexistenteError,
     PersistenciaMenuError,
 )
+from app.domain.exceptions.item_carta import (
+    DatosItemCartaInvalidosError,
+    ItemCartaDuplicadoError,
+    PersistenciaItemCartaError,
+    RestauranteAliadoNoEncontradoError,
+)
+from app.domain.models.item_carta import RegistrarItemCartaCreate
 from app.services.use_cases.consultar_menu_restaurante import ConsultarMenuRestauranteUseCase
+from app.services.use_cases.registrar_item_carta import RegistrarItemCartaUseCase
 
 
 router = APIRouter(prefix="/api/v1/alimentacion", tags=["Alimentación"])
 
 
-def _error_doc(descripcion: str, mensaje: str) -> dict:
+def _error_doc(descripcion: str, mensaje: str, modelo: type = ErrorCartaRestauranteResponseSchema) -> dict:
     return {
-        "model": ErrorCartaRestauranteResponseSchema,
+        "model": modelo,
         "description": descripcion,
         "content": {
             "application/json": {
@@ -134,6 +146,110 @@ def consultar_menu(
         message=respuesta.mensaje,
         errorCode=None if respuesta.success else "NO_RESULTS",
         data=CartaRestauranteDataSchema(**asdict(respuesta.data)),
+    )
+
+
+def _error_registro(descripcion: str, mensaje: str) -> dict:
+    return _error_doc(descripcion, mensaje, ErrorItemCartaResponseSchema)
+
+
+@router.post(
+    "/menu",
+    response_model=ItemCartaResponseSchema,
+    status_code=status.HTTP_201_CREATED,
+    summary="Registrar ítem en la carta del restaurante",
+    description=(
+        "Alimenta la carta que consultan los clientes (HU-43) y que luego se "
+        "vincula a los paquetes turísticos.\n\n"
+        "**Entrada:** `id_restaurante`, `tipo_item` (PLATILLO | BEBIDA | "
+        "COMBO), `nombre`, `descripcion`, `precio`, `ingredientes`, "
+        "`ingredientes_adicionales`, `contiene_alergenos`, `alergenos`, "
+        "`etiquetas_dieta`, `componentes`, `imagen_url` y `orden`.\n\n"
+        "**Salida:** `id_item`, `id_restaurante`, `tipo_item`, `nombre`, "
+        "`precio`, `contiene_alergenos`, `alergenos`, `etiquetas_dieta`, "
+        "`orden` y `estado` (DISPONIBLE).\n\n"
+        "**Reglas:** el restaurante debe existir y estar activo (404). "
+        "`contiene_alergenos` es obligatorio; si es true, `alergenos` trae al "
+        "menos un valor (se guardan como códigos: \"lácteos\" → LACTEOS), y "
+        "si es false, la lista va vacía. `precio` mayor a 0. "
+        "`etiquetas_dieta` son códigos activos de RESTRICCION_ALIMENTARIA. Un "
+        "COMBO referencia al menos dos ítems del mismo restaurante en "
+        "`componentes`; los demás tipos no llevan componentes. No puede haber "
+        "dos ítems con el mismo nombre y tipo en el restaurante (409). El ítem "
+        "se ubica en la posición `orden` (los siguientes bajan un lugar); sin "
+        "`orden`, o con uno mayor al tamaño de la carta, queda de último.\n\n"
+        "**Seguridad:** requiere JWT con rol **Administrador**."
+    ),
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": ItemCartaResponseSchema,
+            "description": "Ítem registrado en estado DISPONIBLE.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "mensaje": "Ítem de carta registrado exitosamente",
+                        "data": {
+                            "id_item": 1024,
+                            "id_restaurante": 12,
+                            "tipo_item": "PLATILLO",
+                            "nombre": "Bandeja paisa",
+                            "precio": 32000,
+                            "contiene_alergenos": True,
+                            "alergenos": ["LACTEOS"],
+                            "etiquetas_dieta": [],
+                            "orden": 3,
+                            "estado": "DISPONIBLE",
+                        },
+                        "success": True,
+                    }
+                }
+            },
+        },
+        status.HTTP_400_BAD_REQUEST: _error_registro(
+            "Falta un campo obligatorio o tiene un valor inválido.",
+            "Debe indicar si el ítem contiene alérgenos comunes",
+        ),
+        status.HTTP_401_UNAUTHORIZED: _error_registro(
+            "Token JWT requerido o inválido.", "Authentication is required"
+        ),
+        status.HTTP_403_FORBIDDEN: _error_registro(
+            "Se requiere rol Administrador.", "Administrator access is required"
+        ),
+        status.HTTP_404_NOT_FOUND: _error_registro(
+            "El restaurante no existe o está inactivo.",
+            "No existe un restaurante aliado activo con el identificador indicado",
+        ),
+        status.HTTP_409_CONFLICT: _error_registro(
+            "Ya hay un ítem con el mismo nombre y tipo en el restaurante.",
+            "Ya existe un ítem con el mismo nombre y tipo en el restaurante",
+        ),
+        status.HTTP_503_SERVICE_UNAVAILABLE: _error_registro(
+            "La base de datos no está disponible.", "No fue posible registrar el ítem en la carta"
+        ),
+    },
+)
+def registrar_item_carta(
+    _: None = Depends(autorizar_administrador_jwt),
+    caso: RegistrarItemCartaUseCase = Depends(obtener_caso_registrar_item_carta),
+    # Opcional: sin cuerpo también responde 400 con el campo que falta.
+    solicitud: RegistrarItemCartaRequest | None = Body(default=None),
+) -> ItemCartaResponseSchema | JSONResponse:
+    datos = RegistrarItemCartaCreate(**solicitud.model_dump()) if solicitud else RegistrarItemCartaCreate()
+    try:
+        respuesta = caso.ejecutar(datos)
+    except DatosItemCartaInvalidosError as error:
+        return _error(status.HTTP_400_BAD_REQUEST, str(error))
+    except RestauranteAliadoNoEncontradoError as error:
+        return _error(status.HTTP_404_NOT_FOUND, str(error))
+    except ItemCartaDuplicadoError as error:
+        return _error(status.HTTP_409_CONFLICT, str(error))
+    except PersistenciaItemCartaError as error:
+        return _error(status.HTTP_503_SERVICE_UNAVAILABLE, str(error))
+
+    return ItemCartaResponseSchema(
+        success=True,
+        message=respuesta.mensaje,
+        data=ItemCartaDataSchema(**asdict(respuesta.data)),
     )
 
 
