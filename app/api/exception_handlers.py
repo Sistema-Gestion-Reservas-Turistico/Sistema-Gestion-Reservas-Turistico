@@ -182,6 +182,11 @@ _MENSAJES_TIPO_PAQUETE = {
     "categoria": "La categoría debe ser texto",
     "nivel_exigencia": "El nivel de exigencia debe ser texto",
     "condiciones": "Las condiciones deben ser texto",
+    # Tarifas del paquete (NEW-07).
+    "costo_transporte": "Los costos deben ser números mayores o iguales a 0",
+    "costo_alojamiento": "Los costos deben ser números mayores o iguales a 0",
+    "costo_alimentacion": "Los costos deben ser números mayores o iguales a 0",
+    "moneda": "La moneda debe ser COP",
     # Recomendaciones (HU-53), opcionales al estructurar el paquete.
     "recomendaciones": "Las recomendaciones deben ser una lista de objetos con tipo y descripcion",
     "tipo": "El tipo de recomendación debe ser texto",
