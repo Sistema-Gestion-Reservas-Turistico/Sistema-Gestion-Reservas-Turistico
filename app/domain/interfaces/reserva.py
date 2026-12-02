@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 from app.domain.entities.reserva import Reserva
 
@@ -10,6 +11,14 @@ class ReservaRepository(ABC):
 
     @abstractmethod
     def crear_si_no_existe(self, reserva: Reserva) -> Reserva:
+        raise NotImplementedError
+
+    def crear_con_cupo(self, reserva: Reserva, cupo_maximo: int, ahora: datetime) -> Reserva:
+        """Asigna el id y guarda si el paquete aún tiene cupo (NEW-05).
+
+        Cuenta y guarda en la misma operación: dos reservas simultáneas no
+        pueden pasarse del cupo. Lanza ``CuposInsuficientesError``.
+        """
         raise NotImplementedError
 
     @abstractmethod

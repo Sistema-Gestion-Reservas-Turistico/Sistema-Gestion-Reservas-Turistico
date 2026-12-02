@@ -62,6 +62,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/transporte/asignaciones",
     "/api/v1/transporte/rutas",
     "/api/v1/transporte/rutas/{id_ruta}",
+    "/api/v1/reservas",
     "/api/v1/reservas/{id_reserva}/metodo-pago",
     "/api/v1/alimentacion/menu",
     "/api/v1/alimentacion/menu/especiales",

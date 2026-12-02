@@ -92,6 +92,7 @@ from app.api.routers.paquetes_tarifas_api import router as paquetes_tarifas_rout
 from app.api.routers.paquetes_transporte_api import router as paquetes_transporte_router
 from app.api.routers.parametros_pagos_api import router as pagos_router
 from app.api.routers.parametros_transporte_api import router as transporte_router
+from app.api.routers.reservas_api import router as reservas_router
 from app.api.routers.reservas_metodo_pago_api import router as reservas_metodo_pago_router
 from app.api.routers.sistema_api import router as sistema_router
 from app.api.routers.transporte_asignaciones_api import (
@@ -233,6 +234,7 @@ app.include_router(transporte_leyenda_router)
 app.include_router(transporte_progreso_router)
 app.include_router(transporte_abordaje_router)
 # Sistema
+app.include_router(reservas_router)
 app.include_router(reservas_metodo_pago_router)
 
 app.include_router(sistema_router)
