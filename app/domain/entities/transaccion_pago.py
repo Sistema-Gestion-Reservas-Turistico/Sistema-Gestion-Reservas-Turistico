@@ -26,6 +26,16 @@ class TransaccionPago:
     moneda: str = MONEDA_PAGOS
     creada_en: datetime | None = None
     actualizada_en: datetime | None = None
+    numero_recibo: str | None = None  # HU-60: se asigna al aprobarse
+
+    @property
+    def aprobada(self) -> bool:
+        return self.estado == ESTADO_TX_APROBADA
+
+    @property
+    def fecha_pago(self) -> datetime | None:
+        """HU-60: cuándo la pasarela confirmó el pago (o se creó, si no hay más)."""
+        return self.actualizada_en or self.creada_en
 
     @property
     def final(self) -> bool:
@@ -38,3 +48,8 @@ class TransaccionPago:
 
 def referencia_pago(id_reserva: int, intento: int) -> str:
     return f"RES-{id_reserva}-{intento}"
+
+
+def numero_recibo(anio: int, consecutivo: int) -> str:
+    """HU-60: REC-2026-0001. El consecutivo se reinicia cada año."""
+    return f"REC-{anio}-{consecutivo:04d}"

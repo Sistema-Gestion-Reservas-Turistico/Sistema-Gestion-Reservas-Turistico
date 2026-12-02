@@ -1,6 +1,7 @@
 """Puertos del módulo de Pagos (HU-58)."""
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 
 from app.domain.entities.costeo_paquete import MontosEnPesos
 from app.domain.entities.reserva import Reserva
@@ -23,6 +24,10 @@ class TransaccionPagoRepository(ABC):
         Lanza ``PagoYaAprobadoError`` o ``PagoEnProcesoError`` si la reserva ya
         tiene una transacción APROBADA o PENDIENTE (evita cobros dobles).
         """
+        raise NotImplementedError
+
+    def listar_aprobadas(self, ids_reserva: Iterable[int]) -> list[TransaccionPago]:
+        """HU-60: transacciones APROBADA de esas reservas."""
         raise NotImplementedError
 
     @abstractmethod

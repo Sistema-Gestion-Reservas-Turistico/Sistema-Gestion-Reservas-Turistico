@@ -1,12 +1,18 @@
 import json
 from dataclasses import asdict
 
-from fastapi import APIRouter, Body, Depends, Request, status
+from fastapi import APIRouter, Body, Depends, Query, Request, status
 
 from app.api.dependencies.autorizacion import autenticar_jwt
-from app.api.dependencies.pagos import obtener_caso_confirmar_pago, obtener_caso_procesar_pago
+from app.api.dependencies.pagos import (
+    obtener_caso_confirmar_pago,
+    obtener_caso_procesar_pago,
+    obtener_caso_recibos_pago,
+)
 from app.api.responses import JSONResponse, api_error_response
 from app.api.schemas.pagos import (
+    RecibosPagoDataSchema,
+    RecibosPagoResponseSchema,
     ErrorPagoResponseSchema,
     ProcesarPagoRequest,
     ResultadoWebhookDataSchema,
@@ -26,9 +32,14 @@ from app.domain.exceptions.pagos import (
     ReservaNoPagableError,
     TransaccionNoEncontradaError,
 )
+from app.domain.exceptions.recibos_pago import (
+    ParametroPaginacionRecibosInvalidoError,
+    PersistenciaRecibosPagoError,
+)
 from app.domain.exceptions.reserva import ReservaNoEncontradaError
 from app.domain.models.pagos import ProcesarPagoCreate
 from app.services.use_cases.confirmar_pago_webhook import ConfirmarPagoWebhookUseCase
+from app.services.use_cases.consultar_recibos_pago import ConsultarRecibosPagoUseCase
 from app.services.use_cases.procesar_pago import ProcesarPagoUseCase
 
 
@@ -219,4 +230,95 @@ async def webhook_pagos(
             estado_reserva=resultado.estado_reserva,
             codigo_qr=resultado.codigo_qr,
         ),
+    )
+
+
+_RECIBO_EJEMPLO = {
+    "numero_recibo": "REC-2027-0001",
+    "id_transaccion": "TX-880012",
+    "id_reserva": 9001,
+    "fecha_pago": "2026-10-25T20:40:00-05:00",
+    "monto": 23205000,
+    "metodo_pago": "PSE",
+}
+
+
+@router.get(
+    "/recibos",
+    response_model=RecibosPagoResponseSchema,
+    summary="Consultar recibos de pago",
+    description=(
+        "Le da al cliente comprobante de sus pagos.\n\n"
+        "**Entrada (query, opcionales):** `pagina` (por defecto 1) y `tamano` "
+        "(por defecto 10), enteros mayores a 0.\n\n"
+        "**Salida:** `pagina`, `total` (recibos en todas las páginas) y "
+        "`recibos[numero_recibo, id_transaccion, id_reserva, fecha_pago, "
+        "monto, metodo_pago]`.\n\n"
+        "Solo se incluyen las transacciones **APROBADA** de las reservas del "
+        "cliente autenticado (nunca las de otro usuario), ordenadas por "
+        "`fecha_pago` del más reciente al más antiguo. El número de recibo "
+        "se asigna cuando la pasarela aprueba el pago (HU-58). Si el cliente "
+        "no tiene recibos se responde 200 con lista vacía, `success: false` y "
+        "`errorCode: NO_RESULTS`.\n\n"
+        "**Seguridad:** requiere un JWT válido."
+    ),
+    responses={
+        status.HTTP_200_OK: {
+            "model": RecibosPagoResponseSchema,
+            "description": "Recibos del cliente (puede no tener ninguno).",
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "con_recibos": {
+                            "summary": "Un pago aprobado",
+                            "value": {
+                                "mensaje": "Consulta de recibos exitosa",
+                                "data": {"pagina": 1, "total": 1, "recibos": [_RECIBO_EJEMPLO]},
+                                "success": True,
+                            },
+                        },
+                        "sin_recibos": {
+                            "summary": "Cliente sin pagos aprobados",
+                            "value": {
+                                "mensaje": "No existen recibos de pago para el cliente",
+                                "data": {"pagina": 1, "total": 0, "recibos": []},
+                                "success": False,
+                            },
+                        },
+                    }
+                }
+            },
+        },
+        status.HTTP_400_BAD_REQUEST: _error_doc(
+            "pagina o tamano no son enteros mayores a 0.", "El parámetro pagina debe ser un entero mayor a 0"
+        ),
+        status.HTTP_401_UNAUTHORIZED: _error_doc("Token JWT requerido o inválido.", "Authentication is required"),
+        status.HTTP_503_SERVICE_UNAVAILABLE: _error_doc(
+            "La base de datos no está disponible.", "No fue posible consultar los recibos de pago"
+        ),
+    },
+)
+def consultar_recibos_pago(
+    # Texto para responder 400 con mensaje propio en vez del 422 genérico.
+    pagina: str | None = Query(
+        None, description="Opcional. Entero mayor a 0 (por defecto 1).", json_schema_extra={"type": "integer", "example": 1}
+    ),
+    tamano: str | None = Query(
+        None, description="Opcional. Entero mayor a 0 (por defecto 10).", json_schema_extra={"type": "integer", "example": 10}
+    ),
+    claims: dict = Depends(autenticar_jwt),
+    caso: ConsultarRecibosPagoUseCase = Depends(obtener_caso_recibos_pago),
+) -> RecibosPagoResponseSchema | JSONResponse:
+    try:
+        respuesta = caso.ejecutar(int(claims["sub"]), pagina, tamano)
+    except ParametroPaginacionRecibosInvalidoError as error:
+        return api_error_response(status.HTTP_400_BAD_REQUEST, str(error), traducir=False)
+    except PersistenciaRecibosPagoError as error:
+        return api_error_response(status.HTTP_503_SERVICE_UNAVAILABLE, str(error), traducir=False)
+
+    return RecibosPagoResponseSchema(
+        success=respuesta.success,
+        message=respuesta.mensaje,
+        errorCode=None if respuesta.success else "NO_RESULTS",
+        data=RecibosPagoDataSchema(**asdict(respuesta.data)),
     )

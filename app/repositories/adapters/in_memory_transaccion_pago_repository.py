@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import replace
 from threading import Lock
 
@@ -5,6 +6,7 @@ from app.domain.entities.transaccion_pago import (
     ESTADO_TX_APROBADA,
     ESTADO_TX_PENDIENTE,
     TransaccionPago,
+    numero_recibo,
 )
 from app.domain.exceptions.pagos import (
     PagoEnProcesoError,
@@ -47,8 +49,21 @@ class InMemoryTransaccionPagoRepository(TransaccionPagoRepository):
             if transaccion.final or transaccion.estado == estado:
                 return transaccion, False  # evento repetido o tardío: no cambia nada
             actualizada = replace(transaccion, estado=estado, actualizada_en=ahora)
+            if estado == ESTADO_TX_APROBADA:
+                # HU-60: el recibo se numera al aprobarse, bajo el mismo lock,
+                # así dos aprobaciones simultáneas no repiten número.
+                prefijo = numero_recibo(ahora.year, 0)[:-4]
+                emitidos = sum(
+                    1 for t in self._transacciones.values() if (t.numero_recibo or "").startswith(prefijo)
+                )
+                actualizada = replace(actualizada, numero_recibo=numero_recibo(ahora.year, emitidos + 1))
             self._transacciones[id_transaccion] = actualizada
             return actualizada, True
+
+    def listar_aprobadas(self, ids_reserva: Iterable[int]) -> list[TransaccionPago]:
+        reservas = set(ids_reserva)
+        with self._lock:
+            return [t for t in self._transacciones.values() if t.aprobada and t.id_reserva in reservas]
 
     def crear_si_no_existe(self, transaccion: TransaccionPago) -> None:
         """Para datos de demostración."""

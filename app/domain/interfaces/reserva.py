@@ -9,6 +9,10 @@ class ReservaRepository(ABC):
     def obtener_por_id(self, id_reserva: int) -> Reserva | None:
         raise NotImplementedError
 
+    def listar_por_cliente(self, id_cliente: int) -> list[Reserva]:
+        """HU-60: reservas del cliente, para cruzar sus pagos."""
+        raise NotImplementedError
+
     @abstractmethod
     def crear_si_no_existe(self, reserva: Reserva) -> Reserva:
         raise NotImplementedError

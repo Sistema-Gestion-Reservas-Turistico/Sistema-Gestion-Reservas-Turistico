@@ -39,3 +39,25 @@ class ResultadoWebhookResponseSchema(ApiResponse[ResultadoWebhookDataSchema]):
 
 class ErrorPagoResponseSchema(ApiErrorResponse):
     pass
+
+
+# ── HU-60: recibos de pago ──────────────────────────────────────────────
+
+
+class ReciboPagoSchema(BaseModel):
+    numero_recibo: str = Field(description="REC-<año>-<consecutivo>; se asigna al aprobarse el pago.")
+    id_transaccion: str
+    id_reserva: int
+    fecha_pago: str | None = Field(description="ISO 8601, hora de Colombia: cuándo se aprobó el pago.")
+    monto: int
+    metodo_pago: str
+
+
+class RecibosPagoDataSchema(BaseModel):
+    pagina: int
+    total: int = Field(description="Recibos del cliente en todas las páginas.")
+    recibos: list[ReciboPagoSchema]
+
+
+class RecibosPagoResponseSchema(ApiResponse[RecibosPagoDataSchema]):
+    pass

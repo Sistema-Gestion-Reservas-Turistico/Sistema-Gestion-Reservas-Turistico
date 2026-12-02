@@ -20,6 +20,10 @@ class InMemoryReservaRepository(ReservaRepository):
         with self._lock:
             return self._reservas.get(id_reserva)
 
+    def listar_por_cliente(self, id_cliente: int) -> list[Reserva]:
+        with self._lock:
+            return [r for r in self._reservas.values() if r.pertenece_a(id_cliente)]
+
     def crear_si_no_existe(self, reserva: Reserva) -> Reserva:
         with self._lock:
             return self._reservas.setdefault(reserva.id_reserva, reserva)

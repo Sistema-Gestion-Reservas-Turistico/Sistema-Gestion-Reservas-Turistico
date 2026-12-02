@@ -41,6 +41,7 @@ from app.services.use_cases.cargar_pagos_demostracion import (
     CargarTarifasPaqueteDemostracion,
 )
 from app.services.use_cases.confirmar_pago_webhook import ConfirmarPagoWebhookUseCase
+from app.services.use_cases.consultar_recibos_pago import ConsultarRecibosPagoUseCase
 from app.services.use_cases.consultar_resumen_cobro import ConsultarResumenCobroUseCase
 from app.services.use_cases.procesar_pago import ProcesarPagoUseCase
 
@@ -105,6 +106,14 @@ def obtener_caso_resumen_cobro(
 ) -> ConsultarResumenCobroUseCase:
     """HU-59."""
     return ConsultarResumenCobroUseCase(reservas, paquetes, costeo)
+
+
+def obtener_caso_recibos_pago(
+    reservas: ReservaRepository = Depends(obtener_repositorio_reservas),
+    transacciones: TransaccionPagoRepository = Depends(obtener_repositorio_transacciones),
+) -> ConsultarRecibosPagoUseCase:
+    """HU-60."""
+    return ConsultarRecibosPagoUseCase(reservas, transacciones)
 
 
 def obtener_caso_cargar_pagos_demostracion() -> CargarPagosDemostracion:
