@@ -70,6 +70,7 @@ _RUTAS_MENSAJES_DOMINIO = {
     "/api/v1/pagos/procesar",
     "/api/v1/pagos/webhook",
     "/api/v1/pagos/recibos",
+    "/api/v1/pagos/{id_transaccion}/estado",
     "/api/v1/alimentacion/menu",
     "/api/v1/alimentacion/menu/especiales",
     "/api/v1/alimentacion/menu/{id_item}/disponibilidad",

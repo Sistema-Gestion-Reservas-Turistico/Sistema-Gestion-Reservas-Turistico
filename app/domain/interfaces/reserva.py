@@ -9,6 +9,21 @@ class ReservaRepository(ABC):
     def obtener_por_id(self, id_reserva: int) -> Reserva | None:
         raise NotImplementedError
 
+    def liberar_cupo(self, id_reserva: int, ahora: datetime) -> Reserva:
+        """HU-56: un pago rechazado libera el cupo de una reserva PENDIENTE_PAGO.
+
+        La reserva sigue pendiente para que el cliente reintente. Lanza
+        ``ReservaNoEncontradaError`` si no existe.
+        """
+        raise NotImplementedError
+
+    def retener_cupo(self, id_reserva: int, cupo_maximo: int, hasta: datetime, ahora: datetime) -> Reserva:
+        """HU-56: el reintento vuelve a retener el cupo liberado, si aún hay.
+
+        Revisa y guarda en el mismo paso: lanza ``CuposInsuficientesError``.
+        """
+        raise NotImplementedError
+
     def listar_por_cliente(self, id_cliente: int) -> list[Reserva]:
         """HU-60: reservas del cliente, para cruzar sus pagos."""
         raise NotImplementedError

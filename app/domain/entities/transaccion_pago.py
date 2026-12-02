@@ -27,6 +27,14 @@ class TransaccionPago:
     creada_en: datetime | None = None
     actualizada_en: datetime | None = None
     numero_recibo: str | None = None  # HU-60: se asigna al aprobarse
+    # HU-56: alerta de pago rechazado.
+    motivo_rechazo: str | None = None  # el que informa la pasarela
+    cupo_liberado: bool = False
+    notificacion_enviada: bool = False
+
+    @property
+    def rechazada(self) -> bool:
+        return self.estado == ESTADO_TX_RECHAZADA
 
     @property
     def aprobada(self) -> bool:

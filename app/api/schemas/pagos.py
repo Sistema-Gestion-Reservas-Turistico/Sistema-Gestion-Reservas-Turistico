@@ -61,3 +61,20 @@ class RecibosPagoDataSchema(BaseModel):
 
 class RecibosPagoResponseSchema(ApiResponse[RecibosPagoDataSchema]):
     pass
+
+
+# ── HU-56: estado y alerta de la transacción ────────────────────────────
+
+
+class EstadoTransaccionDataSchema(BaseModel):
+    id_transaccion: str
+    id_reserva: int
+    estado: str = Field(description="PENDIENTE, APROBADA o RECHAZADA.")
+    motivo_rechazo: str | None = Field(description="Motivo informado por la pasarela; null si no fue rechazada.")
+    cupo_liberado: bool = Field(description="True si el rechazo liberó el cupo retenido (NEW-05).")
+    notificacion_enviada: bool = Field(description="True si se avisó al cliente por correo o SMS.")
+    puede_reintentar: bool = Field(description="True si fue rechazada y la reserva sigue PENDIENTE_PAGO.")
+
+
+class EstadoTransaccionResponseSchema(ApiResponse[EstadoTransaccionDataSchema]):
+    pass

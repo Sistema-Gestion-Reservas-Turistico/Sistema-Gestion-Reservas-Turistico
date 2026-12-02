@@ -31,11 +31,20 @@ class TransaccionPagoRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def aplicar_resultado(self, id_transaccion: str, estado: str, ahora) -> tuple[TransaccionPago, bool]:
+    def aplicar_resultado(
+        self, id_transaccion: str, estado: str, ahora, motivo_rechazo: str | None = None
+    ) -> tuple[TransaccionPago, bool]:
         """PENDIENTE -> APROBADA | RECHAZADA; devuelve (transacción, si cambió).
 
-        Un evento repetido sobre una transacción ya final no la cambia.
+        Un evento repetido sobre una transacción ya final no la cambia. Si se
+        rechaza, guarda el motivo que informó la pasarela (HU-56).
         """
+        raise NotImplementedError
+
+    def registrar_alerta_rechazo(
+        self, id_transaccion: str, cupo_liberado: bool, notificacion_enviada: bool
+    ) -> TransaccionPago:
+        """HU-56: deja constancia de la liberación del cupo y del aviso al cliente."""
         raise NotImplementedError
 
 
@@ -72,6 +81,6 @@ class NotificacionReservaService(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def pago_rechazado(self, reserva: Reserva, transaccion: TransaccionPago) -> None:
+    def pago_rechazado(self, reserva: Reserva, transaccion: TransaccionPago) -> bool:
         """Activa la alerta de pago rechazado (HU-56)."""
         raise NotImplementedError

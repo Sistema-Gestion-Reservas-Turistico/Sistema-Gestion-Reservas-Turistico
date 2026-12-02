@@ -24,6 +24,7 @@ _TIPOS_DOCUMENTO = (
 )
 _ZONA_HORARIA = timezone(timedelta(hours=-5), name="COT")
 CORREO_CLIENTE_PRUEBA = "cliente.activo@correo.com"
+TELEFONO_CLIENTE_PRUEBA = "3001234567"  # ficticio, solo para el SMS simulado
 CORREO_ADMIN_PRUEBA = "admin.demo@correo.com"
 PASSWORD_PRUEBA = "Viaje2026"
 
@@ -96,13 +97,16 @@ class CargarParametrosUsuarios:
         # Usuarios de prueba para iniciar sesión en Swagger. El registro
         # público siempre crea Clientes, así que el administrador solo
         # puede existir sembrado aquí.
-        self._crear_usuario_prueba(CORREO_CLIENTE_PRUEBA, "PRUEBA001", "Cliente", "Cliente")
+        # HU-56: el cliente tiene teléfono para la alerta SMS de pago rechazado.
+        self._crear_usuario_prueba(
+            CORREO_CLIENTE_PRUEBA, "PRUEBA001", "Cliente", "Cliente", telefono=TELEFONO_CLIENTE_PRUEBA
+        )
         self._crear_usuario_prueba(
             CORREO_ADMIN_PRUEBA, "PRUEBA000", "Administrador", "Administrador"
         )
 
     def _crear_usuario_prueba(
-        self, correo: str, documento: str, nombres: str, rol: str
+        self, correo: str, documento: str, nombres: str, rol: str, telefono: str | None = None
     ) -> None:
         if self._usuarios.buscar_por_correo(correo) is not None:
             return
@@ -115,7 +119,7 @@ class CargarParametrosUsuarios:
                 nombres=nombres,
                 apellidos="Prueba",
                 correo=correo,
-                telefono=None,
+                telefono=telefono,
                 password_hash=hash_password(PASSWORD_PRUEBA),
                 rol=rol,
                 estado="ACTIVO",

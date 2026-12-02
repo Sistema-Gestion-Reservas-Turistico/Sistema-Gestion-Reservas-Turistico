@@ -4,7 +4,8 @@ Se valida la firma con el esquema de eventos de Wompi: SHA-256 de los
 valores de ``signature.properties`` + ``timestamp`` + secreto de eventos. Es
 idempotente: un evento repetido (o tardío sobre un estado final) no cambia
 nada. Si se aprueba, la reserva pasa a PAGADA y se emite el QR
-(API_INT_NotificaReserva); si se rechaza, se activa la alerta de HU-56.
+(API_INT_NotificaReserva); si se rechaza (HU-56), se guarda el motivo de la
+pasarela, se libera el cupo retenido y se avisa al cliente una sola vez.
 """
 
 import hashlib
@@ -39,6 +40,13 @@ ESTADOS_PASARELA = {
     "ERROR": ESTADO_TX_RECHAZADA,
     "PENDING": ESTADO_TX_PENDIENTE,
 }
+# HU-56: motivo cuando la pasarela no envía ``status_message``.
+MOTIVOS_POR_DEFECTO = {
+    "DECLINED": "Transacción rechazada por la entidad financiera",
+    "VOIDED": "Transacción anulada",
+    "ERROR": "Error al procesar el pago en la pasarela",
+}
+MAX_MOTIVO = 200
 
 
 def firmar_evento(evento: dict, secreto: str) -> str:
@@ -71,6 +79,7 @@ class ConfirmarPagoWebhookUseCase:
         if estado is None:
             raise EventoPagoInvalidoError(f"Estado de transacción no soportado: {tx_evento['status']}")
 
+        ahora = self._ahora()
         try:
             # 2. Transacción conocida (404) y con los mismos datos (400).
             transaccion = self._transacciones.obtener(str(tx_evento["id"]))
@@ -85,8 +94,9 @@ class ConfirmarPagoWebhookUseCase:
             if estado == ESTADO_TX_PENDIENTE:
                 actualizada, cambio = transaccion, False
             else:
+                motivo = _motivo_rechazo(tx_evento) if estado == ESTADO_TX_RECHAZADA else None
                 actualizada, cambio = self._transacciones.aplicar_resultado(
-                    transaccion.id_transaccion, estado, self._ahora()
+                    transaccion.id_transaccion, estado, ahora, motivo
                 )
             reserva = self._reservas.obtener_por_id(actualizada.id_reserva)
             codigo_qr = None
@@ -94,7 +104,13 @@ class ConfirmarPagoWebhookUseCase:
                 reserva = self._reservas.marcar_pagada(actualizada.id_reserva)
                 codigo_qr = self._notificador.pago_aprobado(reserva, actualizada)
             elif cambio and actualizada.estado == ESTADO_TX_RECHAZADA:
-                self._notificador.pago_rechazado(reserva, actualizada)
+                # HU-56: solo en la transición (una vez por transacción): se
+                # libera el cupo, se avisa al cliente y se deja constancia.
+                reserva = self._reservas.liberar_cupo(actualizada.id_reserva, ahora)
+                enviada = self._avisar_rechazo(reserva, actualizada)
+                actualizada = self._transacciones.registrar_alerta_rechazo(
+                    actualizada.id_transaccion, not reserva.ocupa_cupo_en(ahora), enviada
+                )
         except (TransaccionNoEncontradaError, EventoPagoInvalidoError):
             raise
         except Exception as error:
@@ -107,6 +123,22 @@ class ConfirmarPagoWebhookUseCase:
             estado_reserva=reserva.estado_reserva if reserva else "",
             codigo_qr=codigo_qr,
         )
+
+
+    def _avisar_rechazo(self, reserva, transaccion) -> bool:
+        """Un aviso que falla no debe hacer fallar el webhook: queda como no enviado."""
+        try:
+            return bool(self._notificador.pago_rechazado(reserva, transaccion))
+        except Exception:  # noqa: BLE001
+            return False
+
+
+def _motivo_rechazo(tx_evento: dict) -> str:
+    """El motivo que informa la pasarela (``status_message`` en Wompi)."""
+    mensaje = tx_evento.get("status_message")
+    if isinstance(mensaje, str) and mensaje.strip():
+        return " ".join(mensaje.split())[:MAX_MOTIVO]
+    return MOTIVOS_POR_DEFECTO.get(str(tx_evento["status"]).upper(), "Pago rechazado por la pasarela")
 
 
 def _valor(datos: dict, ruta: str) -> Any:

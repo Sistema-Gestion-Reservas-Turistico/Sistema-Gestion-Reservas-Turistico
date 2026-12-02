@@ -74,7 +74,8 @@ class Entorno:
 
     def procesar(self, id_reserva=9001, token="tok_demo_123", cliente=CLIENTE):
         caso = ProcesarPagoUseCase(
-            self.reservas, self.transacciones, CosteoSimulado(), self.pasarela, lambda: AHORA
+            self.reservas, self.transacciones, CosteoSimulado(), self.pasarela, lambda: AHORA,
+            paquetes=self.paquetes,
         )
         return caso.ejecutar(cliente, ProcesarPagoCreate(id_reserva, token))
 
