@@ -1,8 +1,11 @@
-"""Huésped de un tour y los cargos de su estado de cuenta (HU-37).
+"""Huésped de un tour, su habitación (HU-38) y los cargos de su estado de
+cuenta (HU-37).
 
-Versión mínima mientras no existan las historias que crean huéspedes y que
-abren o cierran el estado de cuenta (MOD-09, HU-59): cada huésped es de un
-paquete, lo acompaña un guía y tiene su estado de cuenta ABIERTA o CERRADA.
+Versión mínima mientras no existan las historias que crean huéspedes, que
+abren o cierran el estado de cuenta (MOD-09, HU-59) y que gestionan la
+limpieza (HU-39): cada huésped es de un paquete, lo acompaña un guía, ocupa
+una habitación física con las personas de su grupo y tiene su estado de
+cuenta ABIERTA o CERRADA.
 """
 
 from dataclasses import dataclass
@@ -12,6 +15,12 @@ ESTADO_CUENTA_ABIERTA = "ABIERTA"
 ESTADO_CUENTA_CERRADA = "CERRADA"
 MONEDA_CARGOS = "COP"
 
+OCUPACION_LIBRE = "LIBRE"
+OCUPACION_OCUPADA = "OCUPADA"
+LIMPIEZA_LIMPIA = "LIMPIA"
+LIMPIEZA_EN_LIMPIEZA = "EN_LIMPIEZA"  # HU-39 la vuelve a LIMPIA
+MENSAJE_HABITACION_NO_DISPONIBLE = "La habitación de destino no está disponible"
+
 
 @dataclass(frozen=True)
 class Huesped:
@@ -20,6 +29,8 @@ class Huesped:
     id_paquete: int
     id_guia: int
     estado_cuenta: str = ESTADO_CUENTA_ABIERTA
+    id_habitacion: int | None = None
+    personas: int = 1  # el huésped y quienes comparten su habitación
 
     @property
     def cuenta_abierta(self) -> bool:
@@ -36,3 +47,31 @@ class CargoHuesped:
     concepto: str
     monto: int  # pesos colombianos, sin decimales
     moneda: str = MONEDA_CARGOS
+
+
+@dataclass(frozen=True)
+class Habitacion:
+    """Habitación física de un alojamiento (la 101, la 204...)."""
+
+    id_habitacion: int
+    id_alojamiento: int
+    numero: str
+    tipo_habitacion: str  # código de TIPO_HABITACION (HU-35)
+    capacidad: int
+    ocupacion: str = OCUPACION_LIBRE
+    limpieza: str = LIMPIEZA_LIMPIA
+
+
+def motivo_destino_no_disponible(huesped: Huesped, origen: Habitacion, destino: Habitacion) -> str | None:
+    """Por qué el huésped no puede pasar a ``destino`` (None si sí puede)."""
+    if destino.id_alojamiento != origen.id_alojamiento:
+        detalle = "pertenece a otro alojamiento"
+    elif destino.ocupacion != OCUPACION_LIBRE:
+        detalle = f"está {destino.ocupacion}"
+    elif destino.limpieza != LIMPIEZA_LIMPIA:
+        detalle = f"está {destino.limpieza}"
+    elif destino.capacidad < huesped.personas:
+        detalle = f"su capacidad ({destino.capacidad}) no cubre a {huesped.personas} huéspedes"
+    else:
+        return None
+    return f"{MENSAJE_HABITACION_NO_DISPONIBLE}: {detalle}"

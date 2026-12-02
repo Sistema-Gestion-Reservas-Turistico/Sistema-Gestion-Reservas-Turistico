@@ -277,6 +277,9 @@ _MENSAJES_TIPO_MENU_ESPECIAL = {
 _MENSAJES_TIPO_CARGO_HUESPED = {
     "concepto": "El concepto del cargo debe ser texto",
     "monto": "El monto debe ser un número mayor a 0",
+    # Traslado de habitación (HU-38).
+    "id_habitacion_destino": "El identificador de la habitación de destino debe ser un entero positivo",
+    "motivo": "El motivo del traslado debe ser texto",
 }
 
 

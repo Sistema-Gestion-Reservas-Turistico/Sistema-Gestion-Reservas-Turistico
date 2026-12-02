@@ -1,4 +1,4 @@
-"""Dependencias de HU-37: huéspedes y cargos de su estado de cuenta."""
+"""Dependencias de HU-37 y HU-38: huéspedes, sus cargos y su habitación."""
 
 from functools import lru_cache
 
@@ -9,6 +9,7 @@ from app.domain.interfaces.huesped import HuespedRepository
 from app.repositories.adapters.in_memory_huesped_repository import InMemoryHuespedRepository
 from app.services.use_cases.cargar_huespedes_demostracion import CargarHuespedesDemostracion
 from app.services.use_cases.registrar_cargo_huesped import RegistrarCargoHuespedUseCase
+from app.services.use_cases.trasladar_huesped_habitacion import TrasladarHuespedHabitacionUseCase
 
 
 @lru_cache
@@ -20,6 +21,12 @@ def obtener_caso_registrar_cargo(
     huespedes: HuespedRepository = Depends(obtener_repositorio_huespedes),
 ) -> RegistrarCargoHuespedUseCase:
     return RegistrarCargoHuespedUseCase(huespedes)
+
+
+def obtener_caso_trasladar_huesped(
+    huespedes: HuespedRepository = Depends(obtener_repositorio_huespedes),
+) -> TrasladarHuespedHabitacionUseCase:
+    return TrasladarHuespedHabitacionUseCase(huespedes)
 
 
 def obtener_caso_cargar_huespedes_demostracion() -> CargarHuespedesDemostracion:

@@ -2,10 +2,23 @@ from collections.abc import Iterable
 from dataclasses import replace
 from threading import Lock
 
-from app.domain.entities.huesped import CargoHuesped, Huesped
+from app.domain.entities.huesped import (
+    LIMPIEZA_EN_LIMPIEZA,
+    OCUPACION_LIBRE,
+    OCUPACION_OCUPADA,
+    CargoHuesped,
+    Habitacion,
+    Huesped,
+    motivo_destino_no_disponible,
+)
 from app.domain.exceptions.cargo_huesped import (
     EstadoCuentaCerradoError,
     HuespedDelGuiaNoEncontradoError,
+)
+from app.domain.exceptions.traslado_habitacion import (
+    HabitacionDestinoNoEncontradaError,
+    HabitacionNoDisponibleError,
+    HuespedSinHabitacionError,
 )
 from app.domain.interfaces.huesped import HuespedRepository
 
@@ -14,6 +27,7 @@ class InMemoryHuespedRepository(HuespedRepository):
     def __init__(self) -> None:
         self._huespedes: dict[int, Huesped] = {}
         self._cargos: dict[int, CargoHuesped] = {}
+        self._habitaciones: dict[int, Habitacion] = {}
         self._lock = Lock()
 
     def obtener(self, id_huesped: int) -> Huesped | None:
@@ -32,6 +46,38 @@ class InMemoryHuespedRepository(HuespedRepository):
             registrado = replace(cargo, id_cargo=max(self._cargos, default=0) + 1)
             self._cargos[registrado.id_cargo] = registrado
             return registrado, self._total(cargo.id_huesped)
+
+    def obtener_habitacion(self, id_habitacion: int) -> Habitacion | None:
+        with self._lock:
+            return self._habitaciones.get(id_habitacion)
+
+    def trasladar(self, id_huesped: int, id_habitacion_destino: int) -> tuple[Habitacion, Habitacion]:
+        with self._lock:
+            # Revisar y guardar bajo el mismo lock: dos traslados simultáneos
+            # no pueden ocupar la misma habitación.
+            huesped = self._huespedes.get(id_huesped)
+            if huesped is None:
+                raise HuespedDelGuiaNoEncontradoError()
+            destino = self._habitaciones.get(id_habitacion_destino)
+            if destino is None:
+                raise HabitacionDestinoNoEncontradaError()
+            origen = self._habitaciones.get(huesped.id_habitacion) if huesped.id_habitacion else None
+            if origen is None:
+                raise HuespedSinHabitacionError()
+            motivo = motivo_destino_no_disponible(huesped, origen, destino)
+            if motivo is not None:
+                raise HabitacionNoDisponibleError(motivo)
+
+            anterior = replace(origen, ocupacion=OCUPACION_LIBRE, limpieza=LIMPIEZA_EN_LIMPIEZA)
+            nueva = replace(destino, ocupacion=OCUPACION_OCUPADA)
+            self._habitaciones[anterior.id_habitacion] = anterior
+            self._habitaciones[nueva.id_habitacion] = nueva
+            self._huespedes[id_huesped] = replace(huesped, id_habitacion=nueva.id_habitacion)
+            return anterior, nueva
+
+    def crear_habitacion_si_no_existe(self, habitacion: Habitacion) -> None:
+        with self._lock:
+            self._habitaciones.setdefault(habitacion.id_habitacion, habitacion)
 
     def listar_cargos(self, id_huesped: int) -> list[CargoHuesped]:
         with self._lock:

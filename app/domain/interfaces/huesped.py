@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 
-from app.domain.entities.huesped import CargoHuesped, Huesped
+from app.domain.entities.huesped import CargoHuesped, Habitacion, Huesped
 
 
 class HuespedRepository(ABC):
-    """Huéspedes y los cargos de su estado de cuenta."""
+    """Huéspedes, la habitación que ocupan (HU-38) y sus cargos (HU-37)."""
 
     @abstractmethod
     def obtener(self, id_huesped: int) -> Huesped | None:
@@ -22,6 +22,24 @@ class HuespedRepository(ABC):
 
     @abstractmethod
     def listar_cargos(self, id_huesped: int) -> list[CargoHuesped]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def obtener_habitacion(self, id_habitacion: int) -> Habitacion | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def trasladar(self, id_huesped: int, id_habitacion_destino: int) -> tuple[Habitacion, Habitacion]:
+        """Mueve al huésped y devuelve (habitación anterior, nueva) ya actualizadas.
+
+        Revisa la disponibilidad en el mismo paso que guarda: lanza
+        ``HabitacionNoDisponibleError`` o ``HuespedSinHabitacionError``. La
+        anterior queda LIBRE y EN_LIMPIEZA; la nueva, OCUPADA.
+        """
+        raise NotImplementedError
+
+    def crear_habitacion_si_no_existe(self, habitacion: Habitacion) -> None:
+        """Para datos de demostración y pruebas."""
         raise NotImplementedError
 
     def crear_si_no_existe(self, huesped: Huesped, cargos: Iterable[CargoHuesped] = ()) -> None:
