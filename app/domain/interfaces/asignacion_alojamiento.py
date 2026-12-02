@@ -18,6 +18,18 @@ class AsignacionAlojamientoRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def actualizar(
+        self, asignacion: AsignacionAlojamiento, habitaciones_del_tipo: int | None
+    ) -> AsignacionAlojamiento:
+        """Reemplaza la asignación con el mismo id, de forma atómica (HU-40).
+
+        Con ``habitaciones_del_tipo`` revisa la capacidad del alojamiento (sin
+        contar la propia asignación) y lanza ``HabitacionesNoDisponiblesError``
+        si no alcanza; con None (cancelación) no la revisa.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
     def listar_por_alojamiento(self, id_alojamiento: int) -> list[AsignacionAlojamiento]:
         raise NotImplementedError
 

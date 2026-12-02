@@ -181,5 +181,6 @@ def test_hoteles_demo(territorios) -> None:
     CargarAlojamientosDemostracion(repo).ejecutar()
     respuesta = ConsultarListadoAlojamientosUseCase(repo, territorios).ejecutar(63001)
 
-    assert [(a.id_alojamiento, a.precio_desde) for a in respuesta.data.alojamientos] == [(27, 120000)]
+    # 27 (HU-34/HU-35) y 31 (HU-40), los dos en Armenia.
+    assert [(a.id_alojamiento, a.precio_desde) for a in respuesta.data.alojamientos] == [(27, 120000), (31, 120000)]
     assert respuesta.data.alojamientos[0].imagen_url.endswith("/27/principal.jpg")

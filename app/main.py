@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.dependencies.abordaje import obtener_caso_cargar_vinculos_demostracion
+from app.api.dependencies.ajustes_alojamiento import obtener_caso_cargar_asignaciones_demostracion
 from app.api.dependencies.alimentacion import obtener_caso_cargar_alimentacion_demostracion
 from app.api.dependencies.alojamientos import (
     obtener_caso_cargar_alojamientos_demostracion,
@@ -32,6 +33,7 @@ from app.api.exception_handlers import registrar_manejadores_errores
 from app.api.openapi import configurar_openapi
 from app.api.routers.alimentacion_menu_api import router as alimentacion_menu_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
+from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
 from app.api.routers.alojamientos_catalogo_api import router as alojamientos_catalogo_router
 from app.api.routers.alojamientos_listado_api import router as alojamientos_listado_router
 from app.api.routers.alojamientos_habitaciones_api import (
@@ -114,6 +116,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     obtener_caso_cargar_vinculos_demostracion().ejecutar()
     obtener_caso_cargar_reservas_demostracion().ejecutar()
     obtener_caso_cargar_alojamientos_demostracion().ejecutar()
+    obtener_caso_cargar_asignaciones_demostracion().ejecutar()
     obtener_caso_cargar_tarifas_demostracion().ejecutar()
     yield
 
@@ -155,6 +158,7 @@ app.include_router(paquetes_publicacion_router)
 # Alojamientos
 app.include_router(alimentacion_menu_router)
 app.include_router(alojamientos_admin_router)
+app.include_router(alojamientos_ajustes_router)
 app.include_router(alojamientos_listado_router)
 app.include_router(alojamientos_catalogo_router)
 app.include_router(alojamientos_habitaciones_router)

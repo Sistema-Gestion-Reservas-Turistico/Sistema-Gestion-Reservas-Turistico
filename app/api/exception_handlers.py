@@ -232,6 +232,11 @@ _MENSAJES_TIPO_ALOJAMIENTO = {
     "cantidad": "La cantidad de habitaciones debe ser un entero mayor a 0",
     "capacidad_personas": "La capacidad de personas debe ser un entero mayor a 0",
     "precio_noche": "El precio por noche debe ser un número mayor a 0",
+    # Ajustes del alojamiento del paquete (HU-40).
+    "id_paquete": "El identificador del paquete debe ser un entero positivo",
+    "tipo_ajuste": "El tipo de ajuste debe ser CAMBIO, TRASLADO o CANCELACION",
+    "id_alojamiento_nuevo": "El identificador del alojamiento nuevo debe ser un entero positivo",
+    "motivo": "El motivo debe ser texto",
 }
 
 
