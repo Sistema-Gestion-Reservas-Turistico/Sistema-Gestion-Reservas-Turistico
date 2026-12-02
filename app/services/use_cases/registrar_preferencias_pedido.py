@@ -62,7 +62,10 @@ class RegistrarPreferenciasPedidoUseCase:
             restaurante = self._restaurantes.obtener_por_id(pedido.id_restaurante)
             platillo = next((i for i in restaurante.menu if i.id_item == id_item), None) if restaurante else None
             ingredientes = platillo.ingredientes if platillo else ()
-            adicionales = restaurante.adicionales if restaurante else ()
+            # Adicionales de la carta y los propios del platillo (HU-41).
+            adicionales = (restaurante.adicionales if restaurante else ()) + (
+                platillo.ingredientes_adicionales if platillo else ()
+            )
             excluidos = [
                 _canonico(i, ingredientes, "El ingrediente a excluir no pertenece al platillo seleccionado")
                 for i in excluidos

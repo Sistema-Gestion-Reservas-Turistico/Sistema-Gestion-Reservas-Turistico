@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from app.domain.entities.alimentacion import Restaurante
+from app.domain.entities.alimentacion import ItemMenu, Restaurante
 
 
 class RestauranteRepository(ABC):
@@ -10,6 +10,18 @@ class RestauranteRepository(ABC):
 
     @abstractmethod
     def crear_si_no_existe(self, restaurante: Restaurante) -> Restaurante:
+        raise NotImplementedError
+
+    def agregar_item(self, id_restaurante: int, item: ItemMenu) -> ItemMenu:
+        """HU-41: asigna el id, ubica el ítem en la carta según ``orden`` y lo guarda.
+
+        Revisa en el mismo paso que guarda: lanza
+        ``RestauranteAliadoNoEncontradoError`` (inexistente o inactivo),
+        ``ItemCartaDuplicadoError`` (mismo nombre y tipo) o
+        ``ComponentesComboInvalidosError`` (componentes que no son del
+        restaurante). Sin orden, o con uno mayor al tamaño de la carta, el
+        ítem queda de último; los que estaban desde esa posición bajan un lugar.
+        """
         raise NotImplementedError
 
 

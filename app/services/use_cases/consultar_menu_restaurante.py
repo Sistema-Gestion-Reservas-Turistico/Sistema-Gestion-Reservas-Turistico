@@ -79,7 +79,8 @@ class ConsultarMenuRestauranteUseCase:
                 ],
                 alergenos=list(item.alergenos),
             )
-            for item in sorted(restaurante.menu, key=lambda i: i.id_item)
+            # Orden de la carta (HU-41); sin posición definida, por id.
+            for item in sorted(restaurante.menu, key=lambda i: (i.orden or float("inf"), i.id_item))
             if item.disponible and (filtro is None or item.tiene_etiqueta(filtro))
         ]
 

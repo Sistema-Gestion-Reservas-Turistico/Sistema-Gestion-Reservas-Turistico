@@ -97,6 +97,19 @@ def test_agregar_algo_que_no_es_adicional(repos) -> None:
         repos.registrar(agregados=["Trufa"])
 
 
+def test_adicionales_propios_del_platillo_registrados_en_hu41(repos) -> None:
+    repos.restaurantes = InMemoryRestauranteRepository()
+    repos.restaurantes.crear_si_no_existe(Restaurante(12, "Central", menu=(
+        ItemMenu("Bandeja paisa", "ALMUERZO", id_item=1024, ingredientes=("Chicharrón",),
+                 ingredientes_adicionales=("Trufa",)),
+        ItemMenu("Ensalada de quinua", "ALMUERZO", id_item=1031, ingredientes_adicionales=("Pollo",)),
+    ), adicionales=("Aguacate",)))
+
+    assert repos.registrar(agregados=["Trufa", "Aguacate"]).data.ingredientes_agregados == ["Trufa", "Aguacate"]
+    with pytest.raises(DatosPedidoInvalidosError, match="no está definido como adicional en la carta: Pollo"):
+        repos.registrar(agregados=["Pollo"])  # es adicional de otro platillo
+
+
 def test_no_se_excluye_y_agrega_lo_mismo(repos) -> None:
     with pytest.raises(DatosPedidoInvalidosError, match="no puede excluirse y agregarse a la vez: Chicharrón"):
         repos.registrar(excluidos=["Chicharrón"], agregados=["chicharrón"])

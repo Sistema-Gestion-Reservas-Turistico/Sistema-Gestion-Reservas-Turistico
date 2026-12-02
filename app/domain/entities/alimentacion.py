@@ -12,6 +12,13 @@ ESTADO_ITEM_DISPONIBLE = "DISPONIBLE"
 ESTADO_ITEM_PAUSADO = "PAUSADO"  # lo pausa el restaurante (HU-45)
 ESTADO_PLAN_ASIGNADO = "ASIGNADO"
 
+# HU-41: tipos de ítem de la carta.
+TIPO_ITEM_PLATILLO = "PLATILLO"
+TIPO_ITEM_BEBIDA = "BEBIDA"
+TIPO_ITEM_COMBO = "COMBO"
+TIPOS_ITEM = (TIPO_ITEM_PLATILLO, TIPO_ITEM_BEBIDA, TIPO_ITEM_COMBO)
+MINIMO_COMPONENTES_COMBO = 2
+
 
 @dataclass(frozen=True)
 class ItemMenu:
@@ -25,6 +32,21 @@ class ItemMenu:
     alergenos: tuple[str, ...] = ()
     # HU-42: ingredientes que el cliente puede pedir que se excluyan.
     ingredientes: tuple[str, ...] = ()
+    # HU-41: registro desde la carta.
+    tipo_item: str = TIPO_ITEM_PLATILLO
+    descripcion: str = ""
+    ingredientes_adicionales: tuple[str, ...] = ()  # se suman a los adicionales de la carta (HU-42)
+    componentes: tuple[int, ...] = ()  # solo COMBO: id_item del mismo restaurante
+    imagen_url: str | None = None
+    orden: int = 0  # posición en la carta (1 = primero); 0 = sin posición definida
+
+    @property
+    def contiene_alergenos(self) -> bool:
+        """HU-41 exige alergenos con al menos un valor si el ítem los contiene."""
+        return bool(self.alergenos)
+
+    def mismo_nombre_y_tipo(self, nombre: str, tipo_item: str) -> bool:
+        return self.tipo_item == tipo_item and self.nombre.strip().casefold() == nombre.strip().casefold()
 
     @property
     def disponible(self) -> bool:

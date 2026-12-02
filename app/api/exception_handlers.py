@@ -306,6 +306,23 @@ _MENSAJES_TIPO_RESERVA = {
 }
 
 
+_MENSAJES_TIPO_ITEM_CARTA = {
+    "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
+    "tipo_item": "El tipo de ítem debe ser PLATILLO, BEBIDA o COMBO",
+    "nombre": "El nombre del ítem debe ser texto",
+    "descripcion": "La descripción debe ser texto",
+    "precio": "El precio debe ser un número mayor a 0",
+    "ingredientes": "Los ingredientes deben ser una lista de textos",
+    "ingredientes_adicionales": "Los ingredientes adicionales deben ser una lista de textos",
+    "contiene_alergenos": "El campo contiene_alergenos debe ser verdadero o falso",
+    "alergenos": "Los alérgenos deben ser una lista de textos",
+    "etiquetas_dieta": "Las etiquetas de dieta deben ser una lista de códigos",
+    "componentes": "Los componentes deben ser una lista de identificadores de ítems",
+    "imagen_url": "La URL de la imagen debe ser texto",
+    "orden": "El orden debe ser un entero mayor a 0",
+}
+
+
 _MENSAJES_TIPO_PEDIDO = {
     "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
     "items": "Los items deben ser una lista de objetos con id_item y cantidad",
@@ -466,6 +483,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta.startswith("/api/v1/alimentacion/pedidos"),
         _validacion_por_campo(_MENSAJES_TIPO_PEDIDO),
+    ),
+    (
+        lambda ruta: ruta.rstrip("/") == "/api/v1/alimentacion/menu",
+        _validacion_por_campo(_MENSAJES_TIPO_ITEM_CARTA),
     ),
     (
         lambda ruta: ruta.rstrip("/") == "/api/v1/alimentacion/menu/especiales",
