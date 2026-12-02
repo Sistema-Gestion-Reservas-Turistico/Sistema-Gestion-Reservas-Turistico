@@ -290,6 +290,12 @@ _MENSAJES_TIPO_PERSONAL = {
 }
 
 
+_MENSAJES_TIPO_PAGO = {
+    "id_reserva": "El identificador de la reserva debe ser un entero positivo",
+    "token_pago": "El token de pago no tiene un formato válido",
+}
+
+
 _MENSAJES_TIPO_RESERVA = {
     "id_paquete": "El identificador del paquete debe ser un entero positivo",
     "num_viajeros": "El número de viajeros debe ser un entero mayor a 0",
@@ -448,6 +454,10 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
     (
         lambda ruta: ruta.startswith("/api/v1/transporte/personal"),
         _validacion_por_campo(_MENSAJES_TIPO_PERSONAL),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/pagos/"),
+        _validacion_por_campo(_MENSAJES_TIPO_PAGO),
     ),
     (
         lambda ruta: ruta.rstrip("/") == "/api/v1/reservas",

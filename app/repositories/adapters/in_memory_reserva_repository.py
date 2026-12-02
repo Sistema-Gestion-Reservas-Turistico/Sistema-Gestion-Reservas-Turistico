@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import datetime
 from threading import Lock
 
-from app.domain.entities.reserva import Reserva
+from app.domain.entities.reserva import ESTADO_PAGADA, Reserva
 from app.domain.exceptions.reserva import (
     CuposInsuficientesError,
     ReservaNoEditableError,
@@ -47,3 +47,12 @@ class InMemoryReservaRepository(ReservaRepository):
             actualizada = replace(reserva, metodo_pago=metodo_pago)
             self._reservas[id_reserva] = actualizada
             return actualizada
+
+    def marcar_pagada(self, id_reserva: int) -> Reserva:
+        with self._lock:
+            reserva = self._reservas.get(id_reserva)
+            if reserva is None:
+                raise ReservaNoEncontradaError()
+            pagada = replace(reserva, estado_reserva=ESTADO_PAGADA)
+            self._reservas[id_reserva] = pagada
+            return pagada

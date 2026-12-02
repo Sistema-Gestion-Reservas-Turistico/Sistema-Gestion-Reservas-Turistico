@@ -30,3 +30,7 @@ class ReservaRepository(ABC):
         Lanza ``ReservaNoEncontradaError`` o ``ReservaNoEditableError``.
         """
         raise NotImplementedError
+
+    def marcar_pagada(self, id_reserva: int) -> Reserva:
+        """HU-58: PENDIENTE_PAGO -> PAGADA cuando la pasarela aprueba el pago."""
+        raise NotImplementedError

@@ -1,7 +1,8 @@
 """Reservas de demostración para HU-57 mientras no exista la que crea reservas.
 
 Todas son del cliente de prueba (cliente.activo@correo.com):
-- 9001 PENDIENTE_PAGO: admite elegir o cambiar el método de pago.
+- 9001 PENDIENTE_PAGO con método PSE: admite cambiar el método (HU-57) y
+  pagar (Caso 1 de HU-58).
 - 9002 PAGADA y 9003 CANCELADA: ya no admiten cambios (409).
 
 Es idempotente. Si el cliente de prueba no existe, no crea nada.
@@ -23,7 +24,7 @@ class CargarReservasDemostracion:
         if cliente is None:
             return
         for reserva in (
-            Reserva(9001, cliente.id, id_paquete=301, cantidad_personas=2),
+            Reserva(9001, cliente.id, id_paquete=301, cantidad_personas=2, metodo_pago="PSE"),
             Reserva(
                 9002,
                 cliente.id,

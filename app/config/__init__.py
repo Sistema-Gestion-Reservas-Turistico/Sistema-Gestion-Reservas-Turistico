@@ -37,6 +37,9 @@ HORA_SIMULADA_PROGRESO = os.getenv("HORA_SIMULADA_PROGRESO", "").strip()
 # NEW-05: minutos que una reserva PENDIENTE_PAGO retiene sus cupos. Pendiente
 # moverlo a parámetros.
 MINUTOS_RETENCION_CUPO = int(os.getenv("MINUTOS_RETENCION_CUPO", "30"))
+# HU-58 / TEC-06: secreto de eventos de Wompi para validar la firma del
+# webhook. El valor por defecto es solo para el sandbox local.
+WOMPI_EVENTS_SECRET = os.getenv("WOMPI_EVENTS_SECRET", "test_events_secreto_demo")
 MINUTOS_EXPIRACION_TOKEN = int(
     os.getenv(
         "MINUTOS_EXPIRACION_TOKEN",
