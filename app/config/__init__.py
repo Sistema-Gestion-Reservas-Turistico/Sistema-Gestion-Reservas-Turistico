@@ -31,6 +31,9 @@ HORAS_ENTRE_ALERTAS_DOCUMENTOS = float(os.getenv("HORAS_ENTRE_ALERTAS_DOCUMENTOS
 # HU-44: cada cuántas horas la tarea programada (TEC-08) actualiza el estado de
 # los menús especiales (PROGRAMADO -> VIGENTE -> VENCIDO).
 HORAS_ENTRE_ACTUALIZACION_MENUS = float(os.getenv("HORAS_ENTRE_ACTUALIZACION_MENUS", "1"))
+# HU-30: solo para demostraciones. Si se define (p. ej. "2027-02-05T08:15"),
+# el progreso del trayecto usa esa hora de Colombia en lugar de la actual.
+HORA_SIMULADA_PROGRESO = os.getenv("HORA_SIMULADA_PROGRESO", "").strip()
 MINUTOS_EXPIRACION_TOKEN = int(
     os.getenv(
         "MINUTOS_EXPIRACION_TOKEN",
