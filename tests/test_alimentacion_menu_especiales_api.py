@@ -23,7 +23,7 @@ CUERPO = {
     "nombre": "Menú de temporada alta",
     "fecha_inicio": "2026-12-15",
     "fecha_fin": "2027-01-10",
-    "items": [{"id_item": 1024, "precio_especial": 32000}, {"id_item": 1031, "precio_especial": 15000}],
+    "items": [{"id_item": 1024, "precio_especial": 28000}, {"id_item": 1031, "precio_especial": 15000}],
 }
 
 
@@ -44,7 +44,7 @@ def restaurantes_de_prueba() -> InMemoryRestauranteRepository:
     """Precondición: el restaurante 12 está activo y tiene los ítems 1024 y 1031."""
     restaurantes = InMemoryRestauranteRepository()
     restaurantes.crear_si_no_existe(Restaurante(12, "Central", menu=(
-        ItemMenu("Trucha", "ALMUERZO", id_item=1024, precio=38000),
+        ItemMenu("Bandeja paisa", "ALMUERZO", id_item=1024, precio=32000),
         ItemMenu("Ensalada", "ALMUERZO", id_item=1031, precio=18000),
     )))
     restaurantes.crear_si_no_existe(Restaurante(13, "Cerrado", estado="INACTIVO"))
@@ -215,7 +215,7 @@ def test_demo_menu_vigente_cambia_el_precio_en_la_carta() -> None:
             assert (creado.status_code, creado.json()["data"]["estado"]) == (201, "VIGENTE")
             carta = c.get("/api/v1/alimentacion/menu?id_restaurante=12", headers=encabezados("Cliente", 1)).json()
             precios = {i["id_item"]: i["precio"] for i in carta["data"]["items"]}
-            assert (precios[1024], precios[1031], precios[1029]) == (32000, 15000, 22000)
+            assert (precios[1024], precios[1031], precios[1029]) == (28000, 15000, 22000)
     finally:
         obtener_repositorio_menus_especiales.cache_clear()
 

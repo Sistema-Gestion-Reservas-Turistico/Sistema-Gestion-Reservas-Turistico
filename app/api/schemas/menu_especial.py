@@ -23,7 +23,7 @@ class ProgramarMenuEspecialRequest(BaseModel):
                 "fecha_inicio": "2026-12-15",
                 "fecha_fin": "2027-01-10",
                 "items": [
-                    {"id_item": 1024, "precio_especial": 32000},
+                    {"id_item": 1024, "precio_especial": 28000},
                     {"id_item": 1031, "precio_especial": 15000},
                 ],
             }

@@ -14,6 +14,8 @@ Habitaciones del hotel 27 para HU-38 (7001 viaja con un acompañante):
   cabe el grupo de 7001).
 - 2801 ("101" del hotel 28): LIBRE y LIMPIA, pero de otro alojamiento.
 
+HU-39 cambia el estado de limpieza de estas mismas habitaciones.
+
 Es idempotente. Si el guía de prueba no existe, no crea nada.
 """
 

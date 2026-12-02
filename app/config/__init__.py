@@ -34,6 +34,9 @@ HORAS_ENTRE_ACTUALIZACION_MENUS = float(os.getenv("HORAS_ENTRE_ACTUALIZACION_MEN
 # HU-30: solo para demostraciones. Si se define (p. ej. "2027-02-05T08:15"),
 # el progreso del trayecto usa esa hora de Colombia en lugar de la actual.
 HORA_SIMULADA_PROGRESO = os.getenv("HORA_SIMULADA_PROGRESO", "").strip()
+# NEW-05: minutos que una reserva PENDIENTE_PAGO retiene sus cupos. Pendiente
+# moverlo a parámetros.
+MINUTOS_RETENCION_CUPO = int(os.getenv("MINUTOS_RETENCION_CUPO", "30"))
 MINUTOS_EXPIRACION_TOKEN = int(
     os.getenv(
         "MINUTOS_EXPIRACION_TOKEN",

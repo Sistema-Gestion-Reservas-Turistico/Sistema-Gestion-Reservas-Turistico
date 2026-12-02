@@ -22,3 +22,7 @@ class UsuarioRepository(ABC):
         self, usuario_id: int, fecha_activacion: datetime
     ) -> Usuario | None:
         raise NotImplementedError
+
+    def actualizar_estado(self, usuario_id: int, estado: str) -> Usuario | None:
+        """Cambia el estado del usuario (NEW-04: ACTIVO / INACTIVO del personal)."""
+        raise NotImplementedError

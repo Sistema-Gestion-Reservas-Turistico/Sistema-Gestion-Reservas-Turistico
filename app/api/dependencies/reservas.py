@@ -15,6 +15,11 @@ from app.services.use_cases.cargar_reservas_demostracion import (
     CargarReservasDemostracion,
 )
 from app.services.use_cases.seleccionar_metodo_pago import SeleccionarMetodoPagoUseCase
+from app.config import MINUTOS_RETENCION_CUPO
+from app.api.dependencies.paquetes import obtener_repositorio_paquetes, obtener_repositorio_restricciones
+from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
+from app.domain.interfaces.restricciones_categoria import RestriccionesCategoriaRepository
+from app.services.use_cases.crear_reserva import CrearReservaUseCase
 
 
 @lru_cache
@@ -33,3 +38,11 @@ def obtener_caso_seleccionar_metodo_pago(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> SeleccionarMetodoPagoUseCase:
     return SeleccionarMetodoPagoUseCase(reservas, valores)
+
+
+def obtener_caso_crear_reserva(
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
+    restricciones: RestriccionesCategoriaRepository = Depends(obtener_repositorio_restricciones),
+    reservas: ReservaRepository = Depends(obtener_repositorio_reservas),
+) -> CrearReservaUseCase:
+    return CrearReservaUseCase(paquetes, restricciones, reservas, MINUTOS_RETENCION_CUPO)

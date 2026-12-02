@@ -7,7 +7,7 @@ especial; al vencer vuelve al precio regular.
 from collections.abc import Callable
 from datetime import date
 
-from app.domain.entities.menu_especial import ESTADO_MENU_VIGENTE
+from app.domain.entities.menu_especial import precios_especiales_vigentes
 
 from app.domain.exceptions.alimentacion_paquete import RestauranteNoEncontradoError
 from app.domain.exceptions.menu_restaurante import (
@@ -72,7 +72,7 @@ class ConsultarMenuRestauranteUseCase:
             ItemCarta(
                 id_item=item.id_item,
                 nombre=item.nombre,
-                precio=_precio(especiales.get(item.id_item, item.precio)),
+                precio=precio_json(especiales.get(item.id_item, item.precio)),
                 etiquetas_dieta=[
                     EtiquetaDieta(codigo, _nombre_etiqueta(catalogo, codigo))
                     for codigo in item.etiquetas_dieta
@@ -93,16 +93,13 @@ class ConsultarMenuRestauranteUseCase:
     def _precios_especiales_vigentes(self, id_restaurante: int) -> dict[int, float]:
         if self._menus_especiales is None:
             return {}
-        hoy = self._hoy()
-        return {
-            item.id_item: item.precio_especial
-            for menu in self._menus_especiales.listar_por_restaurante(id_restaurante)
-            if menu.estado_en(hoy) == ESTADO_MENU_VIGENTE
-            for item in menu.items
-        }
+        return precios_especiales_vigentes(
+            self._menus_especiales.listar_por_restaurante(id_restaurante), self._hoy()
+        )
 
 
-def _precio(precio: float) -> int | float:
+def precio_json(precio: float) -> int | float:
+    """32000.0 -> 32000; 32000.5 se deja con decimales."""
     return int(precio) if precio == int(precio) else float(precio)
 
 

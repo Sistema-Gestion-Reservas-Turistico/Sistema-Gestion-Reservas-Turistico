@@ -23,6 +23,8 @@ class ItemMenu:
     precio: float = 0.0
     etiquetas_dieta: tuple[str, ...] = ()
     alergenos: tuple[str, ...] = ()
+    # HU-42: ingredientes que el cliente puede pedir que se excluyan.
+    ingredientes: tuple[str, ...] = ()
 
     @property
     def disponible(self) -> bool:
@@ -38,6 +40,8 @@ class Restaurante:
     nombre: str
     menu: tuple[ItemMenu, ...] = ()
     estado: str = ESTADO_RESTAURANTE_ACTIVO
+    # HU-42: ingredientes adicionales que la carta permite agregar a cualquier platillo.
+    adicionales: tuple[str, ...] = ()
 
     @property
     def activo(self) -> bool:

@@ -274,6 +274,45 @@ _MENSAJES_TIPO_MENU_ESPECIAL = {
 }
 
 
+_MENSAJES_TIPO_ESTADO_HABITACION = {
+    "estado_limpieza": "El estado debe ser LIMPIA, EN_LIMPIEZA o FUERA_DE_SERVICIO",
+}
+
+
+_MENSAJES_TIPO_PERSONAL = {
+    "documento": "El documento debe tener entre 5 y 15 dígitos",
+    "nombre": "El nombre debe ser texto",
+    "correo": "El correo no tiene un formato válido",
+    "telefono": "El teléfono debe tener entre 7 y 15 dígitos",
+    "rol": "El rol debe ser CONDUCTOR o GUIA",
+    "licencia_conduccion": "La licencia de conducción debe ser texto",
+    "estado": "El estado debe ser ACTIVO o INACTIVO",
+}
+
+
+_MENSAJES_TIPO_RESERVA = {
+    "id_paquete": "El identificador del paquete debe ser un entero positivo",
+    "num_viajeros": "El número de viajeros debe ser un entero mayor a 0",
+    "pasajeros": "Debe registrar los datos de cada pasajero",
+    "documento": "El documento de cada pasajero debe ser texto",
+    "nombre": "El nombre de cada pasajero debe ser texto",
+    "fecha_nacimiento": "La fecha_nacimiento de cada pasajero debe tener el formato YYYY-MM-DD",
+}
+
+
+_MENSAJES_TIPO_PEDIDO = {
+    "id_restaurante": "El identificador del restaurante debe ser un entero positivo",
+    "items": "Los items deben ser una lista de objetos con id_item y cantidad",
+    "id_item": "El id_item de cada ítem debe ser un entero positivo",
+    "cantidad": "La cantidad de cada ítem debe ser un entero mayor a 0",
+    "id_reserva": "El identificador de la reserva debe ser un entero positivo",
+    # Preferencias del pedido (HU-42).
+    "ingredientes_excluidos": "El campo ingredientes_excluidos debe ser una lista de textos",
+    "ingredientes_agregados": "El campo ingredientes_agregados debe ser una lista de textos",
+    "alergias": "El campo alergias debe ser una lista de textos",
+}
+
+
 _MENSAJES_TIPO_CARGO_HUESPED = {
     "concepto": "El concepto del cargo debe ser texto",
     "monto": "El monto debe ser un número mayor a 0",
@@ -402,6 +441,22 @@ _VALIDADORES_POR_RUTA: list[tuple[Callable[[str], bool], ConstructorRespuesta]] 
         _validacion_por_campo(_MENSAJES_TIPO_DOCUMENTO_VEHICULO),
     ),
     (_es_ruta_conductor_vehiculo, _validacion_por_campo(_MENSAJES_TIPO_CONDUCTOR)),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alojamiento/habitaciones/"),
+        _validacion_por_campo(_MENSAJES_TIPO_ESTADO_HABITACION),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/transporte/personal"),
+        _validacion_por_campo(_MENSAJES_TIPO_PERSONAL),
+    ),
+    (
+        lambda ruta: ruta.rstrip("/") == "/api/v1/reservas",
+        _validacion_por_campo(_MENSAJES_TIPO_RESERVA),
+    ),
+    (
+        lambda ruta: ruta.startswith("/api/v1/alimentacion/pedidos"),
+        _validacion_por_campo(_MENSAJES_TIPO_PEDIDO),
+    ),
     (
         lambda ruta: ruta.rstrip("/") == "/api/v1/alimentacion/menu/especiales",
         _validacion_por_campo(_MENSAJES_TIPO_MENU_ESPECIAL),

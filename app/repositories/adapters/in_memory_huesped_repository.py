@@ -1,9 +1,11 @@
 from collections.abc import Iterable
 from dataclasses import replace
+from datetime import datetime
 from threading import Lock
 
 from app.domain.entities.huesped import (
     LIMPIEZA_EN_LIMPIEZA,
+    LIMPIEZA_FUERA_DE_SERVICIO,
     OCUPACION_LIBRE,
     OCUPACION_OCUPADA,
     CargoHuesped,
@@ -14,6 +16,10 @@ from app.domain.entities.huesped import (
 from app.domain.exceptions.cargo_huesped import (
     EstadoCuentaCerradoError,
     HuespedDelGuiaNoEncontradoError,
+)
+from app.domain.exceptions.estado_habitacion import (
+    HabitacionNoEncontradaError,
+    HabitacionOcupadaFueraDeServicioError,
 )
 from app.domain.exceptions.traslado_habitacion import (
     HabitacionDestinoNoEncontradaError,
@@ -75,9 +81,30 @@ class InMemoryHuespedRepository(HuespedRepository):
             self._huespedes[id_huesped] = replace(huesped, id_habitacion=nueva.id_habitacion)
             return anterior, nueva
 
+    def actualizar_limpieza(
+        self, id_habitacion: int, estado: str, ahora: datetime
+    ) -> tuple[Habitacion, bool]:
+        with self._lock:
+            # Revisar y guardar bajo el mismo lock: un traslado simultáneo
+            # (HU-38) no puede ocupar una habitación que se está retirando.
+            habitacion = self._habitaciones.get(id_habitacion)
+            if habitacion is None:
+                raise HabitacionNoEncontradaError()
+            if habitacion.limpieza == estado:
+                return habitacion, False
+            if estado == LIMPIEZA_FUERA_DE_SERVICIO and habitacion.ocupada:
+                raise HabitacionOcupadaFueraDeServicioError()
+            actualizada = replace(habitacion, limpieza=estado, fecha_actualizacion=ahora)
+            self._habitaciones[id_habitacion] = actualizada
+            return actualizada, True
+
     def crear_habitacion_si_no_existe(self, habitacion: Habitacion) -> None:
         with self._lock:
             self._habitaciones.setdefault(habitacion.id_habitacion, habitacion)
+
+    def listar_por_guia(self, id_guia: int) -> list[Huesped]:
+        with self._lock:
+            return [h for h in self._huespedes.values() if h.id_guia == id_guia]
 
     def listar_cargos(self, id_huesped: int) -> list[CargoHuesped]:
         with self._lock:
