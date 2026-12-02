@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
+from datetime import datetime
 
 from app.domain.entities.huesped import CargoHuesped, Habitacion, Huesped
 
@@ -39,6 +40,16 @@ class HuespedRepository(ABC):
         Revisa la disponibilidad en el mismo paso que guarda: lanza
         ``HabitacionNoDisponibleError`` o ``HuespedSinHabitacionError``. La
         anterior queda LIBRE y EN_LIMPIEZA; la nueva, OCUPADA.
+        """
+        raise NotImplementedError
+
+    def actualizar_limpieza(
+        self, id_habitacion: int, estado: str, ahora: datetime
+    ) -> tuple[Habitacion, bool]:
+        """HU-39: cambia el estado de limpieza; devuelve (habitación, si cambió).
+
+        Revisa y guarda en el mismo paso: lanza ``HabitacionNoEncontradaError``
+        o ``HabitacionOcupadaFueraDeServicioError``.
         """
         raise NotImplementedError
 

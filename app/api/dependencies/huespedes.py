@@ -7,6 +7,7 @@ from fastapi import Depends
 from app.api.dependencies.usuarios import obtener_repositorio_usuarios
 from app.domain.interfaces.huesped import HuespedRepository
 from app.repositories.adapters.in_memory_huesped_repository import InMemoryHuespedRepository
+from app.services.use_cases.actualizar_estado_habitacion import ActualizarEstadoHabitacionUseCase
 from app.services.use_cases.cargar_huespedes_demostracion import CargarHuespedesDemostracion
 from app.services.use_cases.registrar_cargo_huesped import RegistrarCargoHuespedUseCase
 from app.services.use_cases.trasladar_huesped_habitacion import TrasladarHuespedHabitacionUseCase
@@ -27,6 +28,13 @@ def obtener_caso_trasladar_huesped(
     huespedes: HuespedRepository = Depends(obtener_repositorio_huespedes),
 ) -> TrasladarHuespedHabitacionUseCase:
     return TrasladarHuespedHabitacionUseCase(huespedes)
+
+
+def obtener_caso_actualizar_estado_habitacion(
+    huespedes: HuespedRepository = Depends(obtener_repositorio_huespedes),
+) -> ActualizarEstadoHabitacionUseCase:
+    """HU-39: las habitaciones físicas viven en el repositorio de huéspedes (HU-38)."""
+    return ActualizarEstadoHabitacionUseCase(huespedes)
 
 
 def obtener_caso_cargar_huespedes_demostracion() -> CargarHuespedesDemostracion:

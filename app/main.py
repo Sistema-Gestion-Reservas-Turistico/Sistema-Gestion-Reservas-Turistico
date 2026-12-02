@@ -49,6 +49,9 @@ from app.api.routers.alimentacion_menu_especiales_api import (
     router as alimentacion_menu_especiales_router,
 )
 from app.api.routers.alimentacion_pedidos_api import router as alimentacion_pedidos_router
+from app.api.routers.alojamiento_habitaciones_estado_api import (
+    router as alojamiento_habitaciones_estado_router,
+)
 from app.api.routers.alojamiento_huespedes_api import router as alojamiento_huespedes_router
 from app.api.routers.alojamientos_admin_api import router as alojamientos_admin_router
 from app.api.routers.alojamientos_ajustes_api import router as alojamientos_ajustes_router
@@ -224,6 +227,7 @@ app.include_router(alojamientos_listado_router)
 app.include_router(alojamientos_catalogo_router)
 app.include_router(alojamientos_habitaciones_router)
 app.include_router(alojamiento_huespedes_router)
+app.include_router(alojamiento_habitaciones_estado_router)
 # Transporte
 app.include_router(transporte_vehiculos_router)
 app.include_router(transporte_vehiculos_estado_router)

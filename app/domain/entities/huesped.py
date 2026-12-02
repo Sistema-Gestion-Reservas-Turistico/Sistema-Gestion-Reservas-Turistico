@@ -9,6 +9,7 @@ cuenta ABIERTA o CERRADA.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 
 
 ESTADO_CUENTA_ABIERTA = "ABIERTA"
@@ -19,6 +20,8 @@ OCUPACION_LIBRE = "LIBRE"
 OCUPACION_OCUPADA = "OCUPADA"
 LIMPIEZA_LIMPIA = "LIMPIA"
 LIMPIEZA_EN_LIMPIEZA = "EN_LIMPIEZA"  # HU-39 la vuelve a LIMPIA
+LIMPIEZA_FUERA_DE_SERVICIO = "FUERA_DE_SERVICIO"
+ESTADOS_LIMPIEZA = (LIMPIEZA_LIMPIA, LIMPIEZA_EN_LIMPIEZA, LIMPIEZA_FUERA_DE_SERVICIO)
 MENSAJE_HABITACION_NO_DISPONIBLE = "La habitación de destino no está disponible"
 
 
@@ -60,6 +63,16 @@ class Habitacion:
     capacidad: int
     ocupacion: str = OCUPACION_LIBRE
     limpieza: str = LIMPIEZA_LIMPIA
+    fecha_actualizacion: datetime | None = None  # último cambio de limpieza (HU-39)
+
+    @property
+    def ocupada(self) -> bool:
+        return self.ocupacion != OCUPACION_LIBRE
+
+    @property
+    def disponible_para_huespedes(self) -> bool:
+        """HU-39: solo una habitación LIMPIA y sin huéspedes puede recibirlos."""
+        return not self.ocupada and self.limpieza == LIMPIEZA_LIMPIA
 
 
 def motivo_destino_no_disponible(huesped: Huesped, origen: Habitacion, destino: Habitacion) -> str | None:
