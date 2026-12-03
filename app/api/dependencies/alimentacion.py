@@ -38,6 +38,7 @@ from app.services.use_cases.asociar_alimentacion_paquete import (
 )
 from app.services.use_cases.consultar_menu_restaurante import ConsultarMenuRestauranteUseCase
 from app.services.use_cases.registrar_item_carta import RegistrarItemCartaUseCase
+from app.services.use_cases.actualizar_disponibilidad_item import ActualizarDisponibilidadItemUseCase
 from app.services.use_cases.cargar_planes_alimentacion_demostracion import (
     CargarPlanesAlimentacionDemostracion,
 )
@@ -139,3 +140,12 @@ def obtener_caso_registrar_item_carta(
     valores: ValoresCategoriaRepository = Depends(obtener_repositorio_valores_categoria),
 ) -> RegistrarItemCartaUseCase:
     return RegistrarItemCartaUseCase(restaurantes, valores)
+
+
+# ── HU-45: pausar y reactivar ítems de la carta ─────────────────────────
+
+
+def obtener_caso_actualizar_disponibilidad_item(
+    restaurantes: RestauranteRepository = Depends(obtener_repositorio_restaurantes),
+) -> ActualizarDisponibilidadItemUseCase:
+    return ActualizarDisponibilidadItemUseCase(restaurantes)

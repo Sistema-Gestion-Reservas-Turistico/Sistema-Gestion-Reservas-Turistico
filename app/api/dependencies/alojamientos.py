@@ -2,6 +2,10 @@ from functools import lru_cache
 
 from fastapi import Depends
 
+from app.api.dependencies.destinos import obtener_proveedor_mapa_destino
+from app.domain.interfaces.mapa_destino import ProveedorMapaDestino
+from app.services.use_cases.consultar_mapa_alojamiento import ConsultarMapaAlojamientoUseCase
+
 from app.api.dependencies.destinos import obtener_repositorio_territorios
 from app.api.dependencies.valores_categorias_api import (
     obtener_repositorio_valores_categoria,
@@ -88,3 +92,12 @@ def obtener_caso_consultar_ficha_alojamiento(
 ) -> ConsultarFichaAlojamientoUseCase:
     """HU-33."""
     return ConsultarFichaAlojamientoUseCase(alojamientos, territorios)
+
+
+def obtener_caso_consultar_mapa_alojamiento(
+    alojamientos: AlojamientoRepository = Depends(obtener_repositorio_alojamientos),
+    territorios: TerritorioRepository = Depends(obtener_repositorio_territorios),
+    mapas: ProveedorMapaDestino = Depends(obtener_proveedor_mapa_destino),
+) -> ConsultarMapaAlojamientoUseCase:
+    """HU-31: API_GoogleMaps por el mismo puerto del mapa del destino (HU-17)."""
+    return ConsultarMapaAlojamientoUseCase(alojamientos, territorios, mapas)

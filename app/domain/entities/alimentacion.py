@@ -5,6 +5,7 @@ mínimo que necesita el paquete, el restaurante con su menú y el plan.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 
 
 ESTADO_RESTAURANTE_ACTIVO = "ACTIVO"
@@ -39,6 +40,9 @@ class ItemMenu:
     componentes: tuple[int, ...] = ()  # solo COMBO: id_item del mismo restaurante
     imagen_url: str | None = None
     orden: int = 0  # posición en la carta (1 = primero); 0 = sin posición definida
+    # HU-45: último cambio de disponibilidad y su motivo.
+    motivo_disponibilidad: str | None = None
+    fecha_actualizacion: datetime | None = None
 
     @property
     def contiene_alergenos(self) -> bool:

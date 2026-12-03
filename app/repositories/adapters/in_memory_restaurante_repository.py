@@ -1,7 +1,9 @@
 from dataclasses import replace
+from datetime import datetime
 from threading import Lock
 
 from app.domain.entities.alimentacion import ItemMenu, Restaurante
+from app.domain.exceptions.disponibilidad_item import ItemCartaNoEncontradoError
 from app.domain.exceptions.item_carta import (
     ComponentesComboInvalidosError,
     ItemCartaDuplicadoError,
@@ -49,6 +51,24 @@ class InMemoryRestauranteRepository(RestauranteRepository):
             ) + (registrado,)
             self._restaurantes[id_restaurante] = replace(restaurante, menu=menu)
             return registrado
+
+    def actualizar_disponibilidad(
+        self, id_item: int, estado: str, motivo: str | None, ahora: datetime
+    ) -> tuple[ItemMenu, bool]:
+        with self._lock:
+            # Buscar y guardar bajo el mismo lock: un pedido simultáneo
+            # (NEW-06) ve el estado anterior o el nuevo, nunca uno a medias.
+            for id_restaurante, restaurante in self._restaurantes.items():
+                item = next((i for i in restaurante.menu if i.id_item == id_item), None)
+                if item is None:
+                    continue
+                if item.estado == estado:
+                    return item, False
+                actualizado = replace(item, estado=estado, motivo_disponibilidad=motivo, fecha_actualizacion=ahora)
+                menu = tuple(actualizado if i.id_item == id_item else i for i in restaurante.menu)
+                self._restaurantes[id_restaurante] = replace(restaurante, menu=menu)
+                return actualizado, True
+            raise ItemCartaNoEncontradoError()
 
 
 class DisponibilidadMenuInterna(DisponibilidadMenuService):

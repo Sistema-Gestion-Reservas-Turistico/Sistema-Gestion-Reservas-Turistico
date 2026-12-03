@@ -4,7 +4,9 @@
   habitaciones SENCILLA, DOBLE, TRIPLE y FAMILIAR (HU-33 y HU-35). No se
   llama "Hotel Aliado Central" como en HU-33 porque NEW-02 registra un hotel
   con ese nombre en Armenia en su Caso 1 y chocarían (409).
-- 28 "Hostal Demo Sencillo" (Salento): sin servicios registrados.
+  Tiene las coordenadas del ejemplo de HU-31 (4.535, -75.6757).
+- 28 "Hostal Demo Sencillo" (Salento): sin servicios registrados ni
+  coordenadas (Caso 2 de HU-31).
 - 31 "Hostal del Café" (Armenia): destino del cambio de alojamiento (HU-40).
 
 Los alojamientos que registre el administrador (NEW-02) siguen numerándose
@@ -34,6 +36,8 @@ class CargarAlojamientosDemostracion:
                     HabitacionAlojamiento("FAMILIAR", 3, 4, 320000.0),
                 ),
                 descripcion="Hotel en el centro de Armenia con acceso a rutas de café.",
+                latitud=4.535,  # HU-31: coordenadas del ejemplo
+                longitud=-75.6757,
                 servicios=("WIFI", "PISCINA", "DESAYUNO"),
                 imagenes=("https://cdn.example.com/hoteles/27/principal.jpg",),
             )
