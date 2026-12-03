@@ -7,20 +7,32 @@
 - La reserva 9002 (PAGADA en HU-57) tiene la transacción TX-880000
   APROBADA, así que pagarla de nuevo responde 409. La pasarela simulada
   numera las nuevas desde TX-880001.
+- Esa transacción es el recibo REC-2026-0001 del cliente de prueba (HU-60),
+  pagado el 25 de octubre de 2026 a las 20:40 (hora de Colombia).
 
 Es idempotente.
 """
 
+from datetime import datetime
 from decimal import Decimal
 
 from app.domain.entities.tarifas_paquete import TarifasPaquete
-from app.domain.entities.transaccion_pago import ESTADO_TX_APROBADA, TransaccionPago, referencia_pago
+from app.domain.entities.transaccion_pago import (
+    ESTADO_TX_APROBADA,
+    TransaccionPago,
+    numero_recibo,
+    referencia_pago,
+)
 from app.domain.exceptions.pagos import PrecioNoDisponibleError
 from app.domain.interfaces.pagos import CosteoTotalService
 from app.domain.interfaces.paquete_turistico import PaqueteTuristicoRepository
 from app.domain.interfaces.reserva import ReservaRepository
 from app.domain.interfaces.tarifas_paquete import TarifasPaqueteRepository
 from app.repositories.adapters.in_memory_transaccion_pago_repository import InMemoryTransaccionPagoRepository
+from app.services.use_cases.actualizar_estado_vehiculo import ZONA_HORARIA_COLOMBIA
+
+
+FECHA_PAGO_DEMO = datetime(2026, 10, 25, 20, 40, tzinfo=ZONA_HORARIA_COLOMBIA)
 
 
 class CargarTarifasPaqueteDemostracion:
@@ -65,5 +77,8 @@ class CargarPagosDemostracion:
                 monto=monto,
                 metodo_pago=reserva.metodo_pago or "TARJETA_CREDITO",
                 estado=ESTADO_TX_APROBADA,
+                creada_en=FECHA_PAGO_DEMO,
+                actualizada_en=FECHA_PAGO_DEMO,
+                numero_recibo=numero_recibo(FECHA_PAGO_DEMO.year, 1),
             )
         )

@@ -1,12 +1,21 @@
 import json
 from dataclasses import asdict
 
-from fastapi import APIRouter, Body, Depends, Request, status
+from fastapi import APIRouter, Body, Depends, Path, Query, Request, status
 
 from app.api.dependencies.autorizacion import autenticar_jwt
-from app.api.dependencies.pagos import obtener_caso_confirmar_pago, obtener_caso_procesar_pago
+from app.api.dependencies.pagos import (
+    obtener_caso_confirmar_pago,
+    obtener_caso_estado_transaccion,
+    obtener_caso_procesar_pago,
+    obtener_caso_recibos_pago,
+)
 from app.api.responses import JSONResponse, api_error_response
 from app.api.schemas.pagos import (
+    EstadoTransaccionDataSchema,
+    EstadoTransaccionResponseSchema,
+    RecibosPagoDataSchema,
+    RecibosPagoResponseSchema,
     ErrorPagoResponseSchema,
     ProcesarPagoRequest,
     ResultadoWebhookDataSchema,
@@ -26,9 +35,20 @@ from app.domain.exceptions.pagos import (
     ReservaNoPagableError,
     TransaccionNoEncontradaError,
 )
+from app.domain.exceptions.estado_transaccion import (
+    IdentificadorTransaccionInvalidoError,
+    PersistenciaEstadoTransaccionError,
+    TransaccionDelClienteNoEncontradaError,
+)
+from app.domain.exceptions.recibos_pago import (
+    ParametroPaginacionRecibosInvalidoError,
+    PersistenciaRecibosPagoError,
+)
 from app.domain.exceptions.reserva import ReservaNoEncontradaError
 from app.domain.models.pagos import ProcesarPagoCreate
 from app.services.use_cases.confirmar_pago_webhook import ConfirmarPagoWebhookUseCase
+from app.services.use_cases.consultar_estado_transaccion import ConsultarEstadoTransaccionUseCase
+from app.services.use_cases.consultar_recibos_pago import ConsultarRecibosPagoUseCase
 from app.services.use_cases.procesar_pago import ProcesarPagoUseCase
 
 
@@ -219,4 +239,173 @@ async def webhook_pagos(
             estado_reserva=resultado.estado_reserva,
             codigo_qr=resultado.codigo_qr,
         ),
+    )
+
+
+_RECIBO_EJEMPLO = {
+    "numero_recibo": "REC-2027-0001",
+    "id_transaccion": "TX-880012",
+    "id_reserva": 9001,
+    "fecha_pago": "2026-10-25T20:40:00-05:00",
+    "monto": 23205000,
+    "metodo_pago": "PSE",
+}
+
+
+@router.get(
+    "/recibos",
+    response_model=RecibosPagoResponseSchema,
+    summary="Consultar recibos de pago",
+    description=(
+        "Le da al cliente comprobante de sus pagos.\n\n"
+        "**Entrada (query, opcionales):** `pagina` (por defecto 1) y `tamano` "
+        "(por defecto 10), enteros mayores a 0.\n\n"
+        "**Salida:** `pagina`, `total` (recibos en todas las páginas) y "
+        "`recibos[numero_recibo, id_transaccion, id_reserva, fecha_pago, "
+        "monto, metodo_pago]`.\n\n"
+        "Solo se incluyen las transacciones **APROBADA** de las reservas del "
+        "cliente autenticado (nunca las de otro usuario), ordenadas por "
+        "`fecha_pago` del más reciente al más antiguo. El número de recibo "
+        "se asigna cuando la pasarela aprueba el pago (HU-58). Si el cliente "
+        "no tiene recibos se responde 200 con lista vacía, `success: false` y "
+        "`errorCode: NO_RESULTS`.\n\n"
+        "**Seguridad:** requiere un JWT válido."
+    ),
+    responses={
+        status.HTTP_200_OK: {
+            "model": RecibosPagoResponseSchema,
+            "description": "Recibos del cliente (puede no tener ninguno).",
+            "content": {
+                "application/json": {
+                    "examples": {
+                        "con_recibos": {
+                            "summary": "Un pago aprobado",
+                            "value": {
+                                "mensaje": "Consulta de recibos exitosa",
+                                "data": {"pagina": 1, "total": 1, "recibos": [_RECIBO_EJEMPLO]},
+                                "success": True,
+                            },
+                        },
+                        "sin_recibos": {
+                            "summary": "Cliente sin pagos aprobados",
+                            "value": {
+                                "mensaje": "No existen recibos de pago para el cliente",
+                                "data": {"pagina": 1, "total": 0, "recibos": []},
+                                "success": False,
+                            },
+                        },
+                    }
+                }
+            },
+        },
+        status.HTTP_400_BAD_REQUEST: _error_doc(
+            "pagina o tamano no son enteros mayores a 0.", "El parámetro pagina debe ser un entero mayor a 0"
+        ),
+        status.HTTP_401_UNAUTHORIZED: _error_doc("Token JWT requerido o inválido.", "Authentication is required"),
+        status.HTTP_503_SERVICE_UNAVAILABLE: _error_doc(
+            "La base de datos no está disponible.", "No fue posible consultar los recibos de pago"
+        ),
+    },
+)
+def consultar_recibos_pago(
+    # Texto para responder 400 con mensaje propio en vez del 422 genérico.
+    pagina: str | None = Query(
+        None, description="Opcional. Entero mayor a 0 (por defecto 1).", json_schema_extra={"type": "integer", "example": 1}
+    ),
+    tamano: str | None = Query(
+        None, description="Opcional. Entero mayor a 0 (por defecto 10).", json_schema_extra={"type": "integer", "example": 10}
+    ),
+    claims: dict = Depends(autenticar_jwt),
+    caso: ConsultarRecibosPagoUseCase = Depends(obtener_caso_recibos_pago),
+) -> RecibosPagoResponseSchema | JSONResponse:
+    try:
+        respuesta = caso.ejecutar(int(claims["sub"]), pagina, tamano)
+    except ParametroPaginacionRecibosInvalidoError as error:
+        return api_error_response(status.HTTP_400_BAD_REQUEST, str(error), traducir=False)
+    except PersistenciaRecibosPagoError as error:
+        return api_error_response(status.HTTP_503_SERVICE_UNAVAILABLE, str(error), traducir=False)
+
+    return RecibosPagoResponseSchema(
+        success=respuesta.success,
+        message=respuesta.mensaje,
+        errorCode=None if respuesta.success else "NO_RESULTS",
+        data=RecibosPagoDataSchema(**asdict(respuesta.data)),
+    )
+
+
+@router.get(
+    "/{id_transaccion}/estado",
+    response_model=EstadoTransaccionResponseSchema,
+    summary="Consultar estado y alerta de la transacción",
+    description=(
+        "Avisa al cliente que su pago no se completó y si puede reintentarlo.\n\n"
+        "**Entrada:** `id_transaccion` (ruta; letras, dígitos, guion o guion "
+        "bajo).\n\n"
+        "**Salida:** `id_transaccion`, `id_reserva`, `estado`, "
+        "`motivo_rechazo`, `cupo_liberado`, `notificacion_enviada` y "
+        "`puede_reintentar`.\n\n"
+        "**Relación con el webhook de pagos (HU-58):** cuando la pasarela "
+        "rechaza el pago, el webhook guarda el motivo que informa (por "
+        "ejemplo, fondos insuficientes), libera el cupo retenido de la "
+        "reserva (NEW-05) y avisa al cliente por correo y SMS "
+        "(API_Twilio_SMS, TEC-07) **una sola vez**. Este endpoint solo "
+        "informa lo registrado. Al reintentar el pago (`POST "
+        "/pagos/procesar`) el cupo se vuelve a retener si aún hay. La "
+        "interfaz muestra la alerta en rojo.\n\n"
+        "**Seguridad:** requiere un JWT válido; solo el dueño de la reserva "
+        "ve la transacción (404 si es de otro cliente)."
+    ),
+    responses={
+        status.HTTP_200_OK: {
+            "model": EstadoTransaccionResponseSchema,
+            "description": "Estado de la transacción.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "mensaje": "Consulta del estado de la transacción exitosa",
+                        "data": {
+                            "id_transaccion": "TX-880012",
+                            "id_reserva": 9001,
+                            "estado": "RECHAZADA",
+                            "motivo_rechazo": "Fondos insuficientes",
+                            "cupo_liberado": True,
+                            "notificacion_enviada": True,
+                            "puede_reintentar": True,
+                        },
+                        "success": True,
+                    }
+                }
+            },
+        },
+        status.HTTP_400_BAD_REQUEST: _error_doc(
+            "Identificador con formato inválido.", "El identificador de la transacción no es válido"
+        ),
+        status.HTTP_401_UNAUTHORIZED: _error_doc("Token JWT requerido o inválido.", "Authentication is required"),
+        status.HTTP_404_NOT_FOUND: _error_doc(
+            "La transacción no existe o es de otro cliente.",
+            "No existe una transacción del cliente con el identificador indicado",
+        ),
+        status.HTTP_503_SERVICE_UNAVAILABLE: _error_doc(
+            "La base de datos no está disponible.", "No fue posible consultar el estado de la transacción"
+        ),
+    },
+)
+def consultar_estado_transaccion(
+    id_transaccion: str = Path(..., description="Identificador de la transacción en la pasarela (p. ej. TX-880012)."),
+    claims: dict = Depends(autenticar_jwt),
+    caso: ConsultarEstadoTransaccionUseCase = Depends(obtener_caso_estado_transaccion),
+) -> EstadoTransaccionResponseSchema | JSONResponse:
+    try:
+        respuesta = caso.ejecutar(id_transaccion, int(claims["sub"]))
+    except IdentificadorTransaccionInvalidoError as error:
+        return api_error_response(status.HTTP_400_BAD_REQUEST, str(error), traducir=False)
+    except TransaccionDelClienteNoEncontradaError as error:
+        return api_error_response(status.HTTP_404_NOT_FOUND, str(error), traducir=False)
+    except PersistenciaEstadoTransaccionError as error:
+        return api_error_response(status.HTTP_503_SERVICE_UNAVAILABLE, str(error), traducir=False)
+
+    return EstadoTransaccionResponseSchema(
+        success=True,
+        message=respuesta.mensaje,
+        data=EstadoTransaccionDataSchema(**asdict(respuesta.data)),
     )

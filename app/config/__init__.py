@@ -40,6 +40,12 @@ MINUTOS_RETENCION_CUPO = int(os.getenv("MINUTOS_RETENCION_CUPO", "30"))
 # HU-58 / TEC-06: secreto de eventos de Wompi para validar la firma del
 # webhook. El valor por defecto es solo para el sandbox local.
 WOMPI_EVENTS_SECRET = os.getenv("WOMPI_EVENTS_SECRET", "test_events_secreto_demo")
+# HU-56 / TEC-07: API_Twilio_SMS para la alerta de pago rechazado. Sin estas
+# variables se usa el envío simulado (desarrollo y pruebas).
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+TWILIO_NUMERO_ORIGEN = os.getenv("TWILIO_NUMERO_ORIGEN", "").strip()
+SEGUNDOS_TIMEOUT_TWILIO = float(os.getenv("SEGUNDOS_TIMEOUT_TWILIO", "5"))
 MINUTOS_EXPIRACION_TOKEN = int(
     os.getenv(
         "MINUTOS_EXPIRACION_TOKEN",

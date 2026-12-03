@@ -36,12 +36,14 @@ class Reserva:
     metodo_pago: str | None = None  # código de METODO_PAGO (HU-57)
     pasajeros: tuple[Pasajero, ...] = ()  # NEW-05
     cupo_retenido_hasta: datetime | None = None  # NEW-05; None = sin plazo
+    # HU-56: un pago rechazado libera el cupo; el reintento lo vuelve a retener.
+    cupo_liberado_en: datetime | None = None
 
     def ocupa_cupo_en(self, ahora: datetime) -> bool:
-        """PAGADA siempre; PENDIENTE_PAGO mientras no venza la retención."""
+        """PAGADA siempre; PENDIENTE_PAGO mientras no venza ni se libere la retención."""
         if self.estado_reserva == ESTADO_PAGADA:
             return True
-        if self.estado_reserva != ESTADO_PENDIENTE_PAGO:
+        if self.estado_reserva != ESTADO_PENDIENTE_PAGO or self.cupo_liberado_en is not None:
             return False
         return self.cupo_retenido_hasta is None or ahora <= self.cupo_retenido_hasta
 

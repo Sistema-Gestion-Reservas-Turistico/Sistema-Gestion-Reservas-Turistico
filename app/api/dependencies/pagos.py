@@ -15,7 +15,17 @@ from app.api.dependencies.paquetes import (
     obtener_tasa_impuesto_paquetes,
 )
 from app.api.dependencies.reservas import obtener_repositorio_reservas
-from app.config import WOMPI_EVENTS_SECRET
+from app.api.dependencies.usuarios import obtener_repositorio_usuarios
+from app.config import (
+    MINUTOS_RETENCION_CUPO,
+    SEGUNDOS_TIMEOUT_TWILIO,
+    TWILIO_ACCOUNT_SID,
+    TWILIO_AUTH_TOKEN,
+    TWILIO_NUMERO_ORIGEN,
+    WOMPI_EVENTS_SECRET,
+)
+from app.domain.interfaces.sms import ProveedorSms
+from app.repositories.adapters.twilio_sms import SmsSimulado, TwilioSms
 from app.domain.interfaces.pagos import (
     CosteoTotalService,
     NotificacionReservaService,
@@ -41,6 +51,8 @@ from app.services.use_cases.cargar_pagos_demostracion import (
     CargarTarifasPaqueteDemostracion,
 )
 from app.services.use_cases.confirmar_pago_webhook import ConfirmarPagoWebhookUseCase
+from app.services.use_cases.consultar_estado_transaccion import ConsultarEstadoTransaccionUseCase
+from app.services.use_cases.consultar_recibos_pago import ConsultarRecibosPagoUseCase
 from app.services.use_cases.consultar_resumen_cobro import ConsultarResumenCobroUseCase
 from app.services.use_cases.procesar_pago import ProcesarPagoUseCase
 
@@ -57,8 +69,17 @@ def obtener_pasarela_pagos() -> PasarelaWompiSimulada:
 
 
 @lru_cache
+def obtener_proveedor_sms() -> ProveedorSms:
+    """API_Twilio_SMS (TEC-07); sin credenciales se usa el envío simulado."""
+    if TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN and TWILIO_NUMERO_ORIGEN:
+        return TwilioSms(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMERO_ORIGEN, SEGUNDOS_TIMEOUT_TWILIO)
+    return SmsSimulado()
+
+
+@lru_cache
 def obtener_notificacion_reserva() -> NotificacionReservaInterna:
-    return NotificacionReservaInterna()
+    """API_INT_NotificaReserva: QR del pago aprobado y alerta del rechazado (HU-56)."""
+    return NotificacionReservaInterna(obtener_repositorio_usuarios(), obtener_proveedor_sms())
 
 
 def obtener_calculadora_costeo(
@@ -86,8 +107,11 @@ def obtener_caso_procesar_pago(
     transacciones: TransaccionPagoRepository = Depends(obtener_repositorio_transacciones),
     costeo: CosteoTotalService = Depends(obtener_costeo_total),
     pasarela: PasarelaPagos = Depends(obtener_pasarela_pagos),
+    paquetes: PaqueteTuristicoRepository = Depends(obtener_repositorio_paquetes),
 ) -> ProcesarPagoUseCase:
-    return ProcesarPagoUseCase(reservas, transacciones, costeo, pasarela)
+    return ProcesarPagoUseCase(
+        reservas, transacciones, costeo, pasarela, paquetes=paquetes, minutos_retencion=MINUTOS_RETENCION_CUPO
+    )
 
 
 def obtener_caso_confirmar_pago(
@@ -105,6 +129,22 @@ def obtener_caso_resumen_cobro(
 ) -> ConsultarResumenCobroUseCase:
     """HU-59."""
     return ConsultarResumenCobroUseCase(reservas, paquetes, costeo)
+
+
+def obtener_caso_recibos_pago(
+    reservas: ReservaRepository = Depends(obtener_repositorio_reservas),
+    transacciones: TransaccionPagoRepository = Depends(obtener_repositorio_transacciones),
+) -> ConsultarRecibosPagoUseCase:
+    """HU-60."""
+    return ConsultarRecibosPagoUseCase(reservas, transacciones)
+
+
+def obtener_caso_estado_transaccion(
+    transacciones: TransaccionPagoRepository = Depends(obtener_repositorio_transacciones),
+    reservas: ReservaRepository = Depends(obtener_repositorio_reservas),
+) -> ConsultarEstadoTransaccionUseCase:
+    """HU-56."""
+    return ConsultarEstadoTransaccionUseCase(transacciones, reservas)
 
 
 def obtener_caso_cargar_pagos_demostracion() -> CargarPagosDemostracion:

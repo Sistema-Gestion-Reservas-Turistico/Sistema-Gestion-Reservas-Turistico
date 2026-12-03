@@ -39,3 +39,42 @@ class ResultadoWebhookResponseSchema(ApiResponse[ResultadoWebhookDataSchema]):
 
 class ErrorPagoResponseSchema(ApiErrorResponse):
     pass
+
+
+# ── HU-60: recibos de pago ──────────────────────────────────────────────
+
+
+class ReciboPagoSchema(BaseModel):
+    numero_recibo: str = Field(description="REC-<año>-<consecutivo>; se asigna al aprobarse el pago.")
+    id_transaccion: str
+    id_reserva: int
+    fecha_pago: str | None = Field(description="ISO 8601, hora de Colombia: cuándo se aprobó el pago.")
+    monto: int
+    metodo_pago: str
+
+
+class RecibosPagoDataSchema(BaseModel):
+    pagina: int
+    total: int = Field(description="Recibos del cliente en todas las páginas.")
+    recibos: list[ReciboPagoSchema]
+
+
+class RecibosPagoResponseSchema(ApiResponse[RecibosPagoDataSchema]):
+    pass
+
+
+# ── HU-56: estado y alerta de la transacción ────────────────────────────
+
+
+class EstadoTransaccionDataSchema(BaseModel):
+    id_transaccion: str
+    id_reserva: int
+    estado: str = Field(description="PENDIENTE, APROBADA o RECHAZADA.")
+    motivo_rechazo: str | None = Field(description="Motivo informado por la pasarela; null si no fue rechazada.")
+    cupo_liberado: bool = Field(description="True si el rechazo liberó el cupo retenido (NEW-05).")
+    notificacion_enviada: bool = Field(description="True si se avisó al cliente por correo o SMS.")
+    puede_reintentar: bool = Field(description="True si fue rechazada y la reserva sigue PENDIENTE_PAGO.")
+
+
+class EstadoTransaccionResponseSchema(ApiResponse[EstadoTransaccionDataSchema]):
+    pass
